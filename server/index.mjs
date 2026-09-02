@@ -1,6 +1,5 @@
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { DatabaseSync } from 'node:sqlite'
 import { extname, join, normalize, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -13,32 +12,38 @@ const maximumRequestBytes = 14_500_000
 const usesSqlitePersistence = process.env.VERCEL !== '1' && process.env.CLASSWORK_DISABLE_SQLITE !== 'true'
 let database = null
 if (usesSqlitePersistence) {
-  mkdirSync(dataDirectory, { recursive: true })
-  database = new DatabaseSync(join(dataDirectory, 'classwork.sqlite'))
-  database.exec(`
-    CREATE TABLE IF NOT EXISTS workspaces (
-      id TEXT PRIMARY KEY,
-      state_json TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    )
-  `)
-  database.exec(`
-    CREATE TABLE IF NOT EXISTS worksheets (
-      id TEXT PRIMARY KEY,
-      state_json TEXT NOT NULL,
-      summary_json TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    )
-  `)
   try {
-    database.exec('ALTER TABLE worksheets ADD COLUMN summary_json TEXT NOT NULL DEFAULT \'{}\'')
-  } catch {
-    // The column already exists on databases created by the current schema.
+    const { DatabaseSync } = await import('node:sqlite')
+    mkdirSync(dataDirectory, { recursive: true })
+    database = new DatabaseSync(join(dataDirectory, 'classwork.sqlite'))
+    database.exec(`
+      CREATE TABLE IF NOT EXISTS workspaces (
+        id TEXT PRIMARY KEY,
+        state_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    `)
+    database.exec(`
+      CREATE TABLE IF NOT EXISTS worksheets (
+        id TEXT PRIMARY KEY,
+        state_json TEXT NOT NULL,
+        summary_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    `)
+    try {
+      database.exec('ALTER TABLE worksheets ADD COLUMN summary_json TEXT NOT NULL DEFAULT \'{}\'')
+    } catch {
+      // The column already exists on databases created by the current schema.
+    }
+    database.exec(`
+      INSERT OR IGNORE INTO worksheets (id, state_json, summary_json, updated_at)
+      SELECT id, state_json, '{}', updated_at FROM workspaces
+    `)
+  } catch (error) {
+    console.warn('SQLite persistence could not be initialized; continuing without local database:', error)
+    database = null
   }
-  database.exec(`
-    INSERT OR IGNORE INTO worksheets (id, state_json, summary_json, updated_at)
-    SELECT id, state_json, '{}', updated_at FROM workspaces
-  `)
 }
 
 const contentTypes = {
@@ -97,6 +102,7 @@ function configuredDeploymentHostnames() {
   return new Set([
     process.env.VERCEL_URL,
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_BRANCH_URL,
     ...(process.env.CLASSWORK_ALLOWED_HOSTS ?? '').split(','),
   ].map(normalizeHostname).filter(Boolean))
 }
@@ -113,7 +119,8 @@ function requestHostname(request) {
 
 function validateApiRequest(request) {
   const hostname = requestHostname(request)
-  const allowedDeploymentHost = configuredDeploymentHostnames().has(hostname)
+  const isVercelHost = process.env.VERCEL === '1' && (hostname.endsWith('.vercel.app') || hostname === 'vercel.app')
+  const allowedDeploymentHost = isVercelHost || configuredDeploymentHostnames().has(hostname)
   if (!isLoopbackHostname(hostname) && !allowedDeploymentHost) {
     throw new HttpError(403, 'LOCAL_API_ONLY', 'The Classwork API does not accept this host.')
   }
@@ -622,6 +629,18 @@ async function handleSwap(request, response) {
 }
 
 async function readJson(request) {
+  if (request.body !== undefined) {
+    if (typeof request.body === 'string') {
+      try {
+        return JSON.parse(request.body)
+      } catch {
+        throw new HttpError(400, 'INVALID_JSON', 'Request body must contain valid JSON.')
+      }
+    }
+    if (isRecord(request.body) || Array.isArray(request.body)) {
+      return request.body
+    }
+  }
   const declaredLength = Number(request.headers['content-length'])
   if (Number.isFinite(declaredLength) && declaredLength > maximumRequestBytes) {
     throw new HttpError(413, 'REQUEST_TOO_LARGE', 'Request body is too large.')
@@ -708,36 +727,45 @@ function serveFile(response, requestedPath) {
 export async function handleRequest(request, response) {
   try {
     const url = new URL(request.url ?? '/', 'http://127.0.0.1')
-    if (url.pathname.startsWith('/api/')) validateApiRequest(request)
-    const workspaceMatch = url.pathname.match(/^\/api\/workspaces\/([a-f0-9-]{20,64})$/i)
-    if (workspaceMatch) {
-      await handleWorkspace(request, response, workspaceMatch[1])
-      return
-    }
-    if (url.pathname === '/api/generate') {
-      await handleGenerate(request, response)
-      return
-    }
-    if (url.pathname === '/api/swap') {
-      await handleSwap(request, response)
-      return
-    }
-    if (url.pathname === '/api/health') {
-      const configuration = generationConfiguration()
-      sendJson(response, 200, {
-        ok: true,
-        database: database ? 'sqlite' : 'browser',
-        aiEnabled: configuration.enabled,
-        aiConfigured: configuration.configured,
-        model: configuration.configured ? configuration.model : null,
-      })
-      return
-    }
-    if (url.pathname.startsWith('/api/')) {
+    const rawPath = url.pathname
+    const normalizedApiPath = rawPath.startsWith('/api/')
+      ? rawPath
+      : `/api${rawPath.startsWith('/') ? '' : '/'}${rawPath}`
+    const isApiRequest = rawPath.startsWith('/api/') || (process.env.VERCEL === '1' && (
+      ['/api/generate', '/api/swap', '/api/health'].includes(normalizedApiPath) ||
+      /^\/api\/workspaces\/[a-f0-9-]{20,64}$/i.test(normalizedApiPath)
+    ))
+
+    if (isApiRequest) {
+      validateApiRequest(request)
+      const workspaceMatch = normalizedApiPath.match(/^\/api\/workspaces\/([a-f0-9-]{20,64})$/i)
+      if (workspaceMatch) {
+        await handleWorkspace(request, response, workspaceMatch[1])
+        return
+      }
+      if (normalizedApiPath === '/api/generate') {
+        await handleGenerate(request, response)
+        return
+      }
+      if (normalizedApiPath === '/api/swap') {
+        await handleSwap(request, response)
+        return
+      }
+      if (normalizedApiPath === '/api/health') {
+        const configuration = generationConfiguration()
+        sendJson(response, 200, {
+          ok: true,
+          database: database ? 'sqlite' : 'browser',
+          aiEnabled: configuration.enabled,
+          aiConfigured: configuration.configured,
+          model: configuration.configured ? configuration.model : null,
+        })
+        return
+      }
       sendJson(response, 404, { code: 'API_NOT_FOUND', error: 'API route not found.' })
       return
     }
-    serveFile(response, url.pathname)
+    serveFile(response, rawPath)
   } catch (error) {
     if (error instanceof HttpError) {
       sendJson(response, error.status, { code: error.code, error: error.message })
