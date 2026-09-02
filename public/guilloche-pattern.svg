@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" fill="none">
+  <g stroke="#203E36" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" opacity="0.94">
+    <path d="M0 80C65 19 130 141 195 80S325 19 390 80S455 141 520 80"/>
+    <path d="M0 84C65 27 130 137 195 84S325 27 390 84S455 137 520 84"/>
+    <path d="M0 88C65 35 130 133 195 88S325 35 390 88S455 133 520 88"/>
+    <path d="M0 232C65 171 130 293 195 232S325 171 390 232S455 293 520 232"/>
+    <path d="M0 236C65 179 130 289 195 236S325 179 390 236S455 289 520 236"/>
+    <path d="M0 240C65 187 130 285 195 240S325 187 390 240S455 285 520 240"/>
+
+    <path d="M0 160C52 112 104 208 156 160S260 112 312 160S416 208 468 160S520 112 572 160"/>
+    <path d="M0 164C52 120 104 204 156 164S260 120 312 164S416 204 468 164S520 120 572 164"/>
+
+    <ellipse cx="260" cy="160" rx="184" ry="68"/>
+    <ellipse cx="260" cy="160" rx="176" ry="62"/>
+    <ellipse cx="260" cy="160" rx="168" ry="56"/>
+    <ellipse cx="260" cy="160" rx="150" ry="82" transform="rotate(28 260 160)"/>
+    <ellipse cx="260" cy="160" rx="150" ry="82" transform="rotate(-28 260 160)"/>
+    <ellipse cx="260" cy="160" rx="126" ry="94" transform="rotate(58 260 160)"/>
+    <ellipse cx="260" cy="160" rx="126" ry="94" transform="rotate(-58 260 160)"/>
+
+    <path d="M-28 8C48 83 104 83 180 8S332-67 408 8S560 83 636 8"/>
+    <path d="M-28 312C48 237 104 237 180 312S332 387 408 312S560 237 636 312"/>
+  </g>
+</svg>

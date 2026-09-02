@@ -12,6 +12,7 @@ import {
 } from './worksheet'
 import {
   currentConstraintSnapshot,
+  runAgentInstruction,
   workspaceActions,
   workspaceStore,
 } from './workspaceStore'
@@ -49,6 +50,16 @@ type ToolStatus =
   | { state: 'unsupported'; count: 0; message: string }
   | { state: 'error'; count: number; message: string }
 
+export const DASHBOARD_VIEW_EVENT = 'sheshat:dashboard-view'
+
+export interface DashboardViewDetail {
+  search?: string
+  grade?: 'all' | number
+  subject?: string
+  status?: 'all' | 'needs-attention' | 'ready'
+  sort?: 'last-edited' | 'grade' | 'status'
+}
+
 function isAbortError(error: unknown) {
   return Boolean(
     error &&
@@ -79,7 +90,7 @@ const worksheetInputSchema: JsonSchema = {
     {
       type: 'string',
       const: 'current',
-      description: 'Use the worksheet currently visible on the Classwork board.',
+      description: 'Use the worksheet currently visible on the Sheshat board.',
     },
     {
       type: 'object',
@@ -122,6 +133,44 @@ function asStandardList(value: unknown, field = 'standards') {
   return Array.from(new Set(value.map((item, index) =>
     asBoundedString(item, `${field}[${index}]`, 80),
   )))
+}
+
+function asOptionalStandardList(value: unknown, field = 'standards') {
+  if (!Array.isArray(value) || value.length > 12) {
+    throw new Error(`${field} must contain at most 12 identifiers.`)
+  }
+  return Array.from(new Set(value.map((item, index) =>
+    asBoundedString(item, `${field}[${index}]`, 80),
+  )))
+}
+
+function navigate(path: string) {
+  window.history.pushState({}, '', path)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
+function worksheetStatus(record: ReturnType<typeof workspaceActions.listWorksheets>[number]) {
+  const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
+  if (!hasDraft) return 'needs-attention' as const
+  return evaluateConstraints(record.workspace.worksheet, record.workspace.constraints).satisfiedCount === 4
+    ? 'ready' as const
+    : 'needs-attention' as const
+}
+
+function worksheetSummary(record: ReturnType<typeof workspaceActions.listWorksheets>[number]) {
+  const checks = evaluateConstraints(record.workspace.worksheet, record.workspace.constraints)
+  const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
+  return {
+    id: record.id,
+    title: record.workspace.worksheet.title.trim() || record.workspace.profile.topic.trim() || 'Untitled worksheet',
+    topic: record.workspace.profile.topic,
+    grade: record.workspace.profile.grade,
+    subject: record.workspace.profile.subject,
+    modifiedAt: record.workspace.modifiedAt,
+    status: worksheetStatus(record),
+    satisfiedChecks: hasDraft ? checks.satisfiedCount : 0,
+    totalChecks: checks.total,
+  }
 }
 
 function parseQuestion(value: unknown, index: number): Question {
@@ -331,9 +380,255 @@ export const toolHandlers = {
     const worksheet = resolveWorksheet(record.worksheet)
     return checkStandardCoverage(worksheet, asStandardList(record.standards))
   },
+
+  listWorksheets(input: unknown) {
+    const record = asRecord(input)
+    const query = typeof record.search === 'string' ? record.search.trim().toLocaleLowerCase() : ''
+    const grade = record.grade === undefined || record.grade === 'all' ? null : Number(record.grade)
+    const subject = typeof record.subject === 'string' && record.subject !== 'all' ? record.subject.trim() : ''
+    const status = record.status === 'ready' || record.status === 'needs-attention' ? record.status : null
+    const sort = ['last-edited', 'grade', 'status'].includes(String(record.sort)) ? String(record.sort) : 'last-edited'
+    if (grade !== null && (!Number.isInteger(grade) || grade < 1 || grade > 12)) throw new Error('grade must be "all" or a whole number from 1 to 12.')
+    const all = workspaceActions.listWorksheets().map(worksheetSummary)
+    const worksheets = all
+      .filter((worksheet) => {
+        const matchesSearch = !query || `${worksheet.title} ${worksheet.topic}`.toLocaleLowerCase().includes(query)
+        return matchesSearch &&
+          (grade === null || worksheet.grade === grade) &&
+          (!subject || worksheet.subject === subject) &&
+          (!status || worksheet.status === status)
+      })
+      .sort((left, right) => {
+        if (sort === 'grade' && left.grade !== right.grade) return left.grade - right.grade
+        if (sort === 'status' && left.status !== right.status) return left.status === 'needs-attention' ? -1 : 1
+        return new Date(right.modifiedAt).getTime() - new Date(left.modifiedAt).getTime()
+      })
+    return {
+      counts: {
+        total: all.length,
+        needsAttention: all.filter((item) => item.status === 'needs-attention').length,
+        ready: all.filter((item) => item.status === 'ready').length,
+        matching: worksheets.length,
+      },
+      worksheets,
+    }
+  },
+
+  setDashboardView(input: unknown) {
+    const record = asRecord(input)
+    const detail: DashboardViewDetail = {}
+    if (record.search !== undefined) {
+      if (typeof record.search !== 'string' || record.search.length > 120) throw new Error('search must be 120 characters or fewer.')
+      detail.search = record.search
+    }
+    if (record.grade !== undefined) {
+      if (record.grade !== 'all' && (!Number.isInteger(Number(record.grade)) || Number(record.grade) < 1 || Number(record.grade) > 12)) throw new Error('grade must be "all" or a whole number from 1 to 12.')
+      detail.grade = record.grade === 'all' ? 'all' : Number(record.grade)
+    }
+    if (record.subject !== undefined) detail.subject = asBoundedString(record.subject, 'subject', 80)
+    if (record.status !== undefined) {
+      if (!['all', 'needs-attention', 'ready'].includes(String(record.status))) throw new Error('status is invalid.')
+      detail.status = record.status as DashboardViewDetail['status']
+    }
+    if (record.sort !== undefined) {
+      if (!['last-edited', 'grade', 'status'].includes(String(record.sort))) throw new Error('sort is invalid.')
+      detail.sort = record.sort as DashboardViewDetail['sort']
+    }
+    if (!Object.keys(detail).length) throw new Error('Provide at least one dashboard view change.')
+    window.dispatchEvent(new CustomEvent<DashboardViewDetail>(DASHBOARD_VIEW_EVENT, { detail }))
+    return { applied: detail, visibleWorksheetCount: toolHandlers.listWorksheets({
+      search: detail.search ?? '',
+      grade: detail.grade ?? 'all',
+      subject: detail.subject ?? 'all',
+      status: detail.status ?? 'all',
+      sort: detail.sort ?? 'last-edited',
+    }).counts.matching }
+  },
+
+  createWorksheet(input: unknown) {
+    const record = asRecord(input)
+    const id = workspaceActions.createWorksheet()
+    if (record.grade !== undefined || record.subject !== undefined || record.topic !== undefined) {
+      workspaceActions.updateProfile({
+        ...(record.grade !== undefined ? { grade: Number(record.grade) } : {}),
+        ...(record.subject !== undefined ? { subject: String(record.subject) } : {}),
+        ...(record.topic !== undefined ? { topic: String(record.topic) } : {}),
+      })
+    }
+    navigate(`/workspace/${id}`)
+    return { id, profile: workspaceStore.getSnapshot().profile, page: `/workspace/${id}` }
+  },
+
+  async openWorksheet(input: unknown) {
+    const record = asRecord(input)
+    const id = asBoundedString(record.id, 'id', 64)
+    if (!workspaceActions.listWorksheets().some((worksheet) => worksheet.id === id)) throw new Error(`Worksheet ${id} was not found.`)
+    await workspaceActions.openWorksheet(id)
+    navigate(`/workspace/${id}`)
+    return { id, title: workspaceStore.getSnapshot().worksheet.title, page: `/workspace/${id}` }
+  },
+
+  goToDashboard() {
+    navigate('/home')
+    return { page: '/home' }
+  },
+
+  updateClassProfile(input: unknown) {
+    const record = asRecord(input)
+    const changes: { grade?: number; subject?: string; topic?: string } = {}
+    if (record.grade !== undefined) changes.grade = Number(record.grade)
+    if (record.subject !== undefined) changes.subject = String(record.subject)
+    if (record.topic !== undefined) changes.topic = String(record.topic)
+    if (!Object.keys(changes).length) throw new Error('Provide grade, subject, or topic.')
+    return { profile: workspaceActions.updateProfile(changes), visibleState: conciseState() }
+  },
+
+  updateConstraints(input: unknown) {
+    const record = asRecord(input)
+    const changes: Partial<WorksheetConstraints> = {}
+    if (record.time_limit !== undefined) changes.timeLimit = Number(record.time_limit)
+    if (record.reading_level !== undefined) changes.readingLevel = Number(record.reading_level)
+    if (record.question_mix !== undefined) {
+      const mix = asRecord(record.question_mix)
+      changes.questionMix = {
+        'multiple-choice': Number(mix['multiple-choice']),
+        'short-answer': Number(mix['short-answer']),
+        'extended-response': Number(mix['extended-response']),
+      }
+    }
+    if (record.standards !== undefined) changes.standards = asOptionalStandardList(record.standards)
+    if (!Object.keys(changes).length) throw new Error('Provide at least one constraint change.')
+    workspaceActions.setConstraints(changes)
+    return { constraints: workspaceStore.getSnapshot().constraints, visibleState: conciseState() }
+  },
+
+  setWorksheetTitle(input: unknown) {
+    const record = asRecord(input)
+    const title = asBoundedString(record.title, 'title', 100)
+    workspaceActions.setWorksheetTitle(title)
+    return { title: workspaceStore.getSnapshot().worksheet.title }
+  },
+
+  addQuestion(input: unknown) {
+    const record = asRecord(input)
+    const type = record.type
+    if (!['multiple-choice', 'short-answer', 'extended-response'].includes(String(type))) throw new Error('type is invalid.')
+    const question = workspaceActions.addQuestion(type as Question['type'], 'agent')
+    return { question, visibleState: conciseState() }
+  },
+
+  deleteQuestion(input: unknown) {
+    const record = asRecord(input)
+    const id = asBoundedString(record.id, 'id', 120)
+    workspaceActions.deleteQuestion(id, 'agent')
+    return { deletedQuestionId: id, visibleState: conciseState() }
+  },
+
+  moveQuestion(input: unknown) {
+    const record = asRecord(input)
+    const id = asBoundedString(record.id, 'id', 120)
+    const toIndex = Number(record.to_index)
+    if (!Number.isInteger(toIndex) || toIndex < 0 || toIndex > 99) throw new Error('to_index must be a zero-based whole number from 0 to 99.')
+    workspaceActions.moveQuestion(id, toIndex, 'agent')
+    return { movedQuestionId: id, toIndex, questionOrder: workspaceStore.getSnapshot().worksheet.questions.map((question) => question.id) }
+  },
+
+  updateSourceTranscript(input: unknown) {
+    const record = asRecord(input)
+    const transcript = asBoundedString(record.transcript, 'transcript', 12_000)
+    return { source: workspaceActions.updateSourceTranscript(transcript), visibleState: conciseState() }
+  },
+
+  clearWorkspace() {
+    workspaceActions.removeSource()
+    return { cleared: true, visibleState: conciseState() }
+  },
+
+  async applyRevisionInstruction(input: unknown) {
+    const record = asRecord(input)
+    const instruction = asBoundedString(record.instruction, 'instruction', 400)
+    const result = await runAgentInstruction(instruction)
+    return { result, agentMessage: workspaceStore.getSnapshot().lastAgentMessage, visibleState: conciseState() }
+  },
+
+  printWorksheet() {
+    const current = workspaceStore.getSnapshot()
+    if (!current.hasDraft || !current.worksheet.questions.length) throw new Error('Generate a draft before printing the worksheet.')
+    window.print()
+    return { printDialogOpened: true, title: current.worksheet.title }
+  },
 }
 
-const tools: WebMcpTool[] = [
+const dashboardTools: WebMcpTool[] = [
+  {
+    name: 'list_worksheets',
+    title: 'List saved worksheets',
+    description: 'Read the real saved worksheet list with optional title/topic search, grade, subject, status, and sort criteria. Returns live fit-check counts and stable worksheet IDs.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        search: { type: 'string', maxLength: 120 },
+        grade: { oneOf: [{ type: 'string', const: 'all' }, { type: 'integer', minimum: 1, maximum: 12 }] },
+        subject: { type: 'string', maxLength: 80 },
+        status: { type: 'string', enum: ['all', 'needs-attention', 'ready'] },
+        sort: { type: 'string', enum: ['last-edited', 'grade', 'status'] },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: toolHandlers.listWorksheets,
+  },
+  {
+    name: 'set_dashboard_view',
+    title: 'Set dashboard search and filters',
+    description: 'Update the visible dashboard search, grade, subject, status, or sort controls so the teacher and agent see the same filtered worksheet list.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        search: { type: 'string', maxLength: 120 },
+        grade: { oneOf: [{ type: 'string', const: 'all' }, { type: 'integer', minimum: 1, maximum: 12 }] },
+        subject: { type: 'string', minLength: 1, maxLength: 80, description: 'Use "all" to clear the subject filter.' },
+        status: { type: 'string', enum: ['all', 'needs-attention', 'ready'] },
+        sort: { type: 'string', enum: ['last-edited', 'grade', 'status'] },
+      },
+      minProperties: 1,
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.setDashboardView,
+  },
+  {
+    name: 'create_worksheet',
+    title: 'Create and open worksheet',
+    description: 'Create a new persisted worksheet, optionally set its class profile, and navigate the visible app directly into that worksheet editor.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        grade: { type: 'integer', minimum: 1, maximum: 12 },
+        subject: { type: 'string', maxLength: 80 },
+        topic: { type: 'string', maxLength: 120 },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.createWorksheet,
+  },
+  {
+    name: 'open_worksheet',
+    title: 'Open saved worksheet',
+    description: 'Open one saved worksheet by its stable ID and navigate the visible app to its editor. Use list_worksheets first to obtain an ID.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string', minLength: 20, maxLength: 64 } },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.openWorksheet,
+  },
+]
+
+const workspaceTools: WebMcpTool[] = [
   {
     name: 'add_source_material',
     title: 'Add source material',
@@ -446,9 +741,9 @@ const tools: WebMcpTool[] = [
   },
   {
     name: 'read_workspace_state',
-    title: 'Read current Classwork workspace',
+    title: 'Read current Sheshat workspace',
     description:
-      'Read the complete visible Classwork state before deciding what to change: source metadata, constraints, stable question IDs and content, plus all four live check results.',
+      'Read the complete visible Sheshat state before deciding what to change: source metadata, constraints, stable question IDs and content, plus all four live check results.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -516,9 +811,159 @@ const tools: WebMcpTool[] = [
     annotations: { readOnlyHint: true, untrustedContentHint: true },
     execute: toolHandlers.checkCoverage,
   },
+  {
+    name: 'go_to_dashboard',
+    title: 'Go to worksheet dashboard',
+    description: 'Navigate the visible Sheshat app from the current worksheet back to the saved worksheet dashboard.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.goToDashboard,
+  },
+  {
+    name: 'update_class_profile',
+    title: 'Update grade, subject, or topic',
+    description: 'Update the visible class profile. This clears an existing draft because the worksheet must be regenerated for the new grade, subject, or topic.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        grade: { type: 'integer', minimum: 1, maximum: 12 },
+        subject: { type: 'string', maxLength: 80 },
+        topic: { type: 'string', maxLength: 120 },
+      },
+      minProperties: 1,
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.updateClassProfile,
+  },
+  {
+    name: 'update_constraints',
+    title: 'Update worksheet constraints',
+    description: 'Update one or more visible worksheet targets: completion time, reading level, question mix, or required standards. All four checks rerun immediately.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        time_limit: { type: 'number', minimum: 5, maximum: 45 },
+        reading_level: { type: 'number', minimum: 1, maximum: 12 },
+        question_mix: {
+          type: 'object',
+          properties: {
+            'multiple-choice': { type: 'number', minimum: 0, maximum: 1 },
+            'short-answer': { type: 'number', minimum: 0, maximum: 1 },
+            'extended-response': { type: 'number', minimum: 0, maximum: 1 },
+          },
+          required: ['multiple-choice', 'short-answer', 'extended-response'],
+          additionalProperties: false,
+        },
+        standards: { type: 'array', items: { type: 'string', maxLength: 80 }, maxItems: 12 },
+      },
+      minProperties: 1,
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.updateConstraints,
+  },
+  {
+    name: 'set_worksheet_title',
+    title: 'Set worksheet title',
+    description: 'Set the title shown on the shared worksheet board and persisted dashboard card.',
+    inputSchema: {
+      type: 'object',
+      properties: { title: { type: 'string', minLength: 1, maxLength: 100 } },
+      required: ['title'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.setWorksheetTitle,
+  },
+  {
+    name: 'add_question',
+    title: 'Add worksheet question',
+    description: 'Add a new visible question of the requested response type, grounded in the current topic, then rerun the live checks.',
+    inputSchema: {
+      type: 'object',
+      properties: { type: { type: 'string', enum: ['multiple-choice', 'short-answer', 'extended-response'] } },
+      required: ['type'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.addQuestion,
+  },
+  {
+    name: 'delete_question',
+    title: 'Delete worksheet question',
+    description: 'Permanently remove one visible worksheet question by stable ID and rerun all four checks.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string', minLength: 1, maxLength: 120 } },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.deleteQuestion,
+  },
+  {
+    name: 'move_question',
+    title: 'Reorder worksheet question',
+    description: 'Move one visible question by stable ID to a zero-based destination index and return the resulting stable-ID order.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', minLength: 1, maxLength: 120 },
+        to_index: { type: 'integer', minimum: 0, maximum: 99 },
+      },
+      required: ['id', 'to_index'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.moveQuestion,
+  },
+  {
+    name: 'update_source_transcript',
+    title: 'Update image source transcript',
+    description: 'Update the visible transcript attached to the current uploaded image source so later generation uses the corrected classroom content.',
+    inputSchema: {
+      type: 'object',
+      properties: { transcript: { type: 'string', minLength: 1, maxLength: 12000 } },
+      required: ['transcript'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: true },
+    execute: toolHandlers.updateSourceTranscript,
+  },
+  {
+    name: 'apply_revision_instruction',
+    title: 'Apply natural-language revision',
+    description: 'Run the same revision path used by the visible agent console, updating the shared worksheet and rerunning all four checks.',
+    inputSchema: {
+      type: 'object',
+      properties: { instruction: { type: 'string', minLength: 1, maxLength: 400 } },
+      required: ['instruction'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: true },
+    execute: toolHandlers.applyRevisionInstruction,
+  },
+  {
+    name: 'clear_workspace',
+    title: 'Clear current workspace',
+    description: 'Permanently clear the current worksheet source, profile details, draft questions, constraints, and activity while keeping the worksheet ID.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.clearWorkspace,
+  },
+  {
+    name: 'print_worksheet',
+    title: 'Print worksheet',
+    description: 'Open the browser print dialog for the current generated worksheet. Fails when no draft exists.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.printWorksheet,
+  },
 ]
 
-export function registerClassworkTools(
+function registerTools(
+  availableTools: WebMcpTool[],
   onStatus?: (status: ToolStatus) => void,
 ) {
   const context = typeof document === 'undefined' ? undefined : document.modelContext
@@ -535,18 +980,18 @@ export function registerClassworkTools(
   onStatus?.({ state: 'checking', count: 0, message: 'Registering tools…' })
   let registered = 0
 
-  for (const tool of tools) {
+  for (const tool of availableTools) {
     try {
       void Promise.resolve(
         context.registerTool(tool, { signal: lifecycle.signal }),
       )
         .then(() => {
           registered += 1
-          if (registered === tools.length) {
+          if (registered === availableTools.length) {
             onStatus?.({
               state: 'ready',
-              count: tools.length,
-              message: `${tools.length} WebMCP tools connected`,
+              count: availableTools.length,
+              message: `${availableTools.length} WebMCP tools connected`,
             })
           }
         })
@@ -556,7 +1001,7 @@ export function registerClassworkTools(
           onStatus?.({
             state: 'error',
             count: registered,
-            message: `${registered}/${tools.length} WebMCP tools connected`,
+            message: `${registered}/${availableTools.length} WebMCP tools connected`,
           })
         })
     } catch (error) {
@@ -565,12 +1010,20 @@ export function registerClassworkTools(
       onStatus?.({
         state: 'error',
         count: registered,
-        message: `${registered}/${tools.length} WebMCP tools connected`,
+        message: `${registered}/${availableTools.length} WebMCP tools connected`,
       })
     }
   }
 
   return () => lifecycle.abort()
+}
+
+export function registerClassworkTools(onStatus?: (status: ToolStatus) => void) {
+  return registerTools(workspaceTools, onStatus)
+}
+
+export function registerDashboardTools(onStatus?: (status: ToolStatus) => void) {
+  return registerTools(dashboardTools, onStatus)
 }
 
 export { checkTimeEstimate }

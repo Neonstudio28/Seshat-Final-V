@@ -19,17 +19,29 @@ import {
   type WorksheetConstraints,
 } from './worksheet'
 import {
-  deleteWorkspaceFromDatabase,
+  createWorkspaceId,
   generateReplacementFromModel,
   generateWorksheetFromModel,
   loadWorkspaceFromDatabase,
   saveWorkspaceToDatabase,
+  workspaceId,
 } from './workspaceApi'
 
 const STORAGE_KEY = 'classwork.workspace.v2'
+const WORKSHEETS_INDEX_KEY = 'classwork.worksheets.v1'
+const ACTIVE_WORKSHEET_ID_KEY = 'classwork.workspace.id'
 const SUPPORTED_INLINE_IMAGE = /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=\s]+$/i
 const MAX_INLINE_IMAGE_LENGTH = 14_000_000
 const EMPTY_TIMESTAMP = new Date(0).toISOString()
+
+export const RECORDING_TOOL_CALL_EVENT = 'classwork:recording-tool-call'
+
+export interface RecordingToolCallDetail {
+  id: string
+  name: 'swap_question' | 'edit_question'
+  input: Record<string, unknown>
+  questionIds: string[]
+}
 
 const initialState = (modifiedAt = EMPTY_TIMESTAMP): WorkspaceState => ({
   version: 2,
@@ -197,7 +209,54 @@ function readStoredState() {
   }
 }
 
-let state = readStoredState()
+export interface WorksheetRecord {
+  id: string
+  workspace: WorkspaceState
+}
+
+function hasWorksheetContent(workspace: WorkspaceState) {
+  return Boolean(
+    workspace.source ||
+    workspace.hasDraft ||
+    workspace.worksheet.title.trim() ||
+    workspace.profile.subject.trim() ||
+    workspace.profile.topic.trim() ||
+    workspace.activity.length,
+  )
+}
+
+function readStoredRecords(): Record<string, WorkspaceState> {
+  if (typeof window === 'undefined') return {}
+  try {
+    const stored = window.localStorage.getItem(WORKSHEETS_INDEX_KEY)
+    if (!stored) return {}
+    const parsed: unknown = JSON.parse(stored)
+    if (!isRecord(parsed)) return {}
+    return Object.fromEntries(
+      Object.entries(parsed).flatMap(([id, value]) => {
+        const normalized = normalizeStoredState(value)
+        return normalized ? [[id, normalized]] : []
+      }),
+    )
+  } catch {
+    return {}
+  }
+}
+
+function writeStoredRecords(records: Record<string, WorkspaceState>) {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(WORKSHEETS_INDEX_KEY, JSON.stringify(records))
+  } catch (error) {
+    console.warn('Sheshat could not cache the worksheet list locally.', error)
+  }
+}
+
+let activeWorksheetId = workspaceId()
+let worksheetRecords = readStoredRecords()
+const legacyState = readStoredState()
+if (!worksheetRecords[activeWorksheetId]) worksheetRecords[activeWorksheetId] = legacyState
+let state = worksheetRecords[activeWorksheetId]
 const listeners = new Set<() => void>()
 let databaseSaveTimer = 0
 let stateRevision = 0
@@ -211,8 +270,11 @@ function safeWriteLocalState(next: WorkspaceState) {
   if (typeof window === 'undefined') return
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    worksheetRecords[activeWorksheetId] = next
+    writeStoredRecords(worksheetRecords)
+    window.localStorage.setItem(ACTIVE_WORKSHEET_ID_KEY, activeWorksheetId)
   } catch (error) {
-    console.warn('Classwork could not cache this update locally.', error)
+    console.warn('Sheshat could not cache this update locally.', error)
   }
 }
 
@@ -230,10 +292,11 @@ function cancelScheduledDatabaseSave() {
 
 function persist(next: WorkspaceState) {
   if (typeof window === 'undefined') return
+  const worksheetIdToSave = activeWorksheetId
   safeWriteLocalState(next)
   cancelScheduledDatabaseSave()
   databaseSaveTimer = window.setTimeout(() => {
-    queueDatabaseOperation(() => saveWorkspaceToDatabase(next))
+    queueDatabaseOperation(() => saveWorkspaceToDatabase(next, worksheetIdToSave))
   }, 180)
 }
 
@@ -280,6 +343,25 @@ function withActivity(
   item: WorkspaceState['activity'][number],
 ) {
   return [item, ...current.activity].slice(0, 10)
+}
+
+function emitRecordingToolCall(
+  name: RecordingToolCallDetail['name'],
+  input: RecordingToolCallDetail['input'],
+  questionIds: string[],
+) {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new CustomEvent<RecordingToolCallDetail>(
+    RECORDING_TOOL_CALL_EVENT,
+    {
+      detail: {
+        id: uid('tool-call'),
+        name,
+        input,
+        questionIds,
+      },
+    },
+  ))
 }
 
 function sourceKind(imageOrText: string): SourceMaterial['kind'] {
@@ -332,6 +414,7 @@ function mergeConstraints(
 
 export const workspaceStore = {
   getSnapshot: () => state,
+  getActiveWorksheetId: () => activeWorksheetId,
   subscribe: (listener: () => void) => {
     listeners.add(listener)
     return () => listeners.delete(listener)
@@ -339,20 +422,83 @@ export const workspaceStore = {
 }
 
 export const workspaceActions = {
-  async hydrate() {
+  async hydrate(requestedId = activeWorksheetId) {
+    const nextId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedId)
+      ? requestedId
+      : activeWorksheetId
+    if (nextId !== activeWorksheetId) {
+      cancelScheduledDatabaseSave()
+      activeWorksheetId = nextId
+      state = worksheetRecords[activeWorksheetId] ?? initialState()
+      stateRevision += 1
+      safeWriteLocalState(state)
+      listeners.forEach((listener) => listener())
+    }
     const hydrationRevision = stateRevision
-    const remote = await loadWorkspaceFromDatabase()
-    if (stateRevision !== hydrationRevision) return state
+    const hydrationId = activeWorksheetId
+    const localRecord = worksheetRecords[hydrationId]
+    const remote = await loadWorkspaceFromDatabase(hydrationId)
+    if (stateRevision !== hydrationRevision || activeWorksheetId !== hydrationId) return state
     const normalizedRemote = normalizeStoredState(remote)
     if (!normalizedRemote) return state
     const localUpdated = new Date(state.modifiedAt).getTime()
     const remoteUpdated = new Date(normalizedRemote.modifiedAt).getTime()
-    if (!Number.isFinite(remoteUpdated) || remoteUpdated <= localUpdated) return state
+    if (localRecord && (!Number.isFinite(remoteUpdated) || remoteUpdated <= localUpdated)) return state
     state = normalizedRemote
+    worksheetRecords[hydrationId] = normalizedRemote
     stateRevision += 1
     safeWriteLocalState(normalizedRemote)
     listeners.forEach((listener) => listener())
     return state
+  },
+
+  listWorksheets() {
+    return Object.entries(worksheetRecords)
+      .filter(([, workspace]) => hasWorksheetContent(workspace))
+      .map(([id, workspace]) => ({ id, workspace }))
+      .sort((left, right) => {
+        const leftDate = new Date(left.workspace.modifiedAt).getTime()
+        const rightDate = new Date(right.workspace.modifiedAt).getTime()
+        return rightDate - leftDate
+      })
+  },
+
+  async refreshWorksheets() {
+    const knownRecords = Object.entries(worksheetRecords)
+    await Promise.all(knownRecords.map(async ([id, localWorkspace]) => {
+      const remote = normalizeStoredState(await loadWorkspaceFromDatabase(id))
+      if (!remote) return
+      const localUpdated = new Date(localWorkspace.modifiedAt).getTime()
+      const remoteUpdated = new Date(remote.modifiedAt).getTime()
+      if (Number.isFinite(remoteUpdated) && remoteUpdated > localUpdated) {
+        worksheetRecords[id] = remote
+      }
+    }))
+    writeStoredRecords(worksheetRecords)
+    return workspaceActions.listWorksheets()
+  },
+
+  createWorksheet() {
+    cancelScheduledDatabaseSave()
+    const newId = createWorkspaceId()
+    const newState = initialState(new Date().toISOString())
+    activeWorksheetId = newId
+    state = newState
+    worksheetRecords[activeWorksheetId] = newState
+    try {
+      window.localStorage.setItem(ACTIVE_WORKSHEET_ID_KEY, activeWorksheetId)
+    } catch {
+      // Browser persistence is best effort; SQLite is still scheduled below.
+    }
+    safeWriteLocalState(newState)
+    queueDatabaseOperation(() => saveWorkspaceToDatabase(newState, newId))
+    stateRevision += 1
+    listeners.forEach((listener) => listener())
+    return activeWorksheetId
+  },
+
+  openWorksheet(id: string) {
+    return this.hydrate(id)
   },
 
   updateProfile(changes: Partial<ClassProfile>) {
@@ -429,11 +575,12 @@ export const workspaceActions = {
 
   removeSource() {
     const next = initialState(new Date().toISOString())
+    const worksheetIdToSave = activeWorksheetId
     cancelScheduledDatabaseSave()
     state = next
     stateRevision += 1
     safeWriteLocalState(next)
-    queueDatabaseOperation(deleteWorkspaceFromDatabase)
+    queueDatabaseOperation(() => saveWorkspaceToDatabase(next, worksheetIdToSave))
     listeners.forEach((listener) => listener())
   },
 
@@ -459,6 +606,57 @@ export const workspaceActions = {
       ...current,
       constraints: nextConstraints,
     }))
+  },
+
+  /**
+   * Recording-only fixture. The UI exposes this only when `?recording=1` is
+   * present, but it still uses the normal committed/persisted workspace path.
+   */
+  loadRecordingCheckpoint() {
+    const profile: ClassProfile = {
+      grade: 4,
+      subject: 'Mathematics',
+      topic: 'Fractions and decimals',
+    }
+    const source: SourceMaterial = {
+      kind: 'text',
+      content: 'Grade 4 lesson notes: A fraction with denominator 10 can be renamed with denominator 100. 6/10 equals 60/100. Decimals show parts of one: 0.6 equals 0.60. Compare decimals by checking tenths, then hundredths. Example: 0.64 is greater than 0.58.',
+      name: 'Recording checkpoint notes',
+      grade: profile.grade,
+      subject: profile.subject,
+      topic: profile.topic,
+      addedAt: new Date().toISOString(),
+    }
+    const constraints: WorksheetConstraints = {
+      ...DEFAULT_CONSTRAINTS,
+      questionMix: { ...DEFAULT_CONSTRAINTS.questionMix },
+      standards: ['4.NF.C.5', '4.NF.C.6', '4.NF.C.7'],
+    }
+    const worksheet = createDraftWorksheet(profile, source, constraints.standards)
+    const checkpoint = evaluateConstraints(worksheet, constraints)
+    const expectedStatuses = [
+      checkpoint.time.status,
+      checkpoint.reading.status,
+      checkpoint.mix.status,
+      checkpoint.coverage.status,
+    ].join(':')
+    if (expectedStatuses !== 'needs-attention:satisfied:needs-attention:satisfied') {
+      throw new Error('The recording checkpoint no longer produces the required 2-of-4 state.')
+    }
+    commit((current) => ({
+      ...current,
+      profile,
+      source,
+      worksheet,
+      constraints,
+      hasDraft: true,
+      lastAgentMessage: 'Recording checkpoint loaded: two checks satisfied and two need attention.',
+      lastError: '',
+      activity: [
+        activity('system', 'Loaded recording checkpoint', '2 of 4 checks satisfied · deterministic demo state'),
+      ],
+    }))
+    return workspaceStore.getSnapshot()
   },
 
   async generateDraft(
@@ -604,9 +802,13 @@ export const workspaceActions = {
         ),
       }
     })
-    return workspaceStore.getSnapshot().worksheet.questions.find(
+    const updated = workspaceStore.getSnapshot().worksheet.questions.find(
       (question) => question.id === id,
     )!
+    if (actor === 'agent' && logChange) {
+      emitRecordingToolCall('edit_question', { id, changes: normalized }, [id])
+    }
+    return updated
   },
 
   logQuestionRewrite(id: string) {
@@ -626,6 +828,7 @@ export const workspaceActions = {
     reason: string,
     actor: ActivityActor = 'agent',
     modelTimeoutMs?: number,
+    strategy: 'model-first' | 'deterministic' = 'model-first',
   ) {
     const currentQuestion = state.worksheet.questions.find(
       (question) => question.id === id,
@@ -640,34 +843,43 @@ export const workspaceActions = {
     const operation = beginGeneration()
     try {
       let replacement: Question
-      let generationMode = 'Gemini'
+      let generationMode = strategy === 'deterministic'
+        ? 'recording-safe local generation'
+        : 'Gemini'
       let generationModel = ''
-      try {
-        const generated = await generateReplacementFromModel({
-          profile,
-          source,
-          constraints,
-          question: currentQuestion,
-          reason: cleanedReason,
-        }, modelTimeoutMs)
-        ensureGenerationIsCurrent(operation)
-        replacement = assertQuestionContent(generated.question, cleanedReason)
-        generationModel = generated.model
-      } catch (error) {
-        ensureGenerationIsCurrent(operation)
-        const modelError = error as Error & { code?: string }
-        if (!['MODEL_NOT_CONFIGURED', 'MODEL_REQUEST_FAILED', 'MODEL_RATE_LIMITED', 'API_UNAVAILABLE'].includes(modelError.code ?? '')) {
-          throw new Error(modelError.message || 'The replacement could not be generated.')
-        }
-        generationMode = modelError.code === 'MODEL_REQUEST_FAILED'
-          ? 'local fallback after Gemini request failure'
-          : modelError.code === 'MODEL_RATE_LIMITED'
-            ? 'local fallback after Gemini rate limit'
-            : 'local fallback'
+      if (strategy === 'deterministic') {
         replacement = assertQuestionContent(
           generateReplacementQuestion(currentQuestion, cleanedReason),
           cleanedReason,
         )
+      } else {
+        try {
+          const generated = await generateReplacementFromModel({
+            profile,
+            source,
+            constraints,
+            question: currentQuestion,
+            reason: cleanedReason,
+          }, modelTimeoutMs)
+          ensureGenerationIsCurrent(operation)
+          replacement = assertQuestionContent(generated.question, cleanedReason)
+          generationModel = generated.model
+        } catch (error) {
+          ensureGenerationIsCurrent(operation)
+          const modelError = error as Error & { code?: string }
+          if (!['MODEL_NOT_CONFIGURED', 'MODEL_REQUEST_FAILED', 'MODEL_RATE_LIMITED', 'API_UNAVAILABLE'].includes(modelError.code ?? '')) {
+            throw new Error(modelError.message || 'The replacement could not be generated.')
+          }
+          generationMode = modelError.code === 'MODEL_REQUEST_FAILED'
+            ? 'local fallback after Gemini request failure'
+            : modelError.code === 'MODEL_RATE_LIMITED'
+              ? 'local fallback after Gemini rate limit'
+              : 'local fallback'
+          replacement = assertQuestionContent(
+            generateReplacementQuestion(currentQuestion, cleanedReason),
+            cleanedReason,
+          )
+        }
       }
       const wantsDecimals = /decimal|hundredth|place value|compare/i.test(cleanedReason)
       ensureGenerationIsCurrent(operation)
@@ -697,6 +909,13 @@ export const workspaceActions = {
           ),
         }
       })
+      if (actor === 'agent') {
+        emitRecordingToolCall(
+          'swap_question',
+          { id, reason: cleanedReason },
+          [id],
+        )
+      }
       return replacement
     } catch (error) {
       const message = error instanceof Error ? error.message : 'The replacement could not be generated.'
@@ -817,27 +1036,65 @@ export const workspaceActions = {
 
   reset() {
     const next = initialState(new Date().toISOString())
+    const worksheetIdToSave = activeWorksheetId
     cancelScheduledDatabaseSave()
     state = next
     stateRevision += 1
     safeWriteLocalState(next)
-    queueDatabaseOperation(deleteWorkspaceFromDatabase)
+    queueDatabaseOperation(() => saveWorkspaceToDatabase(next, worksheetIdToSave))
     listeners.forEach((listener) => listener())
   },
 }
 
-export async function runAgentInstruction(instruction: string) {
+export async function runAgentInstruction(
+  instruction: string,
+  options: { deterministic?: boolean } = {},
+) {
   const cleaned = instruction.trim()
   if (!cleaned) throw new Error('Enter an instruction for the agent.')
   if (!state.hasDraft) throw new Error('Generate a draft before asking for revisions.')
 
-  if (/swap|replace|change/i.test(cleaned)) {
+  const wantsSwap = /swap|replace|change/i.test(cleaned)
+  const wantsQuestionSixShortened =
+    /(?:shorten|shorter)\s+(?:question|item)\s*(?:6|six)\b/i.test(cleaned) ||
+    /(?:question|item)\s*(?:6|six)\b[^.!?]{0,40}(?:shorten|shorter)/i.test(cleaned)
+
+  let swapped: Question | null = null
+  if (wantsSwap) {
     const fractionQuestion = state.worksheet.questions.find((question) =>
       /fraction|\/10|\/100|denominator/i.test(question.prompt),
     )
     const target = fractionQuestion ?? state.worksheet.questions[0]
-    return await workspaceActions.swapQuestion(target.id, cleaned, 'agent')
+    swapped = await workspaceActions.swapQuestion(
+      target.id,
+      cleaned,
+      'agent',
+      undefined,
+      options.deterministic ? 'deterministic' : 'model-first',
+    )
   }
+
+  if (wantsQuestionSixShortened) {
+    const sixthQuestion = state.worksheet.questions[5]
+    if (!sixthQuestion) throw new Error('Question 6 was not found on this worksheet.')
+    workspaceActions.editQuestion(
+      sixthQuestion.id,
+      {
+        type: 'short-answer',
+        prompt: /6\/10|60\/100/.test(sixthQuestion.prompt)
+          ? 'Write one sentence that explains why 6/10 and 60/100 name the same amount.'
+          : `Explain ${state.profile.topic || 'the lesson idea'} in one clear sentence using the source.`,
+      },
+      'agent',
+      true,
+    )
+    workspaceActions.setAgentMessage(
+      `${swapped ? 'Swapped the fractions question for a decimals question and shortened Question 6.' : 'Shortened Question 6.'} All four live checks were rerun.`,
+    )
+    return { swapped, shortened: sixthQuestion.id }
+  }
+
+  if (swapped) return swapped
 
   if (/shorter|too long|reduce time/i.test(cleaned)) {
     const extended = [...state.worksheet.questions]

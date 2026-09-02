@@ -8,15 +8,18 @@ import {
   type DragEvent,
   type FormEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react'
 import {
+  ArrowUpRight,
   Bot,
   Camera,
   Check,
   ChevronDown,
   ChevronUp,
   CircleAlert,
+  Clapperboard,
   Clock3,
   FileText,
   Gauge,
@@ -30,6 +33,8 @@ import {
   Printer,
   RotateCcw,
   Save,
+  Search,
+  Settings,
   Send,
   ShieldCheck,
   Trash2,
@@ -47,9 +52,17 @@ import {
   type Question,
   type QuestionType,
 } from './worksheet'
-import { registerClassworkTools } from './webmcp'
 import {
+  DASHBOARD_VIEW_EVENT,
+  registerClassworkTools,
+  registerDashboardTools,
+  type DashboardViewDetail,
+} from './webmcp'
+import {
+  RECORDING_TOOL_CALL_EVENT,
   runAgentInstruction,
+  type RecordingToolCallDetail,
+  type WorksheetRecord,
   workspaceActions,
   workspaceStore,
 } from './workspaceStore'
@@ -284,9 +297,10 @@ interface QuestionCardProps {
   dropTarget: boolean
   standards: string[]
   pending?: boolean
+  changed?: boolean
 }
 
-function QuestionCard({ question, index, total, dragging, onDragStart, onDragEnd, onDragEnter, onDropAt, dropTarget, standards, pending = false }: QuestionCardProps) {
+function QuestionCard({ question, index, total, dragging, onDragStart, onDragEnd, onDragEnter, onDropAt, dropTarget, standards, pending = false, changed = false }: QuestionCardProps) {
   const rewriteStarted = useRef(question.prompt)
   const moveByKeyboard = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!event.altKey) return
@@ -301,7 +315,7 @@ function QuestionCard({ question, index, total, dragging, onDragStart, onDragEnd
   }
 
   return (
-    <article className={`question-card ${dragging ? 'question-card--dragging' : ''} ${dropTarget ? 'question-card--drop-target' : ''} ${pending ? 'question-card--pending' : ''}`} aria-busy={pending} onDragEnter={(event) => onDragEnter(event, index)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => onDropAt(event, index)}>
+    <article data-question-id={question.id} className={`question-card ${dragging ? 'question-card--dragging' : ''} ${dropTarget ? 'question-card--drop-target' : ''} ${pending ? 'question-card--pending' : ''} ${changed ? 'question-card--agent-changed' : ''}`} aria-busy={pending} onDragEnter={(event) => onDragEnter(event, index)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => onDropAt(event, index)}>
       <div className="question-card__rail">
         <span className="question-number">{String(index + 1).padStart(2, '0')}</span>
         <button type="button" className="icon-button drag-handle" draggable onDragStart={(event) => onDragStart(event, question.id)} onDragEnd={onDragEnd} onKeyDown={moveByKeyboard} aria-label={`Move question ${index + 1}. Drag, or press Alt and an arrow key.`} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title="Drag to reorder · Alt + arrow keys">
@@ -357,7 +371,7 @@ function QuestionCard({ question, index, total, dragging, onDragStart, onDragEnd
   )
 }
 
-function App() {
+function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   const state = useSyncExternalStore(workspaceStore.subscribe, workspaceStore.getSnapshot, workspaceStore.getSnapshot)
   const [sourceText, setSourceText] = useState('')
   const [instruction, setInstruction] = useState('')
@@ -367,8 +381,15 @@ function App() {
   const [agentError, setAgentError] = useState('')
   const [pendingOperation, setPendingOperation] = useState<{ kind: 'draft' | 'agent' | 'swap'; questionId?: string } | null>(null)
   const [announcement, setAnnouncement] = useState('')
+  const [changedQuestionEvents, setChangedQuestionEvents] = useState<Record<string, string>>({})
+  const [recordingToolCalls, setRecordingToolCalls] = useState<RecordingToolCallDetail[]>([])
   const [toolStatus, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
   const fileInput = useRef<HTMLInputElement>(null)
+  const recordingTimers = useRef<number[]>([])
+  const recordingMode = useMemo(
+    () => new URLSearchParams(window.location.search).get('recording') === '1',
+    [],
+  )
   const snapshot = useMemo(() => evaluateConstraints(state.worksheet, state.constraints), [state.constraints, state.worksheet])
 
   const nextAnnouncement = useMemo(() => {
@@ -390,8 +411,43 @@ function App() {
   useEffect(() => registerClassworkTools(setToolStatus), [])
 
   useEffect(() => {
-    void workspaceActions.hydrate()
-  }, [])
+    void workspaceActions.hydrate(worksheetId)
+  }, [worksheetId])
+
+  useEffect(() => {
+    const handleToolCall = (event: Event) => {
+      const detail = (event as CustomEvent<RecordingToolCallDetail>).detail
+      if (!detail?.id || !detail.name) return
+      if (recordingMode) {
+        setRecordingToolCalls((current) => [...current, detail].slice(-3))
+      }
+      setChangedQuestionEvents((current) => {
+        const next = { ...current }
+        detail.questionIds.forEach((id) => { next[id] = detail.id })
+        return next
+      })
+      recordingTimers.current.push(window.setTimeout(() => {
+        setChangedQuestionEvents((current) => {
+          const next = { ...current }
+          detail.questionIds.forEach((id) => {
+            if (next[id] === detail.id) delete next[id]
+          })
+          return next
+        })
+      }, 900))
+      if (recordingMode) {
+        recordingTimers.current.push(window.setTimeout(() => {
+          setRecordingToolCalls((current) => current.filter((item) => item.id !== detail.id))
+        }, 5200))
+      }
+    }
+    window.addEventListener(RECORDING_TOOL_CALL_EVENT, handleToolCall)
+    return () => {
+      window.removeEventListener(RECORDING_TOOL_CALL_EVENT, handleToolCall)
+      recordingTimers.current.forEach((timer) => window.clearTimeout(timer))
+      recordingTimers.current = []
+    }
+  }, [recordingMode])
 
   useEffect(() => {
     const timeout = window.setTimeout(
@@ -463,7 +519,7 @@ function App() {
     setPendingOperation(target ? { kind: 'swap', questionId: target.id } : { kind: 'agent' })
     window.setTimeout(async () => {
       try {
-        await runAgentInstruction(cleaned)
+        await runAgentInstruction(cleaned, { deterministic: recordingMode })
         setInstruction('')
       } catch (error) {
         setAgentError(error instanceof Error ? error.message : 'The instruction could not be completed.')
@@ -547,13 +603,30 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#worksheet-board">Skip to worksheet board</a>
-      <div className="app-frame">
+      <div className="app-frame app-frame--entered">
         <header className="topbar glass-base">
-          <div className="brand-lockup">
-            <span className="brand-mark" aria-hidden="true"><FileText size={17} /></span>
-            <div><strong>Classwork</strong><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
-          </div>
+          <a className="brand-lockup brand-lockup--link" href="/home">
+            <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+            <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
+          </a>
           <div className="topbar__actions">
+            {recordingMode && (
+              <button
+                type="button"
+                className="button button--recording"
+                disabled={Boolean(pendingOperation)}
+                onClick={() => {
+                  setAgentError('')
+                  setUploadError('')
+                  setInstruction('')
+                  setRecordingToolCalls([])
+                  setChangedQuestionEvents({})
+                  workspaceActions.loadRecordingCheckpoint()
+                }}
+              >
+                <Clapperboard size={15} /> Load 2/4 checkpoint
+              </button>
+            )}
             <span className="save-state"><Save size={14} /> Autosaved workspace</span>
             <span className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
               <i aria-hidden="true" />
@@ -655,7 +728,7 @@ function App() {
                 </div>
                 <div className="question-list">
                   {state.worksheet.questions.map((question, index) => (
-                    <QuestionCard key={question.id} question={question} index={index} total={state.worksheet.questions.length} dragging={draggedId === question.id} dropTarget={dropTargetIndex === index && draggedId !== question.id} standards={state.constraints.standards} pending={pendingOperation?.kind === 'draft' || (pendingOperation?.kind === 'swap' && pendingOperation.questionId === question.id)} onDragStart={startDrag} onDragEnter={enterDropTarget} onDragEnd={() => { setDraggedId(null); setDropTargetIndex(null) }} onDropAt={dropAt} />
+                    <QuestionCard key={question.id} question={question} index={index} total={state.worksheet.questions.length} dragging={draggedId === question.id} dropTarget={dropTargetIndex === index && draggedId !== question.id} standards={state.constraints.standards} pending={pendingOperation?.kind === 'draft' || (pendingOperation?.kind === 'swap' && pendingOperation.questionId === question.id)} changed={Boolean(changedQuestionEvents[question.id])} onDragStart={startDrag} onDragEnter={enterDropTarget} onDragEnd={() => { setDraggedId(null); setDropTargetIndex(null) }} onDropAt={dropAt} />
                   ))}
                 </div>
                 <div className={`delete-dropzone ${draggedId ? 'delete-dropzone--active' : ''}`} onDragOver={(event) => event.preventDefault()} onDrop={dropToDelete} aria-hidden={!draggedId}>
@@ -665,7 +738,7 @@ function App() {
             ) : (
               <div className="board-empty">
                 <div className="board-empty__illustration" aria-hidden="true"><span /><span /><span /></div>
-                <div><h1>Build from what students already saw.</h1><p>Add a classroom photo or paste lesson notes. Classwork will draft inside the time, reading, question-mix, and standards constraints you set.</p></div>
+                <div><h1>Build from what students already saw.</h1><p>Add a classroom photo or paste lesson notes. Sheshat will draft inside the time, reading, question-mix, and standards constraints you set.</p></div>
                 <button type="button" className="button button--secondary" onClick={() => fileInput.current?.click()}><Camera size={16} /> Add source material</button>
               </div>
             )}
@@ -677,7 +750,7 @@ function App() {
                 <input id="agent-instruction" value={instruction} onChange={(event) => setInstruction(event.target.value)} placeholder={`Ask the agent to revise ${state.profile.topic || 'this worksheet'}`} />
                 <button type="submit" className="send-button" disabled={!instruction.trim() || !state.hasDraft || Boolean(pendingOperation)} aria-label="Send instruction">{pendingOperation ? <LoaderCircle size={16} className="pending-spinner" /> : <Send size={16} />}</button>
               </form>
-              {visibleAgentError ? <p className="agent-response agent-response--error" role="alert"><CircleAlert size={14} /> {visibleAgentError}</p> : state.lastAgentMessage ? <p className="agent-response"><Check size={14} /> {state.lastAgentMessage}</p> : <button type="button" className="agent-suggestion" onClick={() => setInstruction(`Make the ${state.profile.topic || 'worksheet'} practice shorter`)}>Try a revision</button>}
+              {visibleAgentError ? <p key={visibleAgentError} className="agent-response agent-response--error" role="alert"><CircleAlert size={14} /> {visibleAgentError}</p> : state.lastAgentMessage ? <p key={state.lastAgentMessage} className="agent-response"><Check size={14} /> {state.lastAgentMessage}</p> : <button type="button" className="agent-suggestion" onClick={() => setInstruction(`Make the ${state.profile.topic || 'worksheet'} practice shorter`)}>Try a revision</button>}
             </section>
           </section>
 
@@ -709,9 +782,310 @@ function App() {
           </aside>
         </main>
       </div>
+      {recordingMode && recordingToolCalls.length > 0 && (
+        <aside className="recording-tool-overlay glass-floating" aria-label="Recording tool calls" aria-live="polite">
+          <span><Clapperboard size={13} /> Recording trace</span>
+          {recordingToolCalls.map((toolCall) => (
+            <code key={toolCall.id} title={`Called ${toolCall.name}(${JSON.stringify(toolCall.input)})`}>
+              Called {toolCall.name}({JSON.stringify(toolCall.input)})
+            </code>
+          ))}
+        </aside>
+      )}
       <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
     </>
   )
+}
+
+function navigate(path: string) {
+  window.history.pushState({}, '', path)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
+function handleInternalLink(event: MouseEvent<HTMLAnchorElement>, path: string) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  navigate(path)
+}
+
+function LandingPage() {
+  return (
+    <div className="app-frame app-frame--entered landing-page">
+      <header className="landing-topbar glass-base">
+        <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+          <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+        </a>
+        <a className="button button--secondary" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>Open workspace <ArrowUpRight size={15} /></a>
+      </header>
+
+      <main className="landing-main">
+        <section className="landing-intro glass-raised">
+          <p className="eyebrow">Worksheet fit, made visible</p>
+          <h1>Build the worksheet your class can actually finish.</h1>
+          <p>Sheshat keeps your classroom material, draft, and four fit checks on one shared board — so a teacher and an agent can shape the same worksheet together.</p>
+          <div className="landing-intro__actions">
+            <a className="button button--primary" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>Get started <ArrowUpRight size={15} /></a>
+            <span className="landing-intro__note">No account required for this demo</span>
+          </div>
+        </section>
+
+        <section className="landing-principles" aria-label="How Sheshat works">
+          <article className="landing-principle glass-base"><span>01</span><FileText size={18} /><h2>Start with what students saw</h2><p>Paste notes or upload a classroom photo, then draft from that source.</p></article>
+          <article className="landing-principle glass-base"><span>02</span><Gauge size={18} /><h2>Watch the fit in real time</h2><p>Time, reading level, question balance, and standards stay visible as you edit.</p></article>
+          <article className="landing-principle glass-base"><span>03</span><ShieldCheck size={18} /><h2>Finish when the class fits</h2><p>Teacher edits and registered agent tools update the same worksheet state.</p></article>
+        </section>
+      </main>
+    </div>
+  )
+}
+
+function editedLabel(iso: string) {
+  const date = new Date(iso)
+  if (!Number.isFinite(date.getTime())) return 'Edited recently'
+  return `Edited ${new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(date)}`
+}
+
+function worksheetTitle(record: WorksheetRecord) {
+  return record.workspace.worksheet.title.trim() || record.workspace.profile.topic.trim() || 'Untitled worksheet'
+}
+
+type DashboardStatus = 'needs-attention' | 'ready'
+type DashboardSort = 'last-edited' | 'grade' | 'status'
+
+function worksheetDashboardStatus(record: WorksheetRecord): DashboardStatus {
+  const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
+  if (!hasDraft) return 'needs-attention'
+  return evaluateConstraints(record.workspace.worksheet, record.workspace.constraints).satisfiedCount === 4
+    ? 'ready'
+    : 'needs-attention'
+}
+
+function WorksheetCard({ record }: { record: WorksheetRecord }) {
+  const snapshot = evaluateConstraints(record.workspace.worksheet, record.workspace.constraints)
+  const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
+  const satisfied = hasDraft ? snapshot.satisfiedCount : 0
+  const open = () => {
+    void workspaceActions.openWorksheet(record.id)
+    navigate(`/workspace/${record.id}`)
+  }
+  return (
+    <button type="button" className="worksheet-card glass-raised" onClick={open}>
+      <div className="worksheet-card__topline"><span className="eyebrow">Worksheet</span><ArrowUpRight size={16} aria-hidden="true" /></div>
+      <h2>{worksheetTitle(record)}</h2>
+      <p className="worksheet-card__scope">Grade {record.workspace.profile.grade}{record.workspace.profile.subject.trim() ? ` · ${record.workspace.profile.subject}` : ''}</p>
+      <div className="worksheet-card__preview" aria-hidden="true">
+        {[0, 1, 2].map((index) => <span key={index} style={{ width: `${62 + ((index * 13) % 26)}%` }} />)}
+      </div>
+      <div className="worksheet-card__footer">
+        <span>{editedLabel(record.workspace.modifiedAt)}</span>
+        <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : 'Draft not started'}</strong>
+      </div>
+    </button>
+  )
+}
+
+function HomeDashboard() {
+  const [records, setRecords] = useState<WorksheetRecord[]>(() => workspaceActions.listWorksheets())
+  const [loading, setLoading] = useState(true)
+  const [refreshError, setRefreshError] = useState('')
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [backgroundMotion, setBackgroundMotion] = useState(() => window.localStorage.getItem('sheshat.dashboard.background-motion') !== 'off')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [gradeFilter, setGradeFilter] = useState('all')
+  const [subjectFilter, setSubjectFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState<'all' | DashboardStatus>('all')
+  const [sortBy, setSortBy] = useState<DashboardSort>('last-edited')
+  const [toolStatus, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
+  const accountMenuRef = useRef<HTMLDivElement>(null)
+
+  const dashboardRecords = useMemo(() => records.map((record) => ({
+    record,
+    status: worksheetDashboardStatus(record),
+  })), [records])
+  const readyCount = dashboardRecords.filter((item) => item.status === 'ready').length
+  const needsAttentionCount = dashboardRecords.length - readyCount
+  const gradeOptions = useMemo(() => Array.from(new Set(records.map((record) => record.workspace.profile.grade))).sort((left, right) => left - right), [records])
+  const subjectOptions = useMemo(() => Array.from(new Set(records.map((record) => record.workspace.profile.subject.trim()).filter(Boolean))).sort((left, right) => left.localeCompare(right)), [records])
+  const visibleRecords = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase()
+    return dashboardRecords
+      .filter(({ record, status }) => {
+        const matchesSearch = !query || `${worksheetTitle(record)} ${record.workspace.profile.topic}`.toLocaleLowerCase().includes(query)
+        const matchesGrade = gradeFilter === 'all' || String(record.workspace.profile.grade) === gradeFilter
+        const matchesSubject = subjectFilter === 'all' || record.workspace.profile.subject.trim() === subjectFilter
+        const matchesStatus = statusFilter === 'all' || status === statusFilter
+        return matchesSearch && matchesGrade && matchesSubject && matchesStatus
+      })
+      .sort((left, right) => {
+        if (sortBy === 'grade') {
+          const gradeDifference = left.record.workspace.profile.grade - right.record.workspace.profile.grade
+          if (gradeDifference !== 0) return gradeDifference
+        }
+        if (sortBy === 'status' && left.status !== right.status) return left.status === 'needs-attention' ? -1 : 1
+        const leftDate = new Date(left.record.workspace.modifiedAt).getTime()
+        const rightDate = new Date(right.record.workspace.modifiedAt).getTime()
+        return rightDate - leftDate
+      })
+  }, [dashboardRecords, gradeFilter, searchQuery, sortBy, statusFilter, subjectFilter])
+  const visibleNeedsAttention = visibleRecords.filter((item) => item.status === 'needs-attention')
+  const visibleReady = visibleRecords.filter((item) => item.status === 'ready')
+  const showGroupedSections = visibleNeedsAttention.length > 0 && visibleReady.length > 0
+
+  useEffect(() => {
+    let cancelled = false
+    void workspaceActions.refreshWorksheets()
+      .then((next) => {
+        if (!cancelled) setRecords(next)
+      })
+      .catch(() => {
+        if (!cancelled) setRefreshError('Saved worksheets are available from this browser.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => registerDashboardTools(setToolStatus), [])
+
+  useEffect(() => {
+    const applyAgentView = (event: Event) => {
+      const detail = (event as CustomEvent<DashboardViewDetail>).detail
+      if (detail.search !== undefined) setSearchQuery(detail.search)
+      if (detail.grade !== undefined) setGradeFilter(detail.grade === 'all' ? 'all' : String(detail.grade))
+      if (detail.subject !== undefined) setSubjectFilter(detail.subject)
+      if (detail.status !== undefined) setStatusFilter(detail.status)
+      if (detail.sort !== undefined) setSortBy(detail.sort)
+    }
+    window.addEventListener(DASHBOARD_VIEW_EVENT, applyAgentView)
+    return () => window.removeEventListener(DASHBOARD_VIEW_EVENT, applyAgentView)
+  }, [])
+
+  useEffect(() => {
+    window.localStorage.setItem('sheshat.dashboard.background-motion', backgroundMotion ? 'on' : 'off')
+  }, [backgroundMotion])
+
+  useEffect(() => {
+    if (!accountOpen) return
+    const closeFromOutside = (event: PointerEvent) => {
+      const account = accountMenuRef.current
+      const panel = account?.querySelector<HTMLElement>('.home-account-menu')
+      const within = (rect: DOMRect) => event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom
+      if (account && !within(account.getBoundingClientRect()) && (!panel || !within(panel.getBoundingClientRect()))) setAccountOpen(false)
+    }
+    const closeFromKeyboard = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountOpen(false)
+    }
+    document.addEventListener('pointerdown', closeFromOutside)
+    document.addEventListener('keydown', closeFromKeyboard)
+    return () => {
+      document.removeEventListener('pointerdown', closeFromOutside)
+      document.removeEventListener('keydown', closeFromKeyboard)
+    }
+  }, [accountOpen])
+
+  const createWorksheet = () => {
+    const id = workspaceActions.createWorksheet()
+    navigate(`/workspace/${id}`)
+  }
+
+  return (
+    <div className={`app-frame app-frame--entered home-page${backgroundMotion ? '' : ' home-page--motion-paused'}`}>
+      <header className="home-topbar glass-base">
+        <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+          <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+        </a>
+        <div className="home-topbar__actions">
+          <span className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
+            <i aria-hidden="true" />
+            {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
+          </span>
+          <button type="button" className="button button--primary home-topbar__create" onClick={createWorksheet} aria-label="New worksheet"><Plus size={16} /><span>New worksheet</span></button>
+          <div className="home-account" ref={accountMenuRef}>
+            <button type="button" className="home-account__identity" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}>
+              <span><strong>Teacher workspace</strong><small>teacher@example.com</small></span>
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
+            <button type="button" className="icon-button home-account__settings" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><Settings size={17} /></button>
+            {accountOpen && (
+              <section id="dashboard-account-menu" className="home-account-menu glass-floating" role="dialog" aria-label="Account and settings">
+                <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><UserRound size={18} /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
+                <button type="button" className="home-account-menu__preference" aria-pressed={backgroundMotion} onClick={() => setBackgroundMotion((enabled) => !enabled)}>
+                  <span><strong>Background movement</strong><small>Respects your reduced-motion setting</small></span>
+                  <span className={`home-account-menu__switch${backgroundMotion ? ' is-on' : ''}`} aria-hidden="true"><i /></span>
+                </button>
+                <button type="button" className="home-account-menu__signout" disabled><span>Sign out</span><small>Available when authentication is connected</small></button>
+              </section>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="home-main">
+        <div className="home-heading"><div><p className="eyebrow">Workspace</p><h1>Your worksheets</h1><p className="home-stats" aria-live="polite">{records.length} {records.length === 1 ? 'worksheet' : 'worksheets'} · {needsAttentionCount} need attention · {readyCount} ready</p></div></div>
+        {refreshError && <p className="home-note" role="status">{refreshError}</p>}
+        {loading && records.length === 0 ? <div className="home-empty glass-raised"><LoaderCircle size={19} className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
+          <section className="home-empty glass-raised"><div className="home-empty__mark"><FileText size={20} /></div><h2>No worksheets yet</h2><p>Create your first worksheet from classroom material and it will appear here.</p><button type="button" className="button button--secondary" onClick={createWorksheet}><Plus size={15} /> Create first worksheet</button></section>
+        ) : (
+          <>
+            <section className="worksheet-controls glass-base" aria-label="Search, filter, and sort worksheets">
+              <label className="worksheet-search">
+                <Search size={16} aria-hidden="true" />
+                <span className="sr-only">Search worksheets</span>
+                <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search title or topic" />
+              </label>
+              <div className="worksheet-filters">
+                <label><span>Grade</span><select value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value)}><option value="all">All grades</option>{gradeOptions.map((grade) => <option key={grade} value={grade}>Grade {grade}</option>)}</select></label>
+                <label><span>Subject</span><select value={subjectFilter} onChange={(event) => setSubjectFilter(event.target.value)}><option value="all">All subjects</option>{subjectOptions.map((subject) => <option key={subject} value={subject}>{subject}</option>)}</select></label>
+                <label><span>Status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | DashboardStatus)}><option value="all">All statuses</option><option value="needs-attention">Needs attention</option><option value="ready">Ready</option></select></label>
+              </div>
+              <div className="worksheet-sort">
+                <span>{visibleRecords.length === records.length ? `${records.length} shown` : `${visibleRecords.length} of ${records.length}`}</span>
+                <label><span>Sort</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value as DashboardSort)}><option value="last-edited">Last edited</option><option value="grade">Grade</option><option value="status">Status</option></select></label>
+              </div>
+            </section>
+            {visibleRecords.length === 0 ? (
+              <section className="home-empty home-empty--filtered glass-raised"><div className="home-empty__mark"><Search size={20} /></div><h2>No matching worksheets</h2><p>Adjust the search or filters to see more of your saved work.</p><button type="button" className="button button--secondary" onClick={() => { setSearchQuery(''); setGradeFilter('all'); setSubjectFilter('all'); setStatusFilter('all') }}>Clear filters</button></section>
+            ) : showGroupedSections ? (
+              <div className="worksheet-groups">
+                <section className="worksheet-group" aria-labelledby="needs-attention-heading"><div className="worksheet-group__heading"><h2 id="needs-attention-heading">Needs attention</h2><span>{visibleNeedsAttention.length}</span></div><div className="worksheet-grid">{visibleNeedsAttention.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
+                <section className="worksheet-group" aria-labelledby="ready-heading"><div className="worksheet-group__heading"><h2 id="ready-heading">Ready to print</h2><span>{visibleReady.length}</span></div><div className="worksheet-grid">{visibleReady.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
+              </div>
+            ) : (
+              <section className="worksheet-grid" aria-label="Saved worksheets">{visibleRecords.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</section>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  )
+}
+
+type AppRoute = { kind: 'landing' } | { kind: 'home' } | { kind: 'workspace'; id: string }
+
+function getRoute(): AppRoute {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const recordingMode = new URLSearchParams(window.location.search).get('recording') === '1'
+  if (path === '/' && recordingMode) return { kind: 'workspace', id: workspaceStore.getActiveWorksheetId() }
+  if (path === '/') return { kind: 'home' }
+  if (path === '/home') return { kind: 'home' }
+  const match = path.match(/^\/workspace\/([0-9a-f-]{20,64})$/i)
+  if (match) return { kind: 'workspace', id: match[1] }
+  return { kind: 'home' }
+}
+
+function App() {
+  const [route, setRoute] = useState<AppRoute>(() => getRoute())
+
+  useEffect(() => {
+    const handleRouteChange = () => setRoute(getRoute())
+    window.addEventListener('popstate', handleRouteChange)
+    return () => window.removeEventListener('popstate', handleRouteChange)
+  }, [])
+
+  if (route.kind === 'home') return <HomeDashboard />
+  if (route.kind === 'workspace') return <WorkspaceEditor key={route.id} worksheetId={route.id} />
+  return <LandingPage />
 }
 
 export default App

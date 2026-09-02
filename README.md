@@ -1,6 +1,6 @@
-# Classwork
+# Sheshat
 
-Classwork is a live worksheet constraint-checker for the OpenAI WebMCP Challenge. A teacher chooses a grade, subject, topic, standards, time window, reading target, and question mix; the teacher and an agent then co-build one source-grounded worksheet while four live checks keep the result honest.
+Sheshat is a live worksheet constraint-checker for the OpenAI WebMCP Challenge. A teacher chooses a grade, subject, topic, standards, time window, reading target, and question mix; the teacher and an agent then co-build one source-grounded worksheet while four live checks keep the result honest.
 
 The worksheet is not “done” when text exists. It is done when all four checks pass.
 
@@ -14,7 +14,7 @@ The repository includes a concise browser-recorded demo at [`demo/classwork-demo
 
 1. Choose any grade from 1–12, enter a subject and topic, and add curriculum or district standard IDs.
 2. Paste classroom notes or upload an image. Gemini vision reads uploaded image bytes directly; the extracted evidence remains available for optional teacher review.
-3. Generate a six-question draft grounded in that source. When the server is configured, Gemini creates the structured draft; otherwise Classwork clearly labels its deterministic local fallback.
+3. Generate a six-question draft grounded in that source. When the server is configured, Gemini creates the structured draft; otherwise Sheshat clearly labels its deterministic local fallback.
 4. Drag the final extended-response question to the removal tray, or change its type with the keyboard-accessible controls. The instrument panel recalculates immediately.
 5. Tell the revision agent what concept to swap or ask it to shorten the worksheet. The same board updates through the registered WebMCP handler.
 6. End on **4/4 — Ready for class**.
@@ -23,19 +23,27 @@ Closing line for the demo video:
 
 > This isn't AI writing your worksheet — it's making sure the one you build together actually fits your class.
 
+## Routes and worksheet persistence
+
+- `/` is the restrained landing page.
+- `/home` is the teacher dashboard with the empty state, new-worksheet action, and saved worksheet cards.
+- `/workspace/:id` opens one addressable worksheet in the existing editor. `/?recording=1` remains a backwards-compatible recording shortcut for the active worksheet.
+
+The SQLite `workspaces` table already uses a UUID primary key, so it can store multiple worksheets without changing the schema. The client now keeps a small `classwork.worksheets.v1` index of those UUIDs in localStorage, while each full state continues to autosave to its own `/api/workspaces/:id` row. Dashboard refreshes rehydrate each known ID from SQLite when the local API is available; Vercel/browser-only runs use the same local index. The app deliberately avoids an unauthenticated “list every worksheet” API because classroom source material and answers must not be enumerable.
+
 ## Why WebMCP specifically
 
-A normal chat window can suggest worksheet text, but it cannot reliably maintain a structured, page-scoped model of question IDs, response types, ordering, standards tags, and teacher edits. Classwork’s four `check_*` tools need live structured access to the worksheet that is actually visible—not a stale copy pasted into chat.
+A normal chat window can suggest worksheet text, but it cannot reliably maintain a structured, page-scoped model of question IDs, response types, ordering, standards tags, and teacher edits. Sheshat’s four `check_*` tools need live structured access to the worksheet that is actually visible—not a stale copy pasted into chat.
 
 WebMCP gives the agent imperative tools bound to the current document. A teacher can rewrite, reorder, or remove a question directly while an agent can edit or swap a question through a registered tool; both paths mutate the same persisted workspace and rerun the same constraint functions. The read-only `read_workspace_state` tool exposes the live grade, subject, topic, source, stable question IDs, constraints, and results, so the agent reasons about the teacher’s current worksheet instead of guessing from the DOM.
 
 ### Browser support for the agent path
 
-Using Classwork's agent-editing and `check_*` tool-calling path currently requires a WebMCP-enabled browser: ChatGPT's in-app browser, or Chrome with the experimental WebMCP flag enabled. Regular Chrome without that flag, Safari, and Firefox do not currently expose the imperative `document.modelContext` API, so they can use the complete teacher-facing editor but cannot invoke the WebMCP agent tools.
+Using Sheshat's agent-editing and `check_*` tool-calling path currently requires a WebMCP-enabled browser: ChatGPT's in-app browser, or Chrome with the experimental WebMCP flag enabled. Regular Chrome without that flag, Safari, and Firefox do not currently expose the imperative `document.modelContext` API, so they can use the complete teacher-facing editor but cannot invoke the WebMCP agent tools.
 
 ## Registered WebMCP tools
 
-Classwork registers the eight challenge-required tools plus one read-only state tool client-side with `document.modelContext.registerTool()` and cleans them up with an `AbortSignal`.
+Sheshat registers the eight challenge-required tools plus one read-only state tool client-side with `document.modelContext.registerTool()` and cleans them up with an `AbortSignal`.
 
 | Tool | Mode | Visible effect |
 | --- | --- | --- |
@@ -92,7 +100,7 @@ The CSS deliberately contains no page gradients, neon/glow effects, gradient tex
 
 ## Local development
 
-Classwork sends the pasted source text—or, for an uploaded image, the resized image bytes—plus the visible generation constraints to Gemini only when the server operator explicitly enables it. Gemini is instructed to extract exact visible evidence before generating questions. The API key remains server-side and is never written to localStorage or SQLite. Gemini is requested with structured JSON output.
+Sheshat sends the pasted source text—or, for an uploaded image, the resized image bytes—plus the visible generation constraints to Gemini only when the server operator explicitly enables it. Gemini is instructed to extract exact visible evidence before generating questions. The API key remains server-side and is never written to localStorage or SQLite. Gemini is requested with structured JSON output.
 
 Copy `.env.example` to `.env.local`, add a project API key, and leave the explicit enable flag set:
 

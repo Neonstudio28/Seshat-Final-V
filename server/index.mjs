@@ -22,6 +22,23 @@ if (usesSqlitePersistence) {
       updated_at TEXT NOT NULL
     )
   `)
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS worksheets (
+      id TEXT PRIMARY KEY,
+      state_json TEXT NOT NULL,
+      summary_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+  `)
+  try {
+    database.exec('ALTER TABLE worksheets ADD COLUMN summary_json TEXT NOT NULL DEFAULT \'{}\'')
+  } catch {
+    // The column already exists on databases created by the current schema.
+  }
+  database.exec(`
+    INSERT OR IGNORE INTO worksheets (id, state_json, summary_json, updated_at)
+    SELECT id, state_json, '{}', updated_at FROM workspaces
+  `)
 }
 
 const contentTypes = {

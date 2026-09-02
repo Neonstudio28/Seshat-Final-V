@@ -10,7 +10,7 @@ const WORKSPACE_ID_KEY = 'classwork.workspace.id'
 const WORKSPACE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 let inMemoryWorkspaceId = ''
 
-function workspaceId() {
+export function workspaceId() {
   try {
     const existing = window.localStorage.getItem(WORKSPACE_ID_KEY)
     if (existing && WORKSPACE_ID_PATTERN.test(existing)) return existing
@@ -21,6 +21,10 @@ function workspaceId() {
     if (!inMemoryWorkspaceId) inMemoryWorkspaceId = crypto.randomUUID()
     return inMemoryWorkspaceId
   }
+}
+
+export function createWorkspaceId() {
+  return crypto.randomUUID()
 }
 
 async function request(path: string, init?: RequestInit, timeoutMs = 15_000) {
@@ -35,7 +39,7 @@ async function request(path: string, init?: RequestInit, timeoutMs = 15_000) {
       },
     })
   } catch {
-    const error = new Error('The local Classwork API is unavailable.') as Error & {
+    const error = new Error('The local Sheshat API is unavailable.') as Error & {
       code?: string
     }
     error.code = 'API_UNAVAILABLE'
@@ -116,9 +120,9 @@ export async function generateReplacementFromModel(input: {
   }
 }
 
-export async function loadWorkspaceFromDatabase() {
+export async function loadWorkspaceFromDatabase(id = workspaceId()) {
   try {
-    const response = await request(`/api/workspaces/${workspaceId()}`)
+    const response = await request(`/api/workspaces/${id}`)
     const payload = await response.json() as { workspace?: WorkspaceState | null }
     return payload.workspace ?? null
   } catch {
@@ -126,9 +130,9 @@ export async function loadWorkspaceFromDatabase() {
   }
 }
 
-export async function saveWorkspaceToDatabase(workspace: WorkspaceState) {
+export async function saveWorkspaceToDatabase(workspace: WorkspaceState, id = workspaceId()) {
   try {
-    await request(`/api/workspaces/${workspaceId()}`, {
+    await request(`/api/workspaces/${id}`, {
       method: 'PUT',
       body: JSON.stringify({ workspace }),
     })
@@ -138,9 +142,9 @@ export async function saveWorkspaceToDatabase(workspace: WorkspaceState) {
   }
 }
 
-export async function deleteWorkspaceFromDatabase() {
+export async function deleteWorkspaceFromDatabase(id = workspaceId()) {
   try {
-    await request(`/api/workspaces/${workspaceId()}`, { method: 'DELETE' })
+    await request(`/api/workspaces/${id}`, { method: 'DELETE' })
     return true
   } catch {
     return false
