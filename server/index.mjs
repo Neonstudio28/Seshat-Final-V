@@ -160,16 +160,14 @@ const generatedQuestionSchema = {
       type: 'string',
       enum: ['multiple-choice', 'short-answer', 'extended-response'],
     },
-    prompt: { type: 'string', maxLength: 900 },
+    prompt: { type: 'string' },
     options: {
       type: 'array',
-      items: { type: 'string', maxLength: 220 },
-      maxItems: 6,
+      items: { type: 'string' },
     },
     standardIds: {
       type: 'array',
-      items: { type: 'string', maxLength: 80 },
-      maxItems: 8,
+      items: { type: 'string' },
     },
   },
   required: ['type', 'prompt', 'options', 'standardIds'],
@@ -183,13 +181,9 @@ const worksheetSchema = {
     sourceEvidence: {
       type: 'array',
       items: { type: 'string' },
-      minItems: 1,
-      maxItems: 12,
     },
     questions: {
       type: 'array',
-      minItems: 6,
-      maxItems: 6,
       items: generatedQuestionSchema,
     },
   },
@@ -264,7 +258,7 @@ function parseInlineImage(value) {
   return { mimeType: match[1].toLowerCase(), data }
 }
 
-async function geminiGenerate({ apiKey, model, instructions, input, image, schema, maxOutputTokens, timeoutMs = 25_000 }) {
+async function geminiGenerateOnce({ apiKey, model, instructions, input, image, schema, maxOutputTokens, timeoutMs }) {
   const parts = []
   if (image) parts.push({ inlineData: image })
   parts.push({ text: input })
@@ -291,6 +285,7 @@ async function geminiGenerate({ apiKey, model, instructions, input, image, schem
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) {
     const error = new Error(payload?.error?.message || `Gemini returned HTTP ${response.status}.`)
+    error.status = response.status
     error.code = response.status === 429
       ? 'MODEL_RATE_LIMITED'
       : response.status >= 500
@@ -309,6 +304,34 @@ async function geminiGenerate({ apiKey, model, instructions, input, image, schem
     .trim()
   if (!text) throw new Error('Gemini did not return a complete response.')
   return { text, model }
+}
+
+const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-3.6-flash']
+
+async function geminiGenerate({ apiKey, model, instructions, input, image, schema, maxOutputTokens, timeoutMs = 60_000 }) {
+  const modelsToTry = [model, ...FALLBACK_MODELS.filter(m => m !== model)]
+  let lastError
+  for (const tryModel of modelsToTry) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) {
+        // exponential backoff: 2s, 4s
+        await new Promise(resolve => setTimeout(resolve, 2000 * attempt))
+      }
+      try {
+        const result = await geminiGenerateOnce({ apiKey, model: tryModel, instructions, input, image, schema, maxOutputTokens, timeoutMs })
+        if (tryModel !== model) console.log(`Gemini fallback succeeded with model: ${tryModel}`)
+        return result
+      } catch (error) {
+        lastError = error
+        const isRetryable = error.status === 429 || error.status >= 500 ||
+          error.name === 'TimeoutError' || error.name === 'AbortError' ||
+          (error instanceof TypeError && error.message.includes('fetch'))
+        if (!isRetryable) throw error
+        console.warn(`Gemini attempt ${attempt + 1} with ${tryModel} failed: ${error.message}`)
+      }
+    }
+  }
+  throw lastError
 }
 
 function validateGeneratedQuestion(question, index, inputInstruction, allowedStandards, id) {
@@ -450,8 +473,8 @@ async function handleGenerate(request, response) {
     const modelResponse = await geminiGenerate({
       apiKey: configuration.apiKey,
       model: configuration.model,
-      maxOutputTokens: 3000,
-      timeoutMs: boundedModelTimeout(body.modelTimeoutMs, isImageSource ? 45_000 : 25_000, 45_000),
+      maxOutputTokens: 8192,
+      timeoutMs: boundedModelTimeout(body.modelTimeoutMs, isImageSource ? 90_000 : 60_000, 90_000),
       instructions: [
         'You create one classroom-ready worksheet grounded only in the supplied classroom material.',
         isImageSource
@@ -579,8 +602,8 @@ async function handleSwap(request, response) {
     const modelResponse = await geminiGenerate({
       apiKey: configuration.apiKey,
       model: configuration.model,
-      maxOutputTokens: 1200,
-      timeoutMs: boundedModelTimeout(body.modelTimeoutMs, isImageSource ? 35_000 : 25_000, 35_000),
+      maxOutputTokens: 4096,
+      timeoutMs: boundedModelTimeout(body.modelTimeoutMs, isImageSource ? 60_000 : 45_000, 90_000),
       instructions: [
         'Create one classroom-ready replacement question grounded in the supplied source and teacher revision note.',
         isImageSource
