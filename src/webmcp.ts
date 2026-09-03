@@ -17,32 +17,17 @@ import {
   workspaceStore,
 } from './workspaceStore'
 
+import type {
+  InputSchema,
+  ModelContext,
+  ModelContextTool,
+  WebMcpToolAnnotations,
+} from '@mcp-b/webmcp-types'
+
 type JsonSchema = Record<string, unknown>
 
-interface WebMcpTool {
-  name: string
-  title?: string
-  description: string
-  inputSchema: JsonSchema
-  annotations?: {
-    readOnlyHint?: boolean
-    untrustedContentHint?: boolean
-  }
-  execute(input: unknown): unknown | Promise<unknown>
-}
-
-interface ModelContextApi {
-  registerTool(
-    tool: WebMcpTool,
-    options?: { signal?: AbortSignal },
-  ): void | Promise<void>
-}
-
-declare global {
-  interface Document {
-    readonly modelContext?: ModelContextApi
-  }
-}
+export type WebMcpTool = ModelContextTool<any, any> & { inputSchema: InputSchema }
+export type { InputSchema, ModelContext, ModelContextTool, WebMcpToolAnnotations }
 
 type ToolStatus =
   | { state: 'checking'; count: 0; message: string }
@@ -966,7 +951,9 @@ function registerTools(
   availableTools: WebMcpTool[],
   onStatus?: (status: ToolStatus) => void,
 ) {
-  const context = typeof document === 'undefined' ? undefined : document.modelContext
+  const context = typeof document === 'undefined'
+    ? undefined
+    : (document.modelContext ?? (typeof navigator !== 'undefined' ? navigator.modelContext : undefined))
   if (!context?.registerTool) {
     onStatus?.({
       state: 'unsupported',
