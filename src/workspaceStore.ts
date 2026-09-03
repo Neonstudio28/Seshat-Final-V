@@ -699,23 +699,12 @@ export const workspaceActions = {
       } catch (error) {
         ensureGenerationIsCurrent(operation)
         const modelError = error as Error & { code?: string }
-        const requestFailed = modelError.code === 'MODEL_REQUEST_FAILED'
-        const rateLimited = modelError.code === 'MODEL_RATE_LIMITED'
-        if (!requestFailed && !rateLimited && !['MODEL_NOT_CONFIGURED', 'API_UNAVAILABLE'].includes(modelError.code ?? '')) {
-          throw new Error(`Gemini generation failed: ${modelError.message}`)
+        if (modelError.code === 'MODEL_NOT_CONFIGURED') {
+          generationMode = 'offline demo template'
+          worksheet = createDraftWorksheet(profile, source, nextConstraints.standards)
+        } else {
+          throw new Error(modelError.message || 'Gemini generation failed. Please try again.')
         }
-        generationMode = requestFailed || rateLimited
-          ? source.kind === 'image'
-            ? hasSourceEvidence(sourceAnalysis)
-              ? `image-transcript local fallback after Gemini ${rateLimited ? 'rate limit' : 'image request failure'}`
-              : `topic-only fallback after Gemini ${rateLimited ? 'rate limit' : 'image request failure'}`
-            : `source-grounded local fallback after Gemini ${rateLimited ? 'rate limit' : 'request failure'}`
-          : source.kind === 'image'
-            ? hasSourceEvidence(sourceAnalysis)
-              ? 'image-transcript local fallback'
-              : 'topic-only local fallback'
-            : 'source-grounded local fallback'
-        worksheet = createDraftWorksheet(profile, source, nextConstraints.standards)
       }
       worksheet.questions.forEach((question) => assertQuestionContent(question))
       const nextSnapshot = evaluateConstraints(worksheet, nextConstraints)
@@ -867,18 +856,15 @@ export const workspaceActions = {
         } catch (error) {
           ensureGenerationIsCurrent(operation)
           const modelError = error as Error & { code?: string }
-          if (!['MODEL_NOT_CONFIGURED', 'MODEL_REQUEST_FAILED', 'MODEL_RATE_LIMITED', 'API_UNAVAILABLE'].includes(modelError.code ?? '')) {
-            throw new Error(modelError.message || 'The replacement could not be generated.')
+          if (modelError.code === 'MODEL_NOT_CONFIGURED') {
+            generationMode = 'offline demo template'
+            replacement = assertQuestionContent(
+              generateReplacementQuestion(currentQuestion, cleanedReason),
+              cleanedReason,
+            )
+          } else {
+            throw new Error(modelError.message || 'Gemini replacement failed. Please try again.')
           }
-          generationMode = modelError.code === 'MODEL_REQUEST_FAILED'
-            ? 'local fallback after Gemini request failure'
-            : modelError.code === 'MODEL_RATE_LIMITED'
-              ? 'local fallback after Gemini rate limit'
-              : 'local fallback'
-          replacement = assertQuestionContent(
-            generateReplacementQuestion(currentQuestion, cleanedReason),
-            cleanedReason,
-          )
         }
       }
       const wantsDecimals = /decimal|hundredth|place value|compare/i.test(cleanedReason)
