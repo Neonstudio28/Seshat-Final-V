@@ -806,9 +806,17 @@ if (process.env.VERCEL !== '1') {
     const address = server.address()
     const listeningPort = typeof address === 'object' && address ? address.port : port
     console.log(`Classwork server ready at http://127.0.0.1:${listeningPort}`)
+    // ── DIAG STEP 1: env-var presence at startup ──────────────────────────────
+    const _diagKey = process.env.GEMINI_API_KEY?.trim()
+    const _diagEnabled = process.env.CLASSWORK_AI_ENABLED
+    const _diagModel = process.env.GEMINI_MODEL?.trim()
+    console.log('[DIAG-1] CLASSWORK_AI_ENABLED =', _diagEnabled ?? '(not set)')
+    console.log('[DIAG-1] GEMINI_API_KEY present =', _diagKey ? 'YES (length ' + _diagKey.length + ')' : 'NO / EMPTY')
+    console.log('[DIAG-1] GEMINI_MODEL =', _diagModel ?? '(not set — will default to gemini-3.6-flash)')
+    // ──────────────────────────────────────────────────────────────────────────
   })
 
-  server.requestTimeout = 55_000
-  server.headersTimeout = 10_000
-  server.keepAliveTimeout = 5_000
+  server.requestTimeout = 120_000
+  server.headersTimeout = 15_000
+  server.keepAliveTimeout = 10_000
 }
