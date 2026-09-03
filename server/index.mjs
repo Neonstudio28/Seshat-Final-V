@@ -197,7 +197,7 @@ function generationConfiguration() {
     enabled,
     configured: enabled && Boolean(apiKey),
     apiKey,
-    model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.6-flash',
+    model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.7-flash',
   }
 }
 
@@ -310,7 +310,7 @@ async function geminiGenerateOnce({ apiKey, model, instructions, input, image, i
   return { text, model }
 }
 
-const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-3.6-flash']
+const FALLBACK_MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash']
 
 async function geminiGenerate({ apiKey, model, instructions, input, image, images, schema, maxOutputTokens, timeoutMs = 60_000 }) {
   const modelsToTry = [model, ...FALLBACK_MODELS.filter(m => m !== model)]
@@ -844,7 +844,7 @@ if (process.env.VERCEL !== '1') {
     const _diagModel = process.env.GEMINI_MODEL?.trim()
     console.log('[DIAG-1] CLASSWORK_AI_ENABLED =', _diagEnabled ?? '(not set)')
     console.log('[DIAG-1] GEMINI_API_KEY present =', _diagKey ? 'YES (length ' + _diagKey.length + ')' : 'NO / EMPTY')
-    console.log('[DIAG-1] GEMINI_MODEL =', _diagModel ?? '(not set — will default to gemini-3.6-flash)')
+    console.log('[DIAG-1] GEMINI_MODEL =', _diagModel ?? '(not set — will default to gemini-3.7-flash)')
     // ──────────────────────────────────────────────────────────────────────────
   })
 
