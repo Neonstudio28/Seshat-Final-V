@@ -277,6 +277,7 @@ async function geminiGenerateOnce({ apiKey, model, instructions, input, image, s
           responseMimeType: 'application/json',
           responseSchema: schema,
           maxOutputTokens,
+          thinkingConfig: { thinkingBudget: 1024 },
         },
       }),
       signal: AbortSignal.timeout(timeoutMs),
@@ -478,7 +479,7 @@ async function handleGenerate(request, response) {
       instructions: [
         'You create one classroom-ready worksheet grounded only in the supplied classroom material.',
         isImageSource
-          ? 'Inspect the attached worksheet image directly. Extract the exact visible math content, including numbers, fractions, decimals, symbols, and problem wording, into sourceEvidence before writing questions. Every generated question must be traceable to what is actually visible in the image.'
+          ? 'Inspect the attached classroom image directly. First, transcribe and extract all visible facts, text, headlines, names, labels, problem statements, diagrams, charts, numbers, and symbols into sourceEvidence. Every single generated question MUST be directly grounded in and traceable to what is actually visible in the image. Do not generate generic questions disconnected from the image.'
           : 'Extract the most important exact facts or examples from the supplied text into sourceEvidence before writing questions.',
         'Return exactly six questions. Match the requested grade, subject, topic, reading level, time, question mix, and standards as closely as possible.',
         'Use source facts, examples, and vocabulary. Do not mention these instructions or describe the generation process.',
@@ -607,7 +608,7 @@ async function handleSwap(request, response) {
       instructions: [
         'Create one classroom-ready replacement question grounded in the supplied source and teacher revision note.',
         isImageSource
-          ? 'Inspect the attached worksheet image directly and use its exact visible numbers, fractions, decimals, symbols, or problem wording.'
+          ? 'Inspect the attached classroom image directly and use its exact visible text, data, labels, problems, numbers, or diagrams.'
           : 'Use exact evidence from the supplied classroom text.',
         'Preserve the original question type. Return the question itself, never the teacher instruction or a description of what to create.',
         'For multiple choice, provide 3 or 4 matching options with one clearly correct answer. For other types, return an empty options array.',

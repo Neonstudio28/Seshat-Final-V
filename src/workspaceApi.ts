@@ -72,11 +72,11 @@ export async function generateWorksheetFromModel(input: {
   source: SourceMaterial
   constraints: WorksheetConstraints
 }, modelTimeoutMs?: number) {
-  const requestTimeoutMs = modelTimeoutMs ?? (input.source.kind === 'image' ? 45_000 : 25_000)
+  const requestTimeoutMs = modelTimeoutMs ?? (input.source.kind === 'image' ? 95_000 : 60_000)
   const response = await request('/api/generate', {
     method: 'POST',
     body: JSON.stringify({ ...input, modelTimeoutMs }),
-  }, requestTimeoutMs + 5_000)
+  }, requestTimeoutMs + 10_000)
   const payload = await response.json() as Partial<ModelGenerationResult>
   if (
     !payload.worksheet ||
@@ -98,11 +98,11 @@ export async function generateReplacementFromModel(input: {
   question: WorkspaceState['worksheet']['questions'][number]
   reason: string
 }, modelTimeoutMs?: number) {
-  const requestTimeoutMs = modelTimeoutMs ?? (input.source.kind === 'image' ? 35_000 : 25_000)
+  const requestTimeoutMs = modelTimeoutMs ?? (input.source.kind === 'image' ? 70_000 : 45_000)
   const response = await request('/api/swap', {
     method: 'POST',
     body: JSON.stringify({ ...input, modelTimeoutMs }),
-  }, requestTimeoutMs + 5_000)
+  }, requestTimeoutMs + 10_000)
   const payload = await response.json() as Partial<{
     question: WorkspaceState['worksheet']['questions'][number]
     mode: 'gemini'
