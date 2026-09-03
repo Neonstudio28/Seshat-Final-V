@@ -1341,14 +1341,19 @@ textarea::placeholder {
 
 .pencil-loader-text strong {
   display: block;
-  font-size: 16px;
-  font-weight: 600;
+  font-family: "Fraunces", "Playfair Display", "Times New Roman", Georgia, serif;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   color: var(--ink-strong);
   margin-bottom: 5px;
 }
 
 .pencil-loader-text span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
@@ -1356,6 +1361,8 @@ textarea::placeholder {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  font-family: "Fraunces", "Playfair Display", Georgia, serif;
+  font-weight: 600;
 }
 
 .pencil {
