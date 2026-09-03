@@ -380,7 +380,6 @@ function PencilLoader({ size = 120, text }: { size?: number; text?: string }) {
       {text && (
         <div className="pencil-loader-text">
           <strong>{text}</strong>
-          <span>Gemini 3.7 Flash is analyzing source evidence…</span>
         </div>
       )}
     </div>
@@ -903,7 +902,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                 {pendingOperation?.kind === 'draft' ? (
                   <span className="button-loading-content">
                     <PencilLoader size={20} />
-                    <span>Drafting worksheet…</span>
+                    <span>Sheshat'in it😉</span>
                   </span>
                 ) : state.hasDraft ? (
                   <>
@@ -926,7 +925,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
 
             {pendingOperation?.kind === 'draft' ? (
               <div className="board-loading">
-                <PencilLoader size={160} text="Gemini 3.7 Flash is analyzing your source material…" />
+                <PencilLoader size={160} text="Sheshat'in it😉" />
               </div>
             ) : state.hasDraft ? (
               <div className="worksheet-sheet">
