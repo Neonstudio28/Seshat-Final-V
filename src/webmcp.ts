@@ -455,7 +455,40 @@ export const toolHandlers = {
 
   goToDashboard() {
     navigate('/home')
-    return { page: '/home' }
+    return { page: '/home', target: 'dashboard' }
+  },
+
+  openLandingPage() {
+    navigate('/landing')
+    return { page: '/landing', target: 'landing' }
+  },
+
+  async navigateSite(input: unknown) {
+    const record = asRecord(input)
+    const target = String(record.target || '').toLowerCase().trim()
+    if (['landing', 'home-landing', '/landing', '/'].includes(target)) {
+      navigate('/landing')
+      return { page: '/landing', target: 'landing' }
+    }
+    if (['dashboard', 'home', '/home'].includes(target)) {
+      navigate('/home')
+      return { page: '/home', target: 'dashboard' }
+    }
+    if (['workspace', 'editor', 'worksheet'].includes(target)) {
+      let id = typeof record.worksheet_id === 'string' && record.worksheet_id.trim()
+        ? record.worksheet_id.trim()
+        : typeof record.id === 'string' && record.id.trim()
+          ? record.id.trim()
+          : workspaceStore.getActiveWorksheetId()
+      if (!id) {
+        id = workspaceActions.createWorksheet()
+      } else {
+        await workspaceActions.openWorksheet(id)
+      }
+      navigate(`/workspace/${id}`)
+      return { page: `/workspace/${id}`, target: 'workspace', worksheetId: id }
+    }
+    throw new Error('target must be "landing", "dashboard", or "workspace".')
   },
 
   updateClassProfile(input: unknown) {
@@ -544,7 +577,51 @@ export const toolHandlers = {
   },
 }
 
+const navigateSiteTool: WebMcpTool = {
+  name: 'navigate_site',
+  title: 'Navigate to any page in Sheshat',
+  description: 'Navigate the visible app to any destination: "landing", "dashboard", or "workspace" (with optional worksheet_id).',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      target: {
+        type: 'string',
+        enum: ['landing', 'dashboard', 'workspace'],
+        description: 'Destination page to navigate to.',
+      },
+      worksheet_id: {
+        type: 'string',
+        description: 'Specific worksheet ID when navigating to a workspace.',
+      },
+    },
+    required: ['target'],
+    additionalProperties: false,
+  },
+  annotations: { readOnlyHint: false, untrustedContentHint: false },
+  execute: toolHandlers.navigateSite,
+}
+
+const openLandingPageTool: WebMcpTool = {
+  name: 'open_landing_page',
+  title: 'Open landing page',
+  description: 'Navigate the visible app to the landing page.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: false, untrustedContentHint: false },
+  execute: toolHandlers.openLandingPage,
+}
+
+const goToDashboardTool: WebMcpTool = {
+  name: 'go_to_dashboard',
+  title: 'Go to worksheet dashboard',
+  description: 'Navigate the visible Sheshat app back to the saved worksheet dashboard.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: false, untrustedContentHint: false },
+  execute: toolHandlers.goToDashboard,
+}
+
 const dashboardTools: WebMcpTool[] = [
+  navigateSiteTool,
+  openLandingPageTool,
   {
     name: 'list_worksheets',
     title: 'List saved worksheets',
@@ -610,6 +687,59 @@ const dashboardTools: WebMcpTool[] = [
     },
     annotations: { readOnlyHint: false, untrustedContentHint: false },
     execute: toolHandlers.openWorksheet,
+  },
+]
+
+const landingTools: WebMcpTool[] = [
+  navigateSiteTool,
+  goToDashboardTool,
+  openLandingPageTool,
+  {
+    name: 'create_worksheet',
+    title: 'Create and open worksheet',
+    description: 'Create a new persisted worksheet, optionally set its class profile, and navigate the visible app directly into that worksheet editor.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        grade: { type: 'integer', minimum: 1, maximum: 12 },
+        subject: { type: 'string', maxLength: 80 },
+        topic: { type: 'string', maxLength: 120 },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.createWorksheet,
+  },
+  {
+    name: 'open_worksheet',
+    title: 'Open saved worksheet',
+    description: 'Open one saved worksheet by its stable ID and navigate the visible app to its editor. Use list_worksheets first to obtain an ID.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string', minLength: 20, maxLength: 64 } },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, untrustedContentHint: false },
+    execute: toolHandlers.openWorksheet,
+  },
+  {
+    name: 'list_worksheets',
+    title: 'List saved worksheets',
+    description: 'Read the real saved worksheet list with optional title/topic search, grade, subject, status, and sort criteria.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        search: { type: 'string', maxLength: 120 },
+        grade: { oneOf: [{ type: 'string', const: 'all' }, { type: 'integer', minimum: 1, maximum: 12 }] },
+        subject: { type: 'string', maxLength: 80 },
+        status: { type: 'string', enum: ['all', 'needs-attention', 'ready'] },
+        sort: { type: 'string', enum: ['last-edited', 'grade', 'status'] },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: toolHandlers.listWorksheets,
   },
 ]
 
@@ -796,6 +926,8 @@ const workspaceTools: WebMcpTool[] = [
     annotations: { readOnlyHint: true, untrustedContentHint: true },
     execute: toolHandlers.checkCoverage,
   },
+  navigateSiteTool,
+  openLandingPageTool,
   {
     name: 'go_to_dashboard',
     title: 'Go to worksheet dashboard',
@@ -1011,6 +1143,10 @@ export function registerClassworkTools(onStatus?: (status: ToolStatus) => void) 
 
 export function registerDashboardTools(onStatus?: (status: ToolStatus) => void) {
   return registerTools(dashboardTools, onStatus)
+}
+
+export function registerLandingTools(onStatus?: (status: ToolStatus) => void) {
+  return registerTools(landingTools, onStatus)
 }
 
 export { checkTimeEstimate }

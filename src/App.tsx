@@ -56,6 +56,7 @@ import {
   DASHBOARD_VIEW_EVENT,
   registerClassworkTools,
   registerDashboardTools,
+  registerLandingTools,
   type DashboardViewDetail,
 } from './webmcp'
 import {
@@ -809,6 +810,8 @@ function handleInternalLink(event: MouseEvent<HTMLAnchorElement>, path: string) 
 }
 
 function LandingPage() {
+  useEffect(() => registerLandingTools(), [])
+
   return (
     <div className="app-frame app-frame--entered landing-page">
       <header className="landing-topbar glass-base">
@@ -1067,11 +1070,12 @@ function getRoute(): AppRoute {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const recordingMode = new URLSearchParams(window.location.search).get('recording') === '1'
   if (path === '/' && recordingMode) return { kind: 'workspace', id: workspaceStore.getActiveWorksheetId() }
-  if (path === '/') return { kind: 'home' }
+  if (path === '/landing') return { kind: 'landing' }
+  if (path === '/') return { kind: 'landing' }
   if (path === '/home') return { kind: 'home' }
   const match = path.match(/^\/workspace\/([0-9a-f-]{20,64})$/i)
   if (match) return { kind: 'workspace', id: match[1] }
-  return { kind: 'home' }
+  return { kind: 'landing' }
 }
 
 function App() {
