@@ -550,6 +550,126 @@ textarea::placeholder {
   line-height: 1.4;
 }
 
+.panel-heading__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.source-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-subtle, rgba(0, 0, 0, 0.05));
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.source-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.source-gallery__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--line);
+  background: #eef2f0;
+  overflow: hidden;
+}
+
+.source-gallery__img {
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+  display: block;
+}
+
+.source-gallery__text-icon {
+  width: 100%;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #f4f6f5;
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+
+.source-gallery__caption {
+  display: block;
+  padding: 3px 5px;
+  font-size: 9px;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--surface, #fff);
+  border-top: 1px solid var(--line);
+}
+
+.source-gallery__del {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+  padding: 0;
+}
+
+.source-gallery__del:hover {
+  background: #d32f2f;
+  transform: scale(1.1);
+}
+
+.source-gallery__add-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 92px;
+  border-radius: var(--radius-small);
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  padding: 6px;
+}
+
+.source-gallery__add-slot:hover {
+  border-color: var(--accent, #1a73e8);
+  color: var(--accent, #1a73e8);
+  background: rgba(26, 115, 232, 0.04);
+}
+
+.source-gallery__add-slot small {
+  font-size: 9px;
+  opacity: 0.75;
+}
+
 .source-preview img,
 .source-note-preview {
   width: 100%;

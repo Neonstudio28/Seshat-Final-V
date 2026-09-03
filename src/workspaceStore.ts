@@ -14,6 +14,7 @@ import {
   type ClassProfile,
   type Question,
   type QuestionType,
+  type SourceFile,
   type SourceMaterial,
   type WorkspaceState,
   type WorksheetConstraints,
@@ -132,6 +133,34 @@ function normalizeStoredState(value: unknown): WorkspaceState | null {
       typeof candidate.addedAt !== 'string'
     ) return null
     if (candidate.kind === 'image' && !SUPPORTED_INLINE_IMAGE.test(candidate.content)) return null
+    let files: SourceFile[] | undefined = undefined
+    if (Array.isArray(candidate.files)) {
+      files = candidate.files.filter(isRecord).flatMap((f, idx) => {
+        if (
+          !['image', 'text'].includes(String(f.kind)) ||
+          typeof f.content !== 'string' ||
+          typeof f.name !== 'string'
+        ) return []
+        if (f.kind === 'image' && !SUPPORTED_INLINE_IMAGE.test(f.content)) return []
+        return [{
+          id: typeof f.id === 'string' ? f.id : `file-${idx + 1}`,
+          name: f.name.slice(0, 120),
+          kind: f.kind as SourceFile['kind'],
+          content: f.content.slice(0, f.kind === 'image' ? MAX_INLINE_IMAGE_LENGTH : 12_000),
+          extractedText: typeof f.extractedText === 'string' ? f.extractedText.slice(0, 12_000) : undefined,
+          addedAt: typeof f.addedAt === 'string' ? f.addedAt : String(candidate.addedAt),
+        }]
+      }).slice(0, 5)
+    } else if (candidate.content) {
+      files = [{
+        id: 'file-1',
+        name: candidate.name.slice(0, 120),
+        kind: candidate.kind as SourceFile['kind'],
+        content: candidate.content.slice(0, candidate.kind === 'image' ? MAX_INLINE_IMAGE_LENGTH : 12_000),
+        extractedText: typeof candidate.extractedText === 'string' ? candidate.extractedText.slice(0, 12_000) : undefined,
+        addedAt: String(candidate.addedAt),
+      }]
+    }
     source = {
       kind: candidate.kind as SourceMaterial['kind'],
       content: candidate.content.slice(0, candidate.kind === 'image' ? MAX_INLINE_IMAGE_LENGTH : 12_000),
@@ -141,6 +170,7 @@ function normalizeStoredState(value: unknown): WorkspaceState | null {
       subject: candidate.subject.slice(0, 80),
       topic: candidate.topic.slice(0, 120),
       addedAt: candidate.addedAt,
+      files,
     }
   }
 
@@ -549,6 +579,15 @@ export const workspaceActions = {
     const cleaned = imageOrText.trim()
     if (!cleaned) throw new Error('Source material cannot be empty.')
     const kind = sourceKind(cleaned)
+    const fileId = `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    const sourceFile: SourceFile = {
+      id: fileId,
+      name: name.slice(0, 120),
+      kind,
+      content: kind === 'text' ? cleaned.slice(0, 12_000) : cleaned,
+      extractedText: extractedText?.trim().slice(0, 12_000) || undefined,
+      addedAt: new Date().toISOString(),
+    }
     const nextSource: SourceMaterial = {
       kind,
       content: kind === 'text' ? cleaned.slice(0, 12_000) : cleaned,
@@ -558,6 +597,7 @@ export const workspaceActions = {
       subject: cleanedSubject,
       topic: cleanedTopic,
       addedAt: new Date().toISOString(),
+      files: [sourceFile],
     }
     commit((current) => ({
       ...current,
@@ -571,6 +611,108 @@ export const workspaceActions = {
       ),
     }))
     return nextSource
+  },
+
+  addSourceFiles(
+    filesToAdd: Array<{ name: string; kind: 'image' | 'text'; content: string; extractedText?: string }>,
+    grade: number,
+    subject: string,
+    topic: string,
+    actor: ActivityActor = 'teacher',
+  ) {
+    if (!Number.isInteger(grade) || grade < 1 || grade > 12) {
+      throw new Error('Grade must be a whole number from 1 to 12.')
+    }
+    const cleanedSubject = subject.trim().slice(0, 80)
+    const cleanedTopic = topic.trim().slice(0, 120)
+    if (!filesToAdd.length) throw new Error('No files provided.')
+
+    const existingFiles: SourceFile[] = state.source?.files ? [...state.source.files] : (
+      state.source ? [{
+        id: 'file-1',
+        name: state.source.name,
+        kind: state.source.kind,
+        content: state.source.content,
+        extractedText: state.source.extractedText,
+        addedAt: state.source.addedAt,
+      }] : []
+    )
+
+    const remainingSlots = Math.max(0, 5 - existingFiles.length)
+    if (remainingSlots <= 0) {
+      throw new Error('Maximum of 5 source files allowed. Remove a file before adding more.')
+    }
+
+    const newFiles: SourceFile[] = filesToAdd.slice(0, remainingSlots).map((file, idx) => ({
+      id: `file-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      name: file.name.slice(0, 120),
+      kind: file.kind,
+      content: file.kind === 'text' ? file.content.slice(0, 12_000) : file.content,
+      extractedText: file.extractedText?.trim().slice(0, 12_000) || undefined,
+      addedAt: new Date().toISOString(),
+    }))
+
+    const combinedFiles = [...existingFiles, ...newFiles]
+    const primary = combinedFiles[0]
+    const nextSource: SourceMaterial = {
+      kind: combinedFiles.some((f) => f.kind === 'image') ? 'image' : 'text',
+      content: primary.content,
+      extractedText: state.source?.extractedText,
+      name: combinedFiles.length === 1 ? primary.name : `${combinedFiles.length} classroom files`,
+      grade,
+      subject: cleanedSubject,
+      topic: cleanedTopic,
+      addedAt: new Date().toISOString(),
+      files: combinedFiles,
+    }
+
+    commit((current) => ({
+      ...current,
+      profile: { grade, subject: cleanedSubject, topic: cleanedTopic },
+      source: nextSource,
+      hasDraft: false,
+      lastError: '',
+      activity: withActivity(
+        current,
+        activity(actor, 'Added source material', `${combinedFiles.length} file${combinedFiles.length === 1 ? '' : 's'} · Grade ${grade}${cleanedSubject ? ` ${cleanedSubject}` : ''}`),
+      ),
+    }))
+    return nextSource
+  },
+
+  removeSourceFile(fileId: string) {
+    if (!state.source) return
+    const files = state.source.files ?? [{
+      id: 'file-1',
+      name: state.source.name,
+      kind: state.source.kind,
+      content: state.source.content,
+      extractedText: state.source.extractedText,
+      addedAt: state.source.addedAt,
+    }]
+    const remaining = files.filter((f) => f.id !== fileId)
+    if (remaining.length === 0) {
+      workspaceActions.removeSource()
+      return
+    }
+    const primary = remaining[0]
+    const nextSource: SourceMaterial = {
+      ...state.source,
+      kind: remaining.some((f) => f.kind === 'image') ? 'image' : 'text',
+      content: primary.content,
+      name: remaining.length === 1 ? primary.name : `${remaining.length} classroom files`,
+      files: remaining,
+    }
+    commit((current) => ({
+      ...current,
+      source: nextSource,
+      hasDraft: false,
+      lastError: '',
+      activity: withActivity(
+        current,
+        activity('teacher', 'Removed source file', `${remaining.length} file${remaining.length === 1 ? '' : 's'} remaining`),
+      ),
+    }))
   },
 
   removeSource() {

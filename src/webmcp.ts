@@ -218,10 +218,34 @@ function conciseState() {
 export const toolHandlers = {
   addSourceMaterial(input: unknown) {
     const record = asRecord(input)
-    const imageOrText = asBoundedString(record.image_or_text, 'image_or_text', 14_000_000)
     const grade = Number(record.grade)
     const subject = asBoundedString(record.subject, 'subject', 80)
     const topic = asBoundedString(record.topic, 'topic', 120)
+    if (Array.isArray(record.files) && record.files.length > 0) {
+      const filesToAdd = record.files.map((item) => asRecord(item)).slice(0, 5).map((f) => ({
+        name: asBoundedString(f.name ?? 'Classroom file', 'name', 120),
+        kind: (f.kind === 'image' ? 'image' : 'text') as 'image' | 'text',
+        content: asBoundedString(f.content ?? '', 'content', 14_000_000),
+      }))
+      const source = workspaceActions.addSourceFiles(
+        filesToAdd,
+        grade,
+        subject,
+        topic,
+        'agent',
+      )
+      return {
+        source: {
+          kind: source.kind,
+          grade: source.grade,
+          subject: source.subject,
+          topic: source.topic,
+          fileCount: source.files?.length ?? 1,
+        },
+        visibleState: conciseState(),
+      }
+    }
+    const imageOrText = asBoundedString(record.image_or_text, 'image_or_text', 14_000_000)
     const extractedText = record.extracted_text === undefined
       ? undefined
       : asBoundedString(record.extracted_text, 'extracted_text', 12_000)
@@ -235,7 +259,13 @@ export const toolHandlers = {
       extractedText,
     )
     return {
-      source: { kind: source.kind, grade: source.grade, subject: source.subject, topic: source.topic },
+      source: {
+        kind: source.kind,
+        grade: source.grade,
+        subject: source.subject,
+        topic: source.topic,
+        fileCount: source.files?.length ?? 1,
+      },
       visibleState: conciseState(),
     }
   },
@@ -254,6 +284,8 @@ export const toolHandlers = {
             grade: current.source.grade,
             subject: current.source.subject,
             topic: current.source.topic,
+            fileCount: current.source.files?.length ?? 1,
+            files: current.source.files?.map((f) => ({ id: f.id, name: f.name, kind: f.kind })) ?? [],
             grounding: sourceAnalysis
               ? sourceGroundingLabel(sourceAnalysis)
               : null,

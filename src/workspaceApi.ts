@@ -72,7 +72,9 @@ export async function generateWorksheetFromModel(input: {
   source: SourceMaterial
   constraints: WorksheetConstraints
 }, modelTimeoutMs?: number) {
-  const requestTimeoutMs = modelTimeoutMs ?? (input.source.kind === 'image' ? 95_000 : 60_000)
+  const fileCount = input.source.files?.length ?? 1
+  const isImage = input.source.kind === 'image' || Boolean(input.source.files?.some((f) => f.kind === 'image'))
+  const requestTimeoutMs = modelTimeoutMs ?? (isImage ? Math.min(120_000, 60_000 + fileCount * 12_000) : 60_000)
   const response = await request('/api/generate', {
     method: 'POST',
     body: JSON.stringify({ ...input, modelTimeoutMs }),
@@ -98,7 +100,9 @@ export async function generateReplacementFromModel(input: {
   question: WorkspaceState['worksheet']['questions'][number]
   reason: string
 }, modelTimeoutMs?: number) {
-  const requestTimeoutMs = modelTimeoutMs ?? (input.source.kind === 'image' ? 70_000 : 45_000)
+  const fileCount = input.source.files?.length ?? 1
+  const isImage = input.source.kind === 'image' || Boolean(input.source.files?.some((f) => f.kind === 'image'))
+  const requestTimeoutMs = modelTimeoutMs ?? (isImage ? Math.min(100_000, 45_000 + fileCount * 10_000) : 45_000)
   const response = await request('/api/swap', {
     method: 'POST',
     body: JSON.stringify({ ...input, modelTimeoutMs }),

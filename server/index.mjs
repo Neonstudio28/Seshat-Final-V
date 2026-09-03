@@ -258,9 +258,12 @@ function parseInlineImage(value) {
   return { mimeType: match[1].toLowerCase(), data }
 }
 
-async function geminiGenerateOnce({ apiKey, model, instructions, input, image, schema, maxOutputTokens, timeoutMs }) {
+async function geminiGenerateOnce({ apiKey, model, instructions, input, image, images, schema, maxOutputTokens, timeoutMs }) {
   const parts = []
-  if (image) parts.push({ inlineData: image })
+  const allImages = Array.isArray(images) && images.length > 0 ? images : (image ? [image] : [])
+  for (const img of allImages) {
+    parts.push({ inlineData: img })
+  }
   parts.push({ text: input })
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
@@ -309,7 +312,7 @@ async function geminiGenerateOnce({ apiKey, model, instructions, input, image, s
 
 const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-3.6-flash']
 
-async function geminiGenerate({ apiKey, model, instructions, input, image, schema, maxOutputTokens, timeoutMs = 60_000 }) {
+async function geminiGenerate({ apiKey, model, instructions, input, image, images, schema, maxOutputTokens, timeoutMs = 60_000 }) {
   const modelsToTry = [model, ...FALLBACK_MODELS.filter(m => m !== model)]
   let lastError
   for (const tryModel of modelsToTry) {
@@ -319,7 +322,7 @@ async function geminiGenerate({ apiKey, model, instructions, input, image, schem
         await new Promise(resolve => setTimeout(resolve, 2000 * attempt))
       }
       try {
-        const result = await geminiGenerateOnce({ apiKey, model: tryModel, instructions, input, image, schema, maxOutputTokens, timeoutMs })
+        const result = await geminiGenerateOnce({ apiKey, model: tryModel, instructions, input, image, images, schema, maxOutputTokens, timeoutMs })
         if (tryModel !== model) console.log(`Gemini fallback succeeded with model: ${tryModel}`)
         return result
       } catch (error) {
@@ -427,17 +430,31 @@ async function handleGenerate(request, response) {
   const grade = Math.max(1, Math.min(12, Math.round(Number(profile.grade))))
   const subject = cleanString(profile.subject, 80)
   const topic = cleanString(profile.topic, 120)
-  const isImageSource = source.kind === 'image'
-  const sourceText = cleanString(isImageSource ? source.extractedText : source.content, 12_000)
-  let image
+  const files = Array.isArray(source.files) ? source.files.filter(isRecord).slice(0, 5) : []
+  const imageFiles = files.filter((f) => f.kind === 'image' && typeof f.content === 'string')
+  const isImageSource = source.kind === 'image' || imageFiles.length > 0
+  const images = []
   try {
-    image = isImageSource ? parseInlineImage(source.content) : undefined
+    if (imageFiles.length > 0) {
+      for (const imgFile of imageFiles) {
+        images.push(parseInlineImage(imgFile.content))
+      }
+    } else if (isImageSource && source.content) {
+      images.push(parseInlineImage(source.content))
+    }
   } catch (error) {
     sendJson(response, 400, {
       code: 'INVALID_GENERATION_INPUT',
       error: error instanceof Error ? error.message : 'The uploaded image could not be read.',
     })
     return
+  }
+  let sourceText = cleanString(isImageSource ? source.extractedText : source.content, 12_000)
+  if (files.length > 0) {
+    const textPieces = files.map((f) => cleanString(f.kind === 'text' ? f.content : f.extractedText, 6_000)).filter(Boolean)
+    if (textPieces.length > 0) {
+      sourceText = textPieces.join('\n\n').slice(0, 12_000)
+    }
   }
   if (!Number.isFinite(grade) || !subject || !topic || (!isImageSource && !sourceText)) {
     sendJson(response, 400, {
@@ -459,9 +476,9 @@ async function handleGenerate(request, response) {
     grade,
     subject,
     topic,
-    sourceKind: isImageSource ? 'uploaded-image' : 'pasted-text',
+    sourceKind: isImageSource ? (images.length > 1 ? `${images.length}-uploaded-images` : 'uploaded-image') : 'pasted-text',
     sourceText: isImageSource
-      ? sourceText || 'No teacher transcript supplied. Read the attached image directly.'
+      ? sourceText || `No teacher transcript supplied. Read the ${images.length > 1 ? `${images.length} attached images` : 'attached image'} directly.`
       : sourceText,
     constraints: {
       timeLimit: constraintInput.timeLimit,
@@ -479,7 +496,7 @@ async function handleGenerate(request, response) {
       instructions: [
         'You create one classroom-ready worksheet grounded only in the supplied classroom material.',
         isImageSource
-          ? 'Inspect the attached classroom image directly. First, transcribe and extract all visible facts, text, headlines, names, labels, problem statements, diagrams, charts, numbers, and symbols into sourceEvidence. Every single generated question MUST be directly grounded in and traceable to what is actually visible in the image. Do not generate generic questions disconnected from the image.'
+          ? `Inspect all attached classroom images directly (${images.length} ${images.length === 1 ? 'image' : 'images'} attached). First, transcribe and extract all visible facts, text, headlines, names, labels, problem statements, diagrams, charts, numbers, and symbols into sourceEvidence. Every single generated question MUST be directly grounded in and traceable to what is actually visible in the images. Do not generate generic questions disconnected from the images.`
           : 'Extract the most important exact facts or examples from the supplied text into sourceEvidence before writing questions.',
         'Return exactly six questions. Match the requested grade, subject, topic, reading level, time, question mix, and standards as closely as possible.',
         'Use source facts, examples, and vocabulary. Do not mention these instructions or describe the generation process.',
@@ -487,7 +504,7 @@ async function handleGenerate(request, response) {
         'Only use standard IDs supplied by the teacher. If none are supplied, use an empty standardIds array.',
       ].join(' '),
       input: teacherRequest,
-      image,
+      images,
       schema: worksheetSchema,
     })
     const parsed = JSON.parse(modelResponse.text)
@@ -544,17 +561,31 @@ async function handleSwap(request, response) {
   const source = isRecord(body.source) ? body.source : {}
   const currentQuestion = isRecord(body.question) ? body.question : {}
   const reason = cleanString(body.reason, 400)
-  const isImageSource = source.kind === 'image'
-  const sourceText = cleanString(isImageSource ? source.extractedText : source.content, 12_000)
-  let image
+  const files = Array.isArray(source.files) ? source.files.filter(isRecord).slice(0, 5) : []
+  const imageFiles = files.filter((f) => f.kind === 'image' && typeof f.content === 'string')
+  const isImageSource = source.kind === 'image' || imageFiles.length > 0
+  const images = []
   try {
-    image = isImageSource ? parseInlineImage(source.content) : undefined
+    if (imageFiles.length > 0) {
+      for (const imgFile of imageFiles) {
+        images.push(parseInlineImage(imgFile.content))
+      }
+    } else if (isImageSource && source.content) {
+      images.push(parseInlineImage(source.content))
+    }
   } catch (error) {
     sendJson(response, 400, {
       code: 'INVALID_GENERATION_INPUT',
       error: error instanceof Error ? error.message : 'The uploaded image could not be read.',
     })
     return
+  }
+  let sourceText = cleanString(isImageSource ? source.extractedText : source.content, 12_000)
+  if (files.length > 0) {
+    const textPieces = files.map((f) => cleanString(f.kind === 'text' ? f.content : f.extractedText, 6_000)).filter(Boolean)
+    if (textPieces.length > 0) {
+      sourceText = textPieces.join('\n\n').slice(0, 12_000)
+    }
   }
   const rawConstraints = isRecord(body.constraints) ? body.constraints : {}
   const allowedStandards = Array.isArray(rawConstraints.standards)
@@ -582,9 +613,9 @@ async function handleSwap(request, response) {
     grade,
     subject,
     topic,
-    sourceKind: isImageSource ? 'uploaded-image' : 'pasted-text',
+    sourceKind: isImageSource ? (images.length > 1 ? `${images.length}-uploaded-images` : 'uploaded-image') : 'pasted-text',
     sourceText: isImageSource
-      ? sourceText || 'Read the attached image directly.'
+      ? sourceText || `Read the ${images.length > 1 ? `${images.length} attached images` : 'attached image'} directly.`
       : sourceText,
     teacherRevisionNote: reason,
     questionToReplace: {
@@ -615,7 +646,7 @@ async function handleSwap(request, response) {
         'Only use an allowed standard ID. If none fit or none are allowed, use an empty standardIds array.',
       ].join(' '),
       input: teacherRequest,
-      image,
+      images,
       schema: generatedQuestionSchema,
     })
     const parsed = JSON.parse(modelResponse.text)

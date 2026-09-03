@@ -33,6 +33,15 @@ export interface ClassProfile {
   topic: string
 }
 
+export interface SourceFile {
+  id: string
+  name: string
+  kind: 'image' | 'text'
+  content: string
+  extractedText?: string
+  addedAt: string
+}
+
 export interface SourceMaterial {
   kind: 'image' | 'text'
   content: string
@@ -42,6 +51,7 @@ export interface SourceMaterial {
   subject: string
   topic: string
   addedAt: string
+  files?: SourceFile[]
 }
 
 export interface SourceAnalysis {
@@ -193,16 +203,30 @@ const questionText = (question: Question) =>
   [question.prompt, ...(question.options ?? [])].join(' ')
 
 export function analyzeSourceMaterial(
-  source: Pick<SourceMaterial, 'kind' | 'content' | 'extractedText' | 'topic'>,
+  source: Pick<SourceMaterial, 'kind' | 'content' | 'extractedText' | 'topic'> & { files?: SourceFile[] },
 ): SourceAnalysis {
-  const sourceText =
+  let combinedFromFiles = ''
+  if (Array.isArray(source.files) && source.files.length > 0) {
+    const pieces = source.files
+      .map((f) => f.extractedText?.trim() || (f.kind === 'text' ? f.content : ''))
+      .filter(Boolean)
+    if (pieces.length > 0) {
+      combinedFromFiles = pieces.join('\n\n')
+    }
+  }
+  const sourceText = combinedFromFiles || (
     source.kind === 'text'
       ? source.content
       : source.extractedText?.trim() || source.topic
+  )
+  const hasExtractedText = Boolean(
+    source.extractedText?.trim() ||
+    (Array.isArray(source.files) && source.files.some((f) => f.extractedText?.trim())),
+  )
   const mode: SourceAnalysis['mode'] =
     source.kind === 'text'
       ? 'source-text'
-      : source.extractedText?.trim()
+      : hasExtractedText
         ? 'image-transcript'
         : 'topic-fallback'
   const focus: string[] = []

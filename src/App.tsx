@@ -40,6 +40,7 @@ import {
   Trash2,
   UserRound,
   WandSparkles,
+  X,
 } from 'lucide-react'
 import './App.css'
 import {
@@ -51,6 +52,7 @@ import {
   type ConstraintSnapshot,
   type Question,
   type QuestionType,
+  type SourceFile,
 } from './worksheet'
 import {
   DASHBOARD_VIEW_EVENT,
@@ -475,18 +477,33 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   }
 
   const uploadSource = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file || pendingOperation) return
+    const fileList = event.target.files
+    if (!fileList || fileList.length === 0 || pendingOperation) return
     try {
       setUploadError('')
-      const dataUrl = await resizeImage(file)
-      workspaceActions.addSourceMaterial(
-        dataUrl,
-        state.profile.grade,
-        state.profile.subject,
-        state.profile.topic,
-        file.name,
-      )
+      const existingFilesCount = state.source?.files?.length ?? (state.source ? 1 : 0)
+      const availableSlots = Math.max(0, 5 - existingFilesCount)
+      if (availableSlots <= 0) {
+        throw new Error('Maximum of 5 source files allowed. Remove a file before uploading more.')
+      }
+      const filesToProcess = Array.from(fileList).slice(0, availableSlots)
+      const processed: Array<{ name: string; kind: 'image'; content: string }> = []
+      for (const file of filesToProcess) {
+        const dataUrl = await resizeImage(file)
+        processed.push({
+          name: file.name,
+          kind: 'image',
+          content: dataUrl,
+        })
+      }
+      if (processed.length > 0) {
+        workspaceActions.addSourceFiles(
+          processed,
+          state.profile.grade,
+          state.profile.subject,
+          state.profile.topic,
+        )
+      }
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : 'Could not add that image.')
     } finally {
@@ -642,53 +659,141 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
             <section className="source-panel glass-raised">
               <div className="panel-heading">
                 <div><p className="eyebrow">01 · Source</p><h2>Class material</h2></div>
-                {state.source && <span className="panel-check" role="img" aria-label="Source added"><Check size={15} /></span>}
+                {state.source && (
+                  <div className="panel-heading__right">
+                    <span className="source-count-badge">{(state.source.files?.length ?? 1)}/5 files</span>
+                    <span className="panel-check" role="img" aria-label="Source added"><Check size={15} /></span>
+                  </div>
+                )}
               </div>
 
               {state.source ? (
-                <div className="source-preview">
-                  {state.source.kind === 'image' ? <img src={state.source.content} alt={`Uploaded source: ${state.source.name}`} /> : (
-                    <div className="source-note-preview"><FileText size={18} /><p>{state.source.content}</p></div>
-                  )}
-                  <div className="source-preview__meta"><strong>{state.source.name}</strong><span>Grade {state.source.grade}{state.source.subject ? ` ${state.source.subject}` : ''} · {state.source.topic || 'Topic not set'}</span><span>{sourceGrounding}</span></div>
-                  {state.source.kind === 'image' && (
-                    <label className="field source-transcript-field">
-                      <span>Gemini vision extraction <small>optional review</small></span>
-                      <textarea
-                        value={state.source.extractedText ?? ''}
-                        onChange={(event) => {
-                          setUploadError('')
-                          workspaceActions.updateSourceTranscript(event.target.value)
-                        }}
-                        rows={5}
-                        placeholder="Generated after Gemini reads the image; optionally add teacher notes here…"
-                      />
-                    </label>
-                  )}
-                  <div className="source-preview__actions">
-                    <button type="button" className="text-button" onClick={() => fileInput.current?.click()} disabled={Boolean(pendingOperation)}>Replace source</button>
-                    <button type="button" className="text-button text-button--danger" onClick={() => {
-                      workspaceActions.removeSource()
-                      setSourceText('')
-                      setInstruction('')
-                      setUploadError('')
-                      setAgentError('')
-                    }} disabled={Boolean(pendingOperation)}>Remove source</button>
-                  </div>
-                </div>
+                (() => {
+                  const sourceFiles: SourceFile[] = state.source.files && state.source.files.length > 0
+                    ? state.source.files
+                    : [{
+                        id: 'file-1',
+                        name: state.source.name,
+                        kind: state.source.kind,
+                        content: state.source.content,
+                        extractedText: state.source.extractedText,
+                        addedAt: state.source.addedAt,
+                      }]
+                  const hasImages = sourceFiles.some((f) => f.kind === 'image')
+                  return (
+                    <div className="source-preview">
+                      {hasImages ? (
+                        <div className="source-gallery">
+                          {sourceFiles.map((file, idx) => (
+                            <div key={file.id} className="source-gallery__item">
+                              {file.kind === 'image' ? (
+                                <img
+                                  src={file.content}
+                                  alt={`Source ${idx + 1}: ${file.name}`}
+                                  className="source-gallery__img"
+                                />
+                              ) : (
+                                <div className="source-gallery__text-icon">
+                                  <FileText size={18} />
+                                  <span>Text Note</span>
+                                </div>
+                              )}
+                              <span className="source-gallery__caption" title={file.name}>
+                                {file.name}
+                              </span>
+                              <button
+                                type="button"
+                                className="source-gallery__del"
+                                onClick={() => workspaceActions.removeSourceFile(file.id)}
+                                title={`Remove ${file.name}`}
+                                disabled={Boolean(pendingOperation)}
+                                aria-label={`Remove ${file.name}`}
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          ))}
+                          {sourceFiles.length < 5 && (
+                            <button
+                              type="button"
+                              className="source-gallery__add-slot"
+                              onClick={() => fileInput.current?.click()}
+                              disabled={Boolean(pendingOperation)}
+                              title={`Add another file (${5 - sourceFiles.length} slots left)`}
+                            >
+                              <Plus size={16} />
+                              <span>Add file</span>
+                              <small>{sourceFiles.length}/5</small>
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="source-note-preview">
+                          <FileText size={18} />
+                          <p>{state.source.content}</p>
+                        </div>
+                      )}
+                      <div className="source-preview__meta">
+                        <strong>{state.source.name}</strong>
+                        <span>Grade {state.source.grade}{state.source.subject ? ` ${state.source.subject}` : ''} · {state.source.topic || 'Topic not set'}</span>
+                        <span>{sourceGrounding}</span>
+                      </div>
+                      {hasImages && (
+                        <label className="field source-transcript-field">
+                          <span>Gemini vision extraction <small>optional review</small></span>
+                          <textarea
+                            value={state.source.extractedText ?? ''}
+                            onChange={(event) => {
+                              setUploadError('')
+                              workspaceActions.updateSourceTranscript(event.target.value)
+                            }}
+                            rows={5}
+                            placeholder="Generated after Gemini reads the image(s); optionally add teacher notes here…"
+                          />
+                        </label>
+                      )}
+                      <div className="source-preview__actions">
+                        {sourceFiles.length < 5 && (
+                          <button
+                            type="button"
+                            className="text-button"
+                            onClick={() => fileInput.current?.click()}
+                            disabled={Boolean(pendingOperation)}
+                          >
+                            + Add files ({sourceFiles.length}/5)
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="text-button text-button--danger"
+                          onClick={() => {
+                            workspaceActions.removeSource()
+                            setSourceText('')
+                            setInstruction('')
+                            setUploadError('')
+                            setAgentError('')
+                          }}
+                          disabled={Boolean(pendingOperation)}
+                        >
+                          Remove all
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })()
               ) : (
                 <div className="source-empty">
                   <button type="button" className="upload-zone" onClick={() => fileInput.current?.click()} disabled={Boolean(pendingOperation)}>
                     <span><ImagePlus size={19} /></span>
-                    <strong>Choose a classroom photo</strong>
-                    <small>Whiteboard, textbook, or old worksheet</small>
+                    <strong>Choose up to 5 classroom photos</strong>
+                    <small>Whiteboard, textbook pages, worksheets</small>
                   </button>
                   <div className="or-divider"><span>or paste notes</span></div>
                   <label className="field"><span>Source text</span><textarea value={sourceText} onChange={(event) => setSourceText(event.target.value)} rows={5} placeholder="Paste the concepts, examples, or directions students have already seen…" /></label>
                   <button type="button" className="button button--secondary button--full" onClick={addTypedSource} disabled={!sourceText.trim()}><Plus size={15} /> Add notes</button>
                 </div>
               )}
-              <input ref={fileInput} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadSource} aria-label="Upload source image" disabled={Boolean(pendingOperation)} />
+              <input ref={fileInput} className="sr-only" type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={uploadSource} aria-label="Upload source images" disabled={Boolean(pendingOperation)} />
               {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
             </section>
 
