@@ -1559,6 +1559,7 @@
 
   .marketing-footer {
     height: auto;
+    min-height: 0;
     padding-top: 54px;
   }
 
@@ -1567,6 +1568,7 @@
     justify-content: center;
     gap: 14px;
     top: auto;
+    bottom: auto;
     left: auto;
     width: min(1280px, calc(100% - 32px));
     margin: 72px auto 184px;
