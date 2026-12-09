@@ -43,6 +43,12 @@ import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
 import Lightfall from './Lightfall/Lightfall'
 import SlicedWaves from './SlicedWaves/SlicedWaves'
+import BlurText from './ReactBits/BlurText/BlurText'
+import CountUp from './ReactBits/CountUp/CountUp'
+import DecryptedText from './ReactBits/DecryptedText/DecryptedText'
+import GradientText from './ReactBits/GradientText/GradientText'
+import ShinyText from './ReactBits/ShinyText/ShinyText'
+import TextType from './ReactBits/TextType/TextType'
 import { registerLandingTools } from '../webmcp'
 import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion'
 import './Marketing.css'
@@ -112,6 +118,90 @@ const navigation: Array<{ href: string; label: string; page: MarketingPageKind }
   { href: '/webmcp', label: 'WebMCP', page: 'webmcp' },
   { href: '/demo', label: 'Demo', page: 'demo' },
 ]
+
+
+function AnimatedLead({ text, className = '' }: { text: string; className?: string }) {
+  return (
+    <BlurText
+      text={text}
+      className={`reactbits-blur ${className}`}
+      animateBy="words"
+      direction="bottom"
+      effect="blur"
+      blur={5}
+      distance={12}
+      stepDuration={0.18}
+      delay={28}
+      trigger="view"
+    />
+  )
+}
+
+function AnimatedProof({ text }: { text: string }) {
+  return (
+    <ShinyText
+      text={text}
+      color="#6c6961"
+      shineColor="#171613"
+      trigger="view"
+      speed={3.8}
+      shineWidth={34}
+      softness={0.9}
+    />
+  )
+}
+
+function AnimatedToolName({ tool, animateOn = 'hover' }: { tool: string; animateOn?: 'view' | 'hover' }) {
+  return (
+    <DecryptedText
+      text={tool}
+      animateOn={animateOn}
+      effect="scramble"
+      speed={34}
+      maxIterations={8}
+      sequential
+      revealDirection="start"
+      useOriginalCharsOnly
+      parentClassName="reactbits-decrypted"
+    />
+  )
+}
+
+function AccentText({ children }: { children: ReactNode }) {
+  return (
+    <GradientText
+      colors={['#385f4d', '#52715a', '#23362c']}
+      animationSpeed={9}
+      scale={2.2}
+      yoyo={false}
+      glow={0.04}
+    >
+      {children}
+    </GradientText>
+  )
+}
+
+function AnimatedCount({ to, decimals = 0, prefix = '', suffix = '' }: { to: number; decimals?: number; prefix?: string; suffix?: string }) {
+  const reduceMotion = useReducedMotion()
+  const finalValue = `${prefix}${to.toFixed(decimals)}${suffix}`
+  if (reduceMotion) return <span>{finalValue}</span>
+  return (
+    <span className="reactbits-countup-shell" aria-label={finalValue}>
+      <span aria-hidden="true">
+        <CountUp
+          to={to}
+          decimals={decimals}
+          prefix={prefix}
+          suffix={suffix}
+          duration={1.35}
+          easing="expo"
+          trigger="view"
+          className="reactbits-countup"
+        />
+      </span>
+    </span>
+  )
+}
 
 function SectionHeading({ title, children, align = 'left' }: { title: string; children?: ReactNode; align?: 'left' | 'center' }) {
   return (
@@ -395,14 +485,14 @@ function Hero({
       <div className="marketing-hero__inner wrap" data-enter>
         <div className="marketing-hero__copy">
           <h1>{title}</h1>
-          <p className="hero-lead">{lead}</p>
+          <AnimatedLead text={lead} className="hero-lead" />
           <div className="hero-actions">
             {primary.href.startsWith('/creative/app/')
               ? <a href={primary.href} className="button-arrow">{primary.label} <ArrowRight size={15} /></a>
               : <Link href={primary.href} className="button-arrow">{primary.label} <ArrowRight size={15} /></Link>}
             <Link href={secondary.href} className="button-text">{secondary.label}</Link>
           </div>
-          {!compact ? <p className="hero-proof">{proof.map((item) => <span key={item}>{item}</span>)}</p> : null}
+          {!compact ? <p className="hero-proof">{proof.map((item) => <span key={item}><AnimatedProof text={item} /></span>)}</p> : null}
         </div>
         {children}
       </div>
@@ -452,7 +542,12 @@ function CheckCard({ check, detailed = false }: { check: typeof checkCards[numbe
       <div className="check-card__head">
         <span><Icon size={18} /></span>
         <div><h3>{check.title}</h3><small>{check.target}</small></div>
-        <strong>{check.value}</strong>
+        <strong>
+            {check.title === 'Completion time' ? <AnimatedCount to={24.5} decimals={1} suffix=" min" /> : null}
+            {check.title === 'Reading level' ? <AnimatedCount to={4.2} decimals={1} prefix="Grade " /> : null}
+            {check.title === 'Question balance' ? <ShinyText text={check.value} color="#171613" shineColor="#6f8f78" trigger="view" speed={4.2} /> : null}
+            {check.title === 'Standard coverage' ? <AnimatedCount to={3} suffix=" of 3" /> : null}
+          </strong>
       </div>
       <div className="check-meter" aria-hidden="true"><i style={{ width: check.width }} /></div>
       <p>{check.body}</p>
@@ -524,7 +619,7 @@ function FlowInputCards() {
       <article className="hpl-mini-card">
         <h3>Standards, time and question mix</h3>
         <div className="hpl-token-grid">
-          <span>Completion time</span><span>Grade 4</span><span>Reading target</span><span>Standards</span><span>Question mix</span>
+          <span><AccentText>Completion time</AccentText></span><span><AccentText>Grade 4</AccentText></span><span><AccentText>Reading target</AccentText></span><span><AccentText>Standards</AccentText></span><span><AccentText>Question mix</AccentText></span>
         </div>
       </article>
       <article className="hpl-mini-card hpl-prompt-card">
@@ -552,7 +647,7 @@ function FlowCenterCard() {
         {rows.map((row, index) => <li key={row} className={index < 6 ? 'is-done' : ''}><Check size={13} /><span>{row}</span><em>{String(index + 1).padStart(2, '0')}</em></li>)}
       </ol>
       <div className="hpl-progress" aria-hidden="true"><i /></div>
-      <small>6 of 8 worksheet steps done</small>
+      <small><AnimatedCount to={6} suffix=" of 8" /> worksheet steps done</small>
     </motion.article>
   )
 }
@@ -592,7 +687,7 @@ function CollaborationVisuals() {
       <article className="hpl-collab-card">
         <div className="hpl-collab-visual hpl-tools-visual" aria-hidden="true">
           <div className="hpl-window-head">WebMCP tools</div>
-          {['read_workspace_state', 'edit_question', 'swap_question', 'print_worksheet'].map((tool) => <code key={tool}>{tool}</code>)}
+          {['read_workspace_state', 'edit_question', 'swap_question', 'print_worksheet'].map((tool) => <code key={tool}><AnimatedToolName tool={tool} /></code>)}
           <div className="hpl-tool-result"><Check size={13} /> mutation committed · checks fresh</div>
         </div>
         <h3>Starts from a real page tool</h3>
@@ -619,7 +714,7 @@ function OverviewPage() {
         <div className="hpl-hero__inner wrap" data-enter>
           <div className="hpl-hero__copy">
             <h1>A workstation for your classroom worksheets.</h1>
-            <p>WebMCP agents edit the same board you do.</p>
+            <AnimatedLead text="WebMCP agents edit the same board you do." />
             <div className="hpl-actions">
               <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
               <Link href="/demo" className="hpl-button hpl-button--light">Try the interactive demo</Link>
@@ -655,7 +750,7 @@ function OverviewPage() {
               <article className="process-step" key={step.title} data-reveal>
                 <div className="process-step__number">{String(index + 1).padStart(2, '0')}</div>
                 <span className="process-step__icon"><Icon size={21} /></span>
-                <div><h2>{step.title}</h2><p>{step.body}</p></div>
+                <div><h2>{step.title}</h2><AnimatedLead text={step.body} /></div>
               </article>
             )
           })}
@@ -671,7 +766,7 @@ function OverviewPage() {
               <Link href="/webmcp">Read the WebMCP model <ArrowRight size={15} /></Link>
             </div>
             <div className="hpl-webmcp__tools" aria-label="Registered worksheet tools">
-              {['read_workspace_state', 'apply_revision_instruction', 'edit_question', 'swap_question', 'check_reading_level', 'print_worksheet'].map((tool) => <code key={tool}>{tool}</code>)}
+              {['read_workspace_state', 'apply_revision_instruction', 'edit_question', 'swap_question', 'check_reading_level', 'print_worksheet'].map((tool) => <code key={tool}><AnimatedToolName tool={tool} animateOn="view" /></code>)}
               <div><Bot size={14} /> mutation committed · fit checks recomputed</div>
             </div>
           </div>
@@ -824,7 +919,7 @@ function WebmcpPage() {
               <article className="tool-group" key={group.title} data-reveal>
                 <span><Icon size={20} /></span>
                 <h3>{group.title}</h3>
-                <div>{group.tools.map((tool) => <code key={tool}>{tool}</code>)}</div>
+                <div>{group.tools.map((tool) => <code key={tool}><AnimatedToolName tool={tool} /></code>)}</div>
               </article>
             )
           })}
@@ -960,7 +1055,7 @@ function CreativePage() {
           />
         </div>
         <div className="spec-strip" data-ui="true">
-          <article data-reveal><strong>18 template directions</strong><span>Launch, editorial, event, portfolio, classroom, and campaign starting points ship with the suite.</span></article>
+          <article data-reveal><strong><AnimatedCount to={18} suffix=" template directions" /></strong><span>Launch, editorial, event, portfolio, classroom, and campaign starting points ship with the suite.</span></article>
           <article data-reveal><strong>Local stock and SVGs</strong><span>Bundled imagery and original vector artwork can be combined with uploaded classroom material.</span></article>
           <article data-reveal><strong>Multi-page projects</strong><span>Designs can hold multiple canvas pages and restore through hash-based project URLs.</span></article>
         </div>
@@ -986,7 +1081,7 @@ function CreativePage() {
           </div>
         </div>
         <div className="split-frame creative-system-card" data-reveal data-ui="true">
-          <p className="creative-label">Creative architecture</p>
+          <p className="creative-label"><AccentText>Creative architecture</AccentText></p>
           <dl>
             <div><dt>Runtime</dt><dd>Static browser application</dd></div>
             <div><dt>Canvas engine</dt><dd>Fabric.js multi-page editor</dd></div>
@@ -1016,7 +1111,7 @@ function DemoPage() {
         <div className="real-demo" data-reveal>
           <div className="real-demo__intro">
             <h1>The real workspace. Ready to revise.</h1>
-            <p>A seeded Grade 4 board opens with source material, six questions, live checks, and the revision agent already in place.</p>
+            <AnimatedLead text="A seeded Grade 4 board opens with source material, six questions, live checks, and the revision agent already in place." />
           </div>
           <motion.div
             className="real-demo__frame"
@@ -1033,7 +1128,7 @@ function DemoPage() {
               src={`/workspace/${getDemoWorkspaceId()}?demo=1`}
             />
           </motion.div>
-          <p className="real-demo__note">The board starts at 2 of 4 checks. Use the workspace’s “Try a revision” action or edit a question directly.</p>
+          <TextType as="p" className="real-demo__note" text="The board starts at 2 of 4 checks. Use the workspace’s “Try a revision” action or edit a question directly." typingSpeed={14} initialDelay={250} loop={false} showCursor={false} startOnVisible />
         </div>
       </Section>
       <Section className="marketing-section--sage">
