@@ -438,6 +438,13 @@ function QuestionCard({ question, index, total, dragging, onDragStart, onDragEnd
           />
         </label>
 
+        <p className="print-only question-print-prompt">{question.prompt}</p>
+        {question.type !== 'multiple-choice' && (
+          <div className="print-only question-print-lines" aria-hidden="true">
+            {Array.from({ length: question.type === 'extended-response' ? 5 : 3 }, (_, lineIndex) => <span key={lineIndex} />)}
+          </div>
+        )}
+
         {question.type === 'multiple-choice' && question.options && (
           <div className="choice-grid" role="group" aria-label={`Answer choices for question ${index + 1}`}>
             {question.options.map((option, optionIndex) => <span key={`${question.id}-${optionIndex}`}><b>{String.fromCharCode(65 + optionIndex)}</b>{option}</span>)}
@@ -476,6 +483,11 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     () => new URLSearchParams(window.location.search).get('recording') === '1',
     [],
   )
+  const demoMode = useMemo(
+    () => new URLSearchParams(window.location.search).get('demo') === '1',
+    [],
+  )
+  const demoSeedRequested = useRef(false)
   const snapshot = useMemo(() => evaluateConstraints(state.worksheet, state.constraints), [state.constraints, state.worksheet])
 
   const nextAnnouncement = useMemo(() => {
@@ -497,8 +509,16 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   useEffect(() => registerClassworkTools(setToolStatus), [])
 
   useEffect(() => {
-    void workspaceActions.hydrate(worksheetId)
-  }, [worksheetId])
+    let cancelled = false
+    void workspaceActions.hydrate(worksheetId).then(() => {
+      if (cancelled || !demoMode || demoSeedRequested.current) return
+      demoSeedRequested.current = true
+      if (!workspaceStore.getSnapshot().hasDraft) {
+        workspaceActions.loadRecordingCheckpoint()
+      }
+    })
+    return () => { cancelled = true }
+  }, [worksheetId, demoMode])
 
   useEffect(() => {
     const handleToolCall = (event: Event) => {
@@ -620,7 +640,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     setPendingOperation(target ? { kind: 'swap', questionId: target.id } : { kind: 'agent' })
     window.setTimeout(async () => {
       try {
-        await runAgentInstruction(cleaned, { deterministic: recordingMode })
+        await runAgentInstruction(cleaned, { deterministic: recordingMode || demoMode })
         setInstruction('')
       } catch (error) {
         setAgentError(error instanceof Error ? error.message : 'The instruction could not be completed.')
@@ -711,7 +731,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
             <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
           </a>
           <div className="topbar__actions">
-            {recordingMode && (
+            {(recordingMode || demoMode) && (
               <button
                 type="button"
                 className="button button--recording"
@@ -725,7 +745,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                   workspaceActions.loadRecordingCheckpoint()
                 }}
               >
-                <Clapperboard size={15} /> Load 2/4 checkpoint
+                <Clapperboard size={15} /> {demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}
               </button>
             )}
             <span className="save-state"><Save size={14} /> Autosaved workspace</span>
@@ -932,6 +952,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                 <div className="worksheet-title-block">
                   <span>Independent practice</span>
                   <input value={state.worksheet.title} onChange={(event) => workspaceActions.setWorksheetTitle(event.target.value)} aria-label="Worksheet title" />
+                  <strong className="print-only worksheet-print-title">{state.worksheet.title}</strong>
                   <p>{state.worksheet.subtitle} · Name ____________________ · Date __________</p>
                 </div>
                 <div className="question-list">
@@ -1248,8 +1269,7 @@ function getRoute(): AppRoute {
   const match = path.match(/^\/workspace\/([0-9a-f-]{20,64})$/i)
   if (match) return { kind: 'workspace', id: match[1] }
   if (path === '/' || path === '/landing') return { kind: 'marketing', page: 'overview' }
-  if (path === '/workflow') return { kind: 'marketing', page: 'workflow' }
-  if (path === '/checks') return { kind: 'marketing', page: 'checks' }
+  if (path === '/workflow' || path === '/checks') return { kind: 'marketing', page: 'overview' }
   if (path === '/webmcp') return { kind: 'marketing', page: 'webmcp' }
   if (path === '/creative') return { kind: 'marketing', page: 'creative' }
   if (path === '/demo') return { kind: 'marketing', page: 'demo' }

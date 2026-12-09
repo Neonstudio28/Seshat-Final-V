@@ -10,7 +10,6 @@ import ArrowRight from 'reicon-react/icons/ArrowRight'
 import ArrowUpRight from 'reicon-react/icons/ArrowUpRight'
 import Cpu from 'reicon-react/icons/Cpu'
 import Check from 'reicon-react/icons/Check'
-import ChevronDown from 'reicon-react/icons/ChevronDown'
 import AlertCircle from 'reicon-react/icons/AlertCircle'
 import ClipboardCheck from 'reicon-react/icons/ClipboardCheck'
 import Clock3 from 'reicon-react/icons/Clock3'
@@ -41,12 +40,11 @@ const ScanEye = EyeScan
 import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
 import Lightfall from './Lightfall/Lightfall'
-import InteractiveDemo from './interactive-demo/InteractiveDemo'
 import { registerLandingTools } from '../webmcp'
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'workflow' | 'checks' | 'webmcp' | 'creative' | 'demo' | 'privacy'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -86,14 +84,6 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
     title: 'Sheshat · Worksheet fit checks for real classrooms',
     description: 'Sheshat keeps source material, teacher edits, agent actions, and four live worksheet constraints on the same board.',
   },
-  workflow: {
-    title: 'Workflow · Sheshat',
-    description: 'See how teachers and agents edit the same worksheet while Sheshat keeps constraints visible.',
-  },
-  checks: {
-    title: 'Checks · Sheshat',
-    description: 'Completion time, reading level, question balance, and standards coverage stay inspectable while a worksheet changes.',
-  },
   webmcp: {
     title: 'WebMCP · Sheshat',
     description: 'Registered browser tools let agents inspect, mutate, print, and verify the visible worksheet state.',
@@ -113,13 +103,10 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
 }
 
 const navigation: Array<{ href: string; label: string; page: MarketingPageKind }> = [
-  { href: '/', label: 'Overview', page: 'overview' },
-  { href: '/workflow', label: 'Workflow', page: 'workflow' },
-  { href: '/checks', label: 'Checks', page: 'checks' },
-  { href: '/webmcp', label: 'WebMCP', page: 'webmcp' },
+  { href: '/', label: 'Product', page: 'overview' },
   { href: '/creative', label: 'Creative', page: 'creative' },
+  { href: '/webmcp', label: 'WebMCP', page: 'webmcp' },
   { href: '/demo', label: 'Demo', page: 'demo' },
-  { href: '/privacy', label: 'Privacy', page: 'privacy' },
 ]
 
 function SectionHeading({ title, children, align = 'left' }: { title: string; children?: ReactNode; align?: 'left' | 'center' }) {
@@ -131,9 +118,9 @@ function SectionHeading({ title, children, align = 'left' }: { title: string; ch
   )
 }
 
-function Section({ className = '', children }: { className?: string; children: ReactNode }) {
+function Section({ className = '', id, children }: { className?: string; id?: string; children: ReactNode }) {
   return (
-    <section className={`marketing-section ${className}`}>
+    <section id={id} className={`marketing-section ${className}`}>
       <div className="wrap">{children}</div>
     </section>
   )
@@ -141,7 +128,6 @@ function Section({ className = '', children }: { className?: string; children: R
 
 function MarketingShell({ page, children }: { page: MarketingPageKind; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [openNavGroup, setOpenNavGroup] = useState<string | null>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => registerLandingTools(), [])
 
@@ -157,6 +143,19 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
   useEffect(() => {
     document.title = pageMeta[page].title
     document.querySelector('meta[name="description"]')?.setAttribute('content', pageMeta[page].description)
+  }, [page])
+
+  useEffect(() => {
+    const sectionId = window.location.pathname === '/workflow'
+      ? 'workflow'
+      : window.location.pathname === '/checks'
+        ? 'checks'
+        : ''
+    if (!sectionId) return undefined
+    const timer = window.setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ block: 'start' })
+    }, 80)
+    return () => window.clearTimeout(timer)
   }, [page])
 
   useEffect(() => {
@@ -186,32 +185,9 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
         </Link>
         <nav id="marketing-links" className={`marketing-links ${menuOpen ? 'is-open' : ''}`} aria-label="Website">
           <div className="marketing-links__desktop">
-            {[
-              { label: 'Product', href: '/', pages: ['overview', 'workflow', 'checks'], items: navigation.slice(0, 3) },
-              { label: 'Creative', href: '/creative', pages: ['creative'], items: navigation.filter((item) => item.page === 'creative') },
-              { label: 'Resources', href: '/webmcp', pages: ['webmcp', 'privacy'], items: navigation.filter((item) => item.page === 'webmcp' || item.page === 'privacy') },
-            ].map((group) => (
-              <div
-                className={`marketing-nav-group ${openNavGroup === group.label ? 'is-open' : ''}`}
-                key={group.label}
-                onMouseEnter={() => setOpenNavGroup(group.label)}
-                onMouseLeave={() => setOpenNavGroup(null)}
-                onFocus={() => setOpenNavGroup(group.label)}
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpenNavGroup(null)
-                }}
-              >
-                <button type="button" className={group.pages.includes(page) ? 'is-active' : ''} aria-expanded={openNavGroup === group.label} aria-label={`${group.label} navigation`} onClick={() => setOpenNavGroup(group.label)}>
-                  {group.label} <ChevronDown size={14} />
-                </button>
-                <div className="marketing-nav-group__menu">
-                  {group.items.map((item) => (
-                    <Link key={item.href} href={item.href} className={item.page === page ? 'is-active' : ''} aria-current={item.page === page ? 'page' : undefined}>{item.label}</Link>
-                  ))}
-                </div>
-              </div>
+            {navigation.map((item) => (
+              <Link key={item.href} href={item.href} className={item.page === page ? 'is-active' : ''} aria-current={item.page === page ? 'page' : undefined}>{item.label}</Link>
             ))}
-            <Link href="/demo" className={page === 'demo' ? 'is-active' : ''} aria-current={page === 'demo' ? 'page' : undefined}>Demo</Link>
           </div>
           <div className="marketing-links__mobile">
             {navigation.map((item) => (
@@ -259,7 +235,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
           <nav aria-label="Company">
             <strong>Sheshat</strong>
             <Link href="/">Overview</Link>
-            <Link href="/demo">Watch demo</Link>
+            <Link href="/demo">Try demo</Link>
             <Link href="/privacy">Privacy</Link>
           </nav>
         </div>
@@ -568,7 +544,7 @@ function CollaborationVisuals() {
           <div className="hpl-tool-result"><Check size={13} /> mutation committed · checks fresh</div>
         </div>
         <h3>Starts from a real page tool</h3>
-        <p>A WebMCP-capable agent reads and mutates the live board through registered document tools instead of scraping the interface.</p>
+        <p>A WebMCP-capable agent reads and mutates the live board through registered document tools.</p>
       </article>
       <article className="hpl-collab-card">
         <div className="hpl-collab-visual hpl-board-visual" aria-hidden="true">
@@ -616,6 +592,24 @@ function OverviewPage() {
         </div>
       </section>
 
+      <Section id="workflow" className="marketing-section--white">
+        <SectionHeading title="A shared board from source to print.">
+          Every revision follows one visible path: stage evidence, generate, inspect, revise, and finish when the constraints pass.
+        </SectionHeading>
+        <div className="process-list">
+          {workflowSteps.map((step, index) => {
+            const Icon = step.icon
+            return (
+              <article className="process-step" key={step.title} data-reveal>
+                <div className="process-step__number">{String(index + 1).padStart(2, '0')}</div>
+                <span className="process-step__icon"><Icon size={21} /></span>
+                <div><h2>{step.title}</h2><p>{step.body}</p></div>
+              </article>
+            )
+          })}
+        </div>
+      </Section>
+
       <section className="hpl-webmcp">
         <div className="wrap">
           <div className="hpl-webmcp__panel" data-reveal data-ui="true">
@@ -636,11 +630,27 @@ function OverviewPage() {
         <div className="wrap">
           <div className="hpl-section-heading hpl-section-heading--wide" data-reveal>
             <h2>Collaboration you don’t need to think about.</h2>
-            <p>Teacher edits, agent actions, live checks, and printable output stay in the same workspace instead of separate copies.</p>
+            <p>Teacher edits, agent actions, live checks, and printable output stay in the same workspace.</p>
           </div>
           <CollaborationVisuals />
         </div>
       </section>
+
+      <Section id="checks" className="marketing-section--white">
+        <SectionHeading title="Four plain checks, always in view.">
+          The heuristics are deterministic and inspectable classroom fit signals for teacher judgment.
+        </SectionHeading>
+        <div className="checks-grid checks-grid--detailed" data-ui="true">{checkCards.map((check) => <CheckCard key={check.title} check={check} detailed />)}</div>
+      </Section>
+      <Section className="marketing-section--dark">
+        <div className="honesty-panel" data-reveal>
+          <CircleAlert size={24} />
+          <div>
+            <h2>What the numbers do, and do not, mean.</h2>
+            <p>Sheshat exposes the formulas and target ranges because teachers need levers they can inspect. A passing worksheet means the configured heuristics are satisfied; professional judgment still decides whether the material is right for the students in front of you.</p>
+          </div>
+        </div>
+      </Section>
 
       <section className="hpl-security">
         <div className="wrap">
@@ -702,120 +712,20 @@ const workflowSteps = [
   },
 ]
 
-function WorkflowPage() {
-  return (
-    <>
-      <Hero
-        compact
-        title="A shared board from source to print."
-        primary={{ href: '/home', label: 'Open the shared board' }}
-        secondary={{ href: '/checks', label: 'Inspect the checks' }}
-        lead="Every revision follows one visible path: stage evidence, generate, inspect, revise, and finish when the constraints pass."
-      />
-      <Section className="marketing-section--white">
-        <div className="process-list">
-          {workflowSteps.map((step, index) => {
-            const Icon = step.icon
-            return (
-              <article className="process-step" key={step.title} data-reveal>
-                <div className="process-step__number">{String(index + 1).padStart(2, '0')}</div>
-                <span className="process-step__icon"><Icon size={21} /></span>
-                <div><h2>{step.title}</h2><p>{step.body}</p></div>
-              </article>
-            )
-          })}
-        </div>
-      </Section>
-      <Section className="marketing-section--showcase">
-        <SectionHeading title="This is the board those steps control." align="center">
-          The workflow is not abstract: the same real workspace keeps the teacher source, editable worksheet, live instruments, and revision history on screen together.
-        </SectionHeading>
-        <div className="showcase-shot" data-reveal>
-          <ProductShot
-            src="/marketing/worksheet-workspace-real.webp"
-            label="sheshat / shared worksheet board"
-            alt="Actual Sheshat shared worksheet board with teacher source, editable questions, live constraints, and activity history"
-          />
-        </div>
-      </Section>
 
-      <Section className="marketing-section--split marketing-section--sage">
-        <div className="split-copy" data-reveal>
-          <h2>Two editing paths, one source of truth.</h2>
-          <p>Teacher controls call workspace actions directly. Agent tools call the same actions through WebMCP handlers. The shared store persists the worksheet, updates the visible board, and reruns deterministic checks.</p>
-        </div>
-        <div className="state-diagram" data-reveal data-ui="true">
-          <div className="state-node"><PenLine size={17} /><span>Teacher edit</span></div>
-          <div className="state-node"><Bot size={17} /><span>Agent tool</span></div>
-          <div className="state-join"><ArrowRight size={17} /><ArrowRight size={17} /></div>
-          <div className="state-node state-node--core"><Database size={18} /><span>Shared workspace store</span></div>
-          <div className="state-node state-node--result"><ShieldCheck size={18} /><span>Visible board + checks</span></div>
-        </div>
-      </Section>
-      <Section className="marketing-section--white">
-        <SectionHeading title="The activity rail keeps the revision history legible.">
-          Sheshat records who changed what: a removed question, a generated draft, a swapped item, or newly added source material.
-        </SectionHeading>
-        <div className="activity-proof" data-reveal>
-          {[
-            ['Ran swap_question', 'Question 1 · fractions to decimals', 'now'],
-            ['Removed question', 'Question 6 · direct board action', 'now'],
-            ['Generated draft', '6 questions · checks need attention', '2m'],
-            ['Added source material', 'place-value notes · Grade 4', '2m'],
-          ].map(([title, detail, time]) => (
-            <div className="activity-row" key={title}>
-              <span><Bot size={14} /></span>
-              <div><strong>{title}</strong><small>{detail}</small></div>
-              <time>{time}</time>
-            </div>
-          ))}
-        </div>
-      </Section>
-      <Section className="marketing-section--closing marketing-section--small-close">
-        <div className="closing-word" data-reveal>
-          <img className="closing-mark" src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
-          <h2>Revise the worksheet, not a copy of it.</h2>
-          <Link href="/home" className="button-arrow">Open the shared board <ArrowRight size={15} /></Link>
-        </div>
-      </Section>
-    </>
-  )
-}
+const demoWorkspaceStorageKey = 'sheshat-demo-workspace-id'
+const demoWorkspaceIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-function ChecksPage() {
-  return (
-    <>
-      <Hero
-        compact
-        title="Four plain checks, always in view."
-        primary={{ href: '/home', label: 'Try the instruments' }}
-        secondary={{ href: '/webmcp', label: 'See WebMCP' }}
-        lead="The heuristics are deterministic and inspectable: they are classroom fit signals, not psychometric or curriculum-certification claims."
-      />
-      <Section className="marketing-section--white">
-        <div className="checks-grid checks-grid--detailed" data-ui="true">{checkCards.map((check) => <CheckCard key={check.title} check={check} detailed />)}</div>
-      </Section>
-      <Section className="marketing-section--dark">
-        <div className="honesty-panel" data-reveal>
-          <CircleAlert size={24} />
-          <div>
-            <h2>What the numbers do, and do not, mean.</h2>
-            <p>Sheshat exposes the formulas and target ranges because teachers need levers, not a black-box score. A passing worksheet means the configured demo heuristics are satisfied; professional judgment still decides whether the material is right for the students in front of you.</p>
-          </div>
-        </div>
-      </Section>
-      <Section className="marketing-section--split marketing-section--sage">
-        <div className="split-copy" data-reveal>
-          <h2>Small edits have immediate consequences.</h2>
-          <p>Deleting an extended-response item changes both the time estimate and the response mix. Retagging a question changes standard coverage. Lengthening a prompt changes the reading estimate. The board keeps those relationships visible while you work.</p>
-          <Link href="/home" className="button-arrow">Try the instruments <ArrowRight size={15} /></Link>
-        </div>
-        <figure className="detail-shot" data-reveal data-ui="true">
-          <img src="/marketing/constraints-detail-real.webp" alt="Actual live constraints panel showing completion time, reading level, question balance, standards coverage, and shared activity" />
-        </figure>
-      </Section>
-    </>
-  )
+function getDemoWorkspaceId() {
+  try {
+    const existing = window.localStorage.getItem(demoWorkspaceStorageKey) || ''
+    if (demoWorkspaceIdPattern.test(existing)) return existing
+    const id = window.crypto.randomUUID()
+    window.localStorage.setItem(demoWorkspaceStorageKey, id)
+    return id
+  } catch {
+    return '00000000-0000-4000-8000-000000000001'
+  }
 }
 
 const toolGroups = [
@@ -1031,8 +941,22 @@ function DemoPage() {
   return (
     <>
       <Section className="marketing-section--white marketing-section--demo">
-        <div className="demo-interactive-shell" data-reveal>
-          <InteractiveDemo />
+        <div className="real-demo" data-reveal>
+          <div className="real-demo__intro">
+            <h1>The real workspace. Ready to revise.</h1>
+            <p>A seeded Grade 4 board opens with source material, six questions, live checks, and the revision agent already in place.</p>
+          </div>
+          <div className="real-demo__frame" data-ui="true">
+            <div className="real-demo__chrome">
+              <span>Seeded Sheshat workspace</span>
+              <Link href={`/workspace/${getDemoWorkspaceId()}?demo=1`}>Open full size <ArrowUpRight size={14} /></Link>
+            </div>
+            <iframe
+              title="Seeded Sheshat worksheet workspace"
+              src={`/workspace/${getDemoWorkspaceId()}?demo=1`}
+            />
+          </div>
+          <p className="real-demo__note">The board starts at 2 of 4 checks. Use the workspace’s “Try a revision” action or edit a question directly.</p>
         </div>
       </Section>
       <Section className="marketing-section--sage">
@@ -1118,9 +1042,7 @@ function PrivacyPage() {
 
 export function MarketingPage({ page }: { page: MarketingPageKind }) {
   let content: ReactNode
-  if (page === 'workflow') content = <WorkflowPage />
-  else if (page === 'checks') content = <ChecksPage />
-  else if (page === 'webmcp') content = <WebmcpPage />
+  if (page === 'webmcp') content = <WebmcpPage />
   else if (page === 'creative') content = <CreativePage />
   else if (page === 'demo') content = <DemoPage />
   else if (page === 'privacy') content = <PrivacyPage />

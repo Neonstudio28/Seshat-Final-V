@@ -792,7 +792,7 @@ export const workspaceActions = {
       worksheet,
       constraints,
       hasDraft: true,
-      lastAgentMessage: 'Recording checkpoint loaded: two checks satisfied and two need attention.',
+      lastAgentMessage: '',
       lastError: '',
       activity: [
         activity('system', 'Loaded recording checkpoint', '2 of 4 checks satisfied · deterministic demo state'),
