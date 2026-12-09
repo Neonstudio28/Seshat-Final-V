@@ -1,0 +1,16 @@
+/* Hallmark · shape: copied-react-bits-background · genre: modern-minimal · theme: custom · job: support · idea: "diagonal classroom light" · vibe: "fast classroom workstation" · hero: ambient ground · nav: none · footer: none · imagery: shader light · signature: gradient blinds */
+/* Copied from React Bits GradientBlinds (MIT + Commons Clause). */
+.gradient-blinds-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.gradient-blinds-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

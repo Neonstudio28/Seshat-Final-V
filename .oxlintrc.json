@@ -15,6 +15,7 @@
     ]
   },
   "ignorePatterns": [
-    "public/creative/app/**"
+    "public/creative/app/**",
+    "src/marketing/GradientBlinds/**"
   ]
 }

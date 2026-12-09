@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   Bot,
   Check,
+  ChevronDown,
   CircleAlert,
   ClipboardCheck,
   Clock3,
@@ -34,8 +35,10 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import Aurora from './Aurora/Aurora'
+import GradientBlinds from './GradientBlinds/GradientBlinds'
 import { registerLandingTools } from '../webmcp'
 import './Marketing.css'
+import './Hoplite.css'
 
 export type MarketingPageKind = 'overview' | 'workflow' | 'checks' | 'webmcp' | 'creative' | 'demo' | 'privacy'
 
@@ -169,14 +172,36 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
   return (
     <div className="marketing-site" data-page={page}>
       <a className="marketing-skip" href="#marketing-main">Skip to content</a>
+      <Link href="/creative" className="marketing-announcement"><AuroraGround banner className="marketing-announcement__ground" /><span>creative.sheshat is now included</span> <ArrowRight size={14} /></Link>
       <header className="marketing-nav" data-enter>
         <Link href="/" className="marketing-brand" onClick={() => setMenuOpen(false)}>
           <img src="/sheshat-logo-transparent.webp" alt="Sheshat" />
         </Link>
         <nav id="marketing-links" className={`marketing-links ${menuOpen ? 'is-open' : ''}`} aria-label="Website">
-          {navigation.map((item) => (
-            <Link key={item.href} href={item.href} className={item.page === page ? 'is-active' : ''} aria-current={item.page === page ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>
-          ))}
+          <div className="marketing-links__desktop">
+            {[
+              { label: 'Product', href: '/', pages: ['overview', 'workflow', 'checks'], items: navigation.slice(0, 3) },
+              { label: 'Suite', href: '/creative', pages: ['creative'], items: navigation.filter((item) => item.page === 'creative') },
+              { label: 'Resources', href: '/webmcp', pages: ['webmcp', 'privacy'], items: navigation.filter((item) => item.page === 'webmcp' || item.page === 'privacy') },
+            ].map((group) => (
+              <div className="marketing-nav-group" key={group.label}>
+                <Link href={group.href} className={group.pages.includes(page) ? 'is-active' : ''} aria-current={group.href === '/' && page === 'overview' ? 'page' : undefined}>
+                  {group.label} <ChevronDown size={14} />
+                </Link>
+                <div className="marketing-nav-group__menu">
+                  {group.items.map((item) => (
+                    <Link key={item.href} href={item.href} className={item.page === page ? 'is-active' : ''} aria-current={item.page === page ? 'page' : undefined}>{item.label}</Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <Link href="/demo" className={page === 'demo' ? 'is-active' : ''} aria-current={page === 'demo' ? 'page' : undefined}>Demo</Link>
+          </div>
+          <div className="marketing-links__mobile">
+            {navigation.map((item) => (
+              <Link key={item.href} href={item.href} className={item.page === page ? 'is-active' : ''} aria-current={item.page === page ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>
+            ))}
+          </div>
         </nav>
         <div className="marketing-nav__actions">
           <Link href="/home" className="button-text">Dashboard</Link>
@@ -188,59 +213,91 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
       </header>
       <main id="marketing-main">{children}</main>
       <footer className="marketing-footer">
-        <div className="marketing-footer__statement" data-reveal>
-          <img src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
-          <h2>Make the worksheet fit before the bell rings.</h2>
-          <Link href="/home" className="button-arrow button-arrow--light">Start a worksheet <ArrowRight size={15} /></Link>
-        </div>
         <div className="marketing-footer__grid">
-          <div>
-            <span className="marketing-footer__logo">Sheshat</span>
-            <p>A live worksheet constraint-checker for teachers and agents working on the same board.</p>
-          </div>
           <nav aria-label="Product">
             <strong>Product</strong>
             <Link href="/workflow">Workflow</Link>
-            <Link href="/checks">Checks</Link>
-            <Link href="/creative">Creative suite</Link>
+            <Link href="/checks">Fit checks</Link>
+            <Link href="/webmcp">WebMCP</Link>
             <Link href="/demo">Demo</Link>
           </nav>
-          <nav aria-label="Technical">
-            <strong>Technical</strong>
-            <Link href="/webmcp">WebMCP</Link>
-            <Link href="/privacy">Privacy</Link>
-            <a href="https://github.com/Neonstudio28/Seshat-Final-V" target="_blank" rel="noreferrer">Repository</a>
+          <nav aria-label="Suite">
+            <strong>Suite</strong>
+            <Link href="/creative">creative.sheshat</Link>
+            <a href="/creative/app/">Launch studio</a>
+            <Link href="/creative">Templates</Link>
+            <Link href="/creative">Exports</Link>
           </nav>
           <nav aria-label="Application">
             <strong>Application</strong>
             <Link href="/home">Teacher dashboard</Link>
             <Link href="/home">New worksheet</Link>
+            <Link href="/privacy">Privacy</Link>
+          </nav>
+          <nav aria-label="Technical">
+            <strong>Technical</strong>
+            <Link href="/webmcp">Agent tools</Link>
+            <Link href="/privacy">Local-first model</Link>
+            <a href="https://github.com/Neonstudio28/Seshat-Final-V" target="_blank" rel="noreferrer">Repository</a>
+          </nav>
+          <nav aria-label="Company">
+            <strong>Sheshat</strong>
+            <Link href="/">Overview</Link>
+            <Link href="/demo">Watch demo</Link>
+            <Link href="/privacy">Privacy</Link>
           </nav>
         </div>
-        <div className="marketing-footer__base">
-          <span>Sheshat</span>
-          <span>Classroom source material stays teacher-controlled.</span>
-        </div>
+        <div className="marketing-footer__word" aria-hidden="true" />
+        <div className="marketing-footer__beam" aria-hidden="true"><AuroraGround vivid /></div>
       </footer>
     </div>
   )
 }
 
-function AuroraGround({ children, className = '' }: { children?: ReactNode; className?: string }) {
+function AuroraGround({ children, className = '', dark = false, banner = false, vivid = false }: { children?: ReactNode; className?: string; dark?: boolean; banner?: boolean; vivid?: boolean }) {
+  if (banner) {
+    return (
+      <div className={`aurora-ground ${className}`} aria-hidden="true">
+        <Aurora
+          colorStops={['#fff7ec', '#ff8d3c', '#ffd8a8', '#8d7cff', '#5548e8']}
+          amplitude={0.28}
+          blend={0.62}
+          speed={0.12}
+          height={0.95}
+          scale={0.72}
+          glow={0.82}
+          brightness={1.05}
+          layers={1}
+          mouseInteraction={false}
+          intro={false}
+        />
+        {children}
+      </div>
+    )
+  }
+
   return (
-    <div className={`aurora-ground ${className}`} aria-hidden="true">
-      <Aurora
-        colorStops={['#17352f', '#b98f3e', '#6f9b8d']}
-        amplitude={0.72}
-        blend={0.58}
-        speed={0.34}
-        height={0.42}
-        scale={0.78}
-        glow={0.5}
-        brightness={1.05}
-        layers={2}
-        lightMode
-        opacity={0.82}
+    <div className={`aurora-ground ${dark ? 'aurora-ground--dark' : ''} ${className}`} aria-hidden="true">
+      <GradientBlinds
+        gradientColors={dark ? ['#111214', '#33231d', '#5b37dc', '#ff6a28', '#111214'] : banner ? ['#fffdf8', '#ffe7cf', '#ffc28d', '#a99cf7', '#7b6cf2', '#fffdf8', '#fffdf8', '#fffdf8'] : vivid ? ['#fffdf8', '#ffd06f', '#ff8a1f', '#ff6a28', '#e7492e', '#e7492e', '#2436f5', '#fffdf8'] : ['#fffdf8', '#fffdf8', '#fffdf8', '#fffdf8', '#ffd06f', '#ff6a28', '#5548e8', '#fffdf8']}
+        angle={banner ? 0 : -24}
+        noise={dark ? 0.34 : banner ? 0.04 : 0.18}
+        blindCount={banner ? 3 : 18}
+        blindMinWidth={banner ? 260 : 64}
+        mouseDampening={0.18}
+        spotlightRadius={0.52}
+        spotlightSoftness={1.1}
+        spotlightOpacity={dark ? 0.44 : banner ? 0.12 : 0.34}
+        shine={banner ? 0.18 : 0.72}
+        relief={banner ? 0.18 : 0.56}
+        glow={dark ? 0.72 : 0.38}
+        sway={banner ? 0 : 0.18}
+        speed={banner ? 0.2 : 0.58}
+        gradientSpeed={banner ? 0 : 0.04}
+        hoverTilt={banner ? 0 : 0.34}
+        clickEffect="none"
+        lightMode={!dark}
+        intro
       />
       {children}
     </div>
@@ -368,122 +425,196 @@ function CheckCard({ check, detailed = false }: { check: typeof checkCards[numbe
   )
 }
 
+function HeroAppFrame() {
+  return (
+    <div className="hpl-hero__visual" data-ui="true">
+      <div className="hpl-app-frame">
+        <div className="hpl-app-frame__chrome" aria-hidden="true">
+          <i /><i /><i />
+          <span>sheshat / shared worksheet board</span>
+        </div>
+        <img src="/marketing/worksheet-workspace-real.webp" alt="Actual Sheshat worksheet workspace showing source material, editable questions, live fit checks, and agent activity" />
+      </div>
+      <aside className="hpl-review-card" aria-label="Worksheet readiness summary">
+        <div><strong>Photosynthesis review</strong><span>Ready for class</span></div>
+        <ul>
+          <li><Check size={13} /> Completion time</li>
+          <li><Check size={13} /> Reading level</li>
+          <li><Check size={13} /> Question balance</li>
+          <li><Check size={13} /> Standards coverage</li>
+        </ul>
+        <Link href="/home" className="hpl-review-card__button">Open workspace</Link>
+      </aside>
+    </div>
+  )
+}
+
+function FlowInputCards() {
+  return (
+    <div className="hpl-flow__inputs">
+      <article className="hpl-mini-card">
+        <h3>Bring classroom source material</h3>
+        <div className="hpl-icon-row" aria-hidden="true">
+          <span><ScanEye size={17} /></span><span><Layers size={17} /></span><span><Database size={17} /></span>
+        </div>
+      </article>
+      <article className="hpl-mini-card">
+        <h3>Standards, time and question mix</h3>
+        <div className="hpl-token-grid">
+          <span>Completion time</span><span>Grade 4</span><span>Reading target</span><span>Standards</span><span>Question mix</span>
+        </div>
+      </article>
+      <article className="hpl-mini-card hpl-prompt-card">
+        <h3>Describe it anywhere</h3>
+        <div><span>Make a six-question photosynthesis review for Friday.</span><b><ArrowUpRight size={15} /></b></div>
+      </article>
+    </div>
+  )
+}
+
+function FlowCenterCard() {
+  const rows = ['Read the source notes', 'Draft six questions', 'Balance response types', 'Tag standards', 'Estimate completion time', 'Check reading level', 'Surface weak items', 'Prepare print output']
+  return (
+    <article className="hpl-flow__center">
+      <div className="hpl-flow__center-head">
+        <img src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
+        <div><h3>Generate the class-fit worksheet</h3><p>Sheshat · checks running</p></div>
+      </div>
+      <ol>
+        {rows.map((row, index) => <li key={row} className={index < 6 ? 'is-done' : ''}><Check size={13} /><span>{row}</span><em>{String(index + 1).padStart(2, '0')}</em></li>)}
+      </ol>
+      <div className="hpl-progress" aria-hidden="true"><i /></div>
+      <small>6 of 8 worksheet steps done</small>
+    </article>
+  )
+}
+
+function FlowOutputCards() {
+  return (
+    <div className="hpl-flow__outputs">
+      <article className="hpl-output-card">
+        <h3>A printable classroom worksheet</h3>
+        <div className="hpl-print-preview" aria-hidden="true">
+          <b>Photosynthesis Review</b>
+          <span /><span /><span /><span /><span />
+          <div><i /> Name: ____________________</div>
+        </div>
+      </article>
+      <article className="hpl-output-card hpl-output-card--image">
+        <h3>A live check beside every edit</h3>
+        <img src="/marketing/constraints-detail-real.webp" alt="Actual Sheshat live constraints panel showing completion time, reading level, question balance, standards coverage, and shared activity" />
+      </article>
+    </div>
+  )
+}
+
+function CollaborationVisuals() {
+  return (
+    <div className="hpl-collab-grid">
+      <article className="hpl-collab-card">
+        <div className="hpl-collab-visual hpl-thread-visual" aria-hidden="true">
+          <div className="hpl-window-head">Photosynthesis review <span>2 editing</span></div>
+          <div className="hpl-message"><b>Teacher</b><p>Shorten question four and keep the diagram reference.</p></div>
+          <div className="hpl-message hpl-message--agent"><b>Sheshat agent</b><p>Updated the visible question and reran all four checks.</p></div>
+          <div className="hpl-run-row"><Bot size={13} /> Reading level recalculating</div>
+        </div>
+        <h3>Edit it together</h3>
+        <p>The teacher and agent change the same worksheet state, so nobody reconciles a chat answer back into the document.</p>
+      </article>
+      <article className="hpl-collab-card">
+        <div className="hpl-collab-visual hpl-tools-visual" aria-hidden="true">
+          <div className="hpl-window-head">WebMCP tools</div>
+          {['read_workspace_state', 'edit_question', 'swap_question', 'print_worksheet'].map((tool) => <code key={tool}>{tool}</code>)}
+          <div className="hpl-tool-result"><Check size={13} /> mutation committed · checks fresh</div>
+        </div>
+        <h3>Starts from a real page tool</h3>
+        <p>A WebMCP-capable agent reads and mutates the live board through registered document tools instead of scraping the interface.</p>
+      </article>
+      <article className="hpl-collab-card">
+        <div className="hpl-collab-visual hpl-board-visual" aria-hidden="true">
+          <div className="hpl-window-head">Worksheet fit</div>
+          {checkCards.map((check) => <div className="hpl-fit-row" key={check.title}><span>{check.title}</span><b>{check.value}</b><i><em style={{ width: check.width }} /></i></div>)}
+          <div className="hpl-ready-row"><Check size={13} /> 4 of 4 checks passing</div>
+        </div>
+        <h3>Keeps checking while you revise</h3>
+        <p>Time, reading level, response balance, and standards coverage stay visible as direct edits and agent mutations land.</p>
+      </article>
+    </div>
+  )
+}
+
 function OverviewPage() {
   return (
     <>
-      <Hero
-        title="Worksheet fit checks. Built for real classrooms."
-        lead="Sheshat keeps source material, teacher edits, agent actions, and four live constraints on the same worksheet board."
-      >
-        <div className="marketing-hero__visual">
-          <ProductShot
-            spotlight
-            src="/marketing/worksheet-workspace-real.webp"
-            label="sheshat / workspace"
-            alt="Actual Sheshat worksheet workspace showing source material, editable questions, live fit checks, and agent activity"
-          />
-        </div>
-      </Hero>
-
-      <Section className="marketing-section--white">
-        <SectionHeading title="The teacher and the agent edit the same worksheet.">
-          Sheshat is not a chat transcript pasted beside a document. Direct edits and tool calls mutate one persisted state, then rerun the same checks.
-        </SectionHeading>
-        <div className="workflow-cards" data-ui="true">
-          <article data-reveal>
-            <PenLine size={20} />
-            <h3>Teacher control stays direct</h3>
-            <p>Rewrite prompts, reorder questions, change types, remove weak items, tune constraints, and print the resulting worksheet.</p>
-          </article>
-          <article data-reveal>
-            <Bot size={20} />
-            <h3>The agent uses page tools</h3>
-            <p>WebMCP tools read the live board, edit stable question IDs, swap a weak question, and return only after the visible state updates.</p>
-          </article>
-          <article data-reveal>
-            <Eye size={20} />
-            <h3>Every change leaves evidence</h3>
-            <p>The activity rail records direct board actions and agent revisions, so the class fit conversation stays inspectable.</p>
-          </article>
-        </div>
-      </Section>
-
-      <Section className="marketing-section--sage">
-        <SectionHeading title="Sheshat’s four checks decide when the worksheet is done." align="center">
-          Time, reading level, question balance, and standards coverage stay visible while the worksheet is shaped.
-        </SectionHeading>
-        <div className="checks-grid" data-ui="true">{checkCards.map((check) => <CheckCard key={check.title} check={check} />)}</div>
-        <div className="section-action" data-reveal><Link href="/checks" className="button-text">Inspect the checks <ArrowRight size={15} /></Link></div>
-      </Section>
-
-      <Section className="marketing-section--white marketing-section--showcase">
-        <SectionHeading title="The whole teaching surface stays visible." align="center">
-          The dashboard, source panel, worksheet board, live constraints, and shared history are real product surfaces, not illustrations standing in for the app.
-        </SectionHeading>
-        <div className="showcase-shot" data-reveal>
-          <ProductShot
-            src="/marketing/teacher-dashboard-real.webp"
-            label="sheshat / teacher dashboard"
-            alt="Actual Sheshat teacher dashboard with saved worksheet workspaces and classroom creation controls"
-          />
-        </div>
-        <div className="spec-strip" data-ui="true">
-          <article data-reveal><strong>One persisted board</strong><span>Direct edits, generation, and agent mutations write through the same worksheet store.</span></article>
-          <article data-reveal><strong>Four live instruments</strong><span>Completion time, reading level, question balance, and standards coverage remain beside the worksheet.</span></article>
-          <article data-reveal><strong>Printable output</strong><span>The final worksheet separates classroom material from editing chrome and agent history.</span></article>
-        </div>
-      </Section>
-
-      <Section className="marketing-section--split">
-        <div className="split-copy" data-reveal>
-          <h2>Sheshat starts from the classroom source students actually saw.</h2>
-          <p>Paste classroom notes or upload worksheet images. When Gemini is configured, the server analyzes the supplied material and drafts structured questions; without it, Sheshat names its deterministic local fallback instead of pretending a model call happened.</p>
-          <Link href="/workflow" className="button-arrow">Follow the workflow <ArrowRight size={15} /></Link>
-        </div>
-        <figure className="detail-shot" data-reveal data-ui="true">
-          <img src="/marketing/source-detail-real.webp" alt="Actual Sheshat source and class-fit panel with pasted lesson notes, grade, subject, topic, completion time, reading target, standards, question mix, and regenerate control" />
-        </figure>
-      </Section>
-
-      <Section className="marketing-section--creative">
-        <div className="creative-teaser" data-reveal>
-          <div className="creative-teaser__copy">
-            <h2>creative.sheshat is the creative suite for classroom material.</h2>
-            <p className="creative-label">Included with Sheshat</p>
-            <p>Design presentations, worksheet covers, class visuals, documents, and exportable assets in the same local-first product family. No hosted account or cloud asset library is required.</p>
-            <div className="creative-actions">
-              <Link href="/creative" className="button-arrow button-arrow--light">Explore creative.sheshat <ArrowRight size={15} /></Link>
-              <a href="/creative/app/" className="button-text button-text--light">Launch the suite</a>
+      <section className="hpl-hero">
+        <AuroraGround className="hpl-hero__ground" />
+        <div className="hpl-hero__inner wrap" data-enter>
+          <div className="hpl-hero__copy">
+            <Link href="/privacy" className="hpl-kicker"><span />Local-first classroom software</Link>
+            <h1>A workstation for your classroom worksheets.</h1>
+            <p>Software fast enough to finish before the bell rings.</p>
+            <div className="hpl-actions">
+              <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
+              <Link href="/demo" className="hpl-button hpl-button--light">Watch the demo</Link>
             </div>
           </div>
-          <div className="creative-teaser__shots" data-ui="true">
-            <img className="creative-shot creative-shot--home" src="/marketing/creative-home-real.webp" alt="Actual creative.sheshat home screen with design formats, templates, and local-first navigation" />
-            <img className="creative-shot creative-shot--editor" src="/marketing/creative-editor-real.webp" alt="Actual creative.sheshat editor with a template applied on the canvas" />
-          </div>
+          <HeroAppFrame />
         </div>
-      </Section>
+      </section>
 
-      <Section className="marketing-section--dark">
-        <div className="dark-panel" data-reveal>
-          <div>
-            <h2>The browser itself becomes the integration layer.</h2>
-            <p>Registered tools expose navigation, worksheet state, mutation, printing, and the four checks to a WebMCP-capable agent without giving it a stale copy of the page.</p>
+      <section className="hpl-flow">
+        <div className="wrap">
+          <div className="hpl-section-heading" data-reveal>
+            <h2>Get hours of worksheet prep done in minutes.</h2>
+            <Link href="/workflow">Read the workflow <ArrowRight size={15} /></Link>
           </div>
-          <div className="tool-cloud" data-ui="true" aria-label="Representative registered tools">
-            {['read_workspace_state', 'generate_draft', 'edit_question', 'swap_question', 'navigate_site', 'print_worksheet'].map((tool) => <code key={tool}>{tool}</code>)}
+          <div className="hpl-flow__canvas" data-ui="true">
+            <AuroraGround vivid className="hpl-flow__ground" />
+            <FlowInputCards />
+            <FlowCenterCard />
+            <FlowOutputCards />
           </div>
-          <Link href="/webmcp" className="button-arrow button-arrow--light">Read the technical model <ArrowRight size={15} /></Link>
         </div>
-      </Section>
+      </section>
 
-      <Section className="marketing-section--closing">
-        <div className="closing-word" data-reveal>
-          <img className="closing-mark" src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
-          <p>Ready means</p>
-          <h2>the worksheet fits your class.</h2>
-          <Link href="/home" className="button-arrow">Build one now <ArrowRight size={15} /></Link>
+      <section className="hpl-collab">
+        <div className="wrap">
+          <div className="hpl-section-heading hpl-section-heading--wide" data-reveal>
+            <h2>Collaboration you don’t need to think about.</h2>
+            <p>Teacher edits, agent actions, live checks, and printable output stay in the same workspace instead of separate copies.</p>
+          </div>
+          <CollaborationVisuals />
         </div>
-      </Section>
+      </section>
+
+      <section className="hpl-security">
+        <div className="wrap">
+          <div className="hpl-security__panel" data-reveal>
+            <AuroraGround dark className="hpl-security__ground" />
+            <div className="hpl-security__content">
+              <h2>Bounded by default.</h2>
+              <p>Classroom material stays local-first, server keys stay server-side, and worksheet state never becomes a public index.</p>
+              <div className="hpl-security__grid">
+                <article><Database size={21} /><h3>Local by default</h3><p>Development state persists through the loopback API; browser-only deployments use browser storage.</p></article>
+                <article><LockKeyhole size={21} /><h3>Keys stay sealed</h3><p>A Gemini key remains in server configuration and is never written to browser storage or worksheet records.</p></article>
+                <article><ShieldCheck size={21} /><h3>Explicit generation</h3><p>Without configuration or valid structured output, Sheshat names the fallback or fails closed.</p></article>
+                <article><Eye size={21} /><h3>No public index</h3><p>Classroom source material and answers are never exposed through an enumerable worksheet list.</p></article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="hpl-closing">
+        <div className="wrap" data-reveal>
+          <h2>Start fitting worksheets to real classes today.</h2>
+          <p>Use the local-first worksheet board, then open creative.sheshat for the material around the lesson.</p>
+          <div className="hpl-actions hpl-actions--center">
+            <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
+            <a href="/creative/app/" className="hpl-button hpl-button--light">Launch creative.sheshat</a>
+          </div>
+        </div>
+      </section>
     </>
   )
 }
@@ -725,7 +856,7 @@ function WebmcpPage() {
         <div className="closing-word" data-reveal>
           <img className="closing-mark" src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
           <h2>Structured access beats scraping a page.</h2>
-          <a className="button-arrow" href="https://github.com/Neonstudio28/Seshat-Final-V/blob/main/src/webmcp.ts" target="_blank" rel="noreferrer">Inspect the implementation <ArrowRight size={15} /></a>
+          <a className="button-arrow" href="https://github.com/Neonstudio28/Seshat-Final-V/blob/main/src/webmcp.ts" target="_blank" rel="noreferrer">Inspect implementation <ArrowRight size={15} /></a>
         </div>
       </Section>
     </>
