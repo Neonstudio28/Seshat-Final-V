@@ -143,7 +143,8 @@
   gap: 24px;
 }
 
-.marketing-links a {
+.marketing-links a,
+.marketing-nav-group > button {
   padding: 8px 0;
   border-radius: 0;
   color: var(--hpl-copy);
@@ -152,16 +153,50 @@
   letter-spacing: -0.01em;
 }
 
-.marketing-links a::after {
+.marketing-links a::after,
+.marketing-nav-group > button::after {
   right: 0;
   bottom: 3px;
   left: 0;
 }
 
 .marketing-links a:hover,
-.marketing-links a.is-active {
+.marketing-links a.is-active,
+.marketing-nav-group > button:hover,
+.marketing-nav-group > button.is-active {
   color: var(--hpl-ink);
   background: transparent;
+}
+
+.marketing-nav-group > button {
+  border: 0;
+  color: var(--hpl-copy);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.marketing-nav-group > button::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: currentColor;
+  transition: transform 220ms ease;
+}
+
+.marketing-nav-group > button {
+  position: relative;
+}
+
+.marketing-nav-group > button:hover::after,
+.marketing-nav-group > button.is-active::after {
+  transform: scaleX(1);
 }
 
 
@@ -172,7 +207,7 @@
 }
 
 .marketing-links__desktop > a,
-.marketing-nav-group > a {
+.marketing-nav-group > button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -188,7 +223,7 @@
 
 .marketing-nav-group__menu {
   position: absolute;
-  top: calc(100% + 14px);
+  top: 100%;
   left: -14px;
   min-width: 188px;
   padding: 8px;
@@ -205,7 +240,8 @@
 }
 
 .marketing-nav-group:hover .marketing-nav-group__menu,
-.marketing-nav-group:focus-within .marketing-nav-group__menu {
+.marketing-nav-group:focus-within .marketing-nav-group__menu,
+.marketing-nav-group.is-open .marketing-nav-group__menu {
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
@@ -1215,6 +1251,9 @@
 
 .marketing-footer__word {
   position: absolute;
+  align-items: flex-end;
+  display: flex;
+  gap: clamp(22px, 3.1vw, 48px);
   z-index: 1;
   top: 575px;
   left: 50%;
@@ -1232,8 +1271,16 @@
   transform-origin: center bottom;
 }
 
-.marketing-footer__word::before {
+.marketing-footer__word::after {
   content: "Sheshat";
+}
+
+.marketing-footer__word img {
+  width: clamp(112px, 13vw, 214px);
+  height: auto;
+  display: block;
+  margin-bottom: clamp(2px, 0.5vw, 8px);
+  filter: drop-shadow(0 2px 0 var(--hpl-word-light)) drop-shadow(0 -3px 8px var(--hpl-shadow-faint));
 }
 
 
@@ -1286,6 +1333,12 @@
   .hpl-flow__canvas::before,
   .hpl-flow__canvas::after {
     display: none;
+  }
+}
+
+@media (min-width: 1061px) and (max-width: 1180px) {
+  .hpl-review-card {
+    right: 0;
   }
 }
 
@@ -1416,7 +1469,10 @@
   .hpl-flow__inputs,
   .hpl-flow__outputs,
   .hpl-collab-grid,
-  .hpl-security__grid,
+  .hpl-security__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .marketing-footer__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1467,12 +1523,19 @@
 
   .marketing-footer__word {
     position: relative;
+    justify-content: center;
+    gap: 14px;
     top: auto;
     left: auto;
     width: min(1280px, calc(100% - 32px));
     margin: 72px auto 190px;
     font-size: clamp(64px, 18vw, 92px);
     transform: none;
+  }
+
+  .marketing-footer__word img {
+    width: clamp(54px, 17vw, 76px);
+    margin-bottom: 0;
   }
 }
 

@@ -135,6 +135,7 @@ function Section({ className = '', children }: { className?: string; children: R
 
 function MarketingShell({ page, children }: { page: MarketingPageKind; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [openNavGroup, setOpenNavGroup] = useState<string | null>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => registerLandingTools(), [])
 
@@ -159,7 +160,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
 
   useEffect(() => {
     if (!menuOpen) return undefined
-    document.querySelector<HTMLAnchorElement>('#marketing-links a')?.focus()
+    document.querySelector<HTMLAnchorElement>('#marketing-links .marketing-links__mobile a')?.focus()
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       setMenuOpen(false)
@@ -184,10 +185,19 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
               { label: 'Suite', href: '/creative', pages: ['creative'], items: navigation.filter((item) => item.page === 'creative') },
               { label: 'Resources', href: '/webmcp', pages: ['webmcp', 'privacy'], items: navigation.filter((item) => item.page === 'webmcp' || item.page === 'privacy') },
             ].map((group) => (
-              <div className="marketing-nav-group" key={group.label}>
-                <Link href={group.href} className={group.pages.includes(page) ? 'is-active' : ''} aria-current={group.href === '/' && page === 'overview' ? 'page' : undefined}>
+              <div
+                className={`marketing-nav-group ${openNavGroup === group.label ? 'is-open' : ''}`}
+                key={group.label}
+                onMouseEnter={() => setOpenNavGroup(group.label)}
+                onMouseLeave={() => setOpenNavGroup(null)}
+                onFocus={() => setOpenNavGroup(group.label)}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpenNavGroup(null)
+                }}
+              >
+                <button type="button" className={group.pages.includes(page) ? 'is-active' : ''} aria-expanded={openNavGroup === group.label} aria-label={`${group.label} navigation`} onClick={() => setOpenNavGroup(group.label)}>
                   {group.label} <ChevronDown size={14} />
-                </Link>
+                </button>
                 <div className="marketing-nav-group__menu">
                   {group.items.map((item) => (
                     <Link key={item.href} href={item.href} className={item.page === page ? 'is-active' : ''} aria-current={item.page === page ? 'page' : undefined}>{item.label}</Link>
@@ -247,7 +257,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             <Link href="/privacy">Privacy</Link>
           </nav>
         </div>
-        <div className="marketing-footer__word" aria-hidden="true" />
+        <div className="marketing-footer__word" aria-hidden="true"><img src="/marketing/sheshat-footer-mark.webp" alt="" /></div>
         <div className="marketing-footer__beam" aria-hidden="true"><AuroraGround vivid /></div>
       </footer>
     </div>
@@ -433,7 +443,7 @@ function HeroAppFrame() {
           <i /><i /><i />
           <span>sheshat / shared worksheet board</span>
         </div>
-        <img src="/marketing/worksheet-workspace-real.webp" alt="Actual Sheshat worksheet workspace showing source material, editable questions, live fit checks, and agent activity" />
+        <img src="/marketing/worksheet-hero-real.webp" alt="Actual Sheshat worksheet workspace showing source material, editable questions, live fit checks, and agent activity" />
       </div>
       <aside className="hpl-review-card" aria-label="Worksheet readiness summary">
         <div><strong>Photosynthesis review</strong><span>Ready for class</span></div>
