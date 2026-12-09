@@ -2381,6 +2381,10 @@ textarea::placeholder {
   line-height: 1.35;
 }
 
+.home-account-menu__preference small {
+  color: #64706c;
+}
+
 .home-account-menu__profile strong,
 .home-account-menu__preference strong {
   color: var(--ink-strong);
