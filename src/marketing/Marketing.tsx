@@ -128,8 +128,15 @@ function Section({ className = '', id, children }: { className?: string; id?: st
 
 function MarketingShell({ page, children }: { page: MarketingPageKind; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [currentPath, setCurrentPath] = useState(() => window.location.pathname)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => registerLandingTools(), [])
+
+  useEffect(() => {
+    const syncPath = () => setCurrentPath(window.location.pathname)
+    window.addEventListener('popstate', syncPath)
+    return () => window.removeEventListener('popstate', syncPath)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -146,9 +153,9 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
   }, [page])
 
   useEffect(() => {
-    const sectionId = window.location.pathname === '/workflow'
+    const sectionId = currentPath === '/workflow'
       ? 'workflow'
-      : window.location.pathname === '/checks'
+      : currentPath === '/checks'
         ? 'checks'
         : ''
     if (!sectionId) return undefined
@@ -156,7 +163,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
       document.getElementById(sectionId)?.scrollIntoView({ block: 'start' })
     }, 80)
     return () => window.clearTimeout(timer)
-  }, [page])
+  }, [page, currentPath])
 
   useEffect(() => {
     document.body.classList.add('marketing-route')
@@ -949,7 +956,7 @@ function DemoPage() {
           <div className="real-demo__frame" data-ui="true">
             <div className="real-demo__chrome">
               <span>Seeded Sheshat workspace</span>
-              <Link href={`/workspace/${getDemoWorkspaceId()}?demo=1`}>Open full size <ArrowUpRight size={14} /></Link>
+              <Link href={`/workspace/${getDemoWorkspaceId()}?demo=1&continue=1`}>Open full size <ArrowUpRight size={14} /></Link>
             </div>
             <iframe
               title="Seeded Sheshat worksheet workspace"

@@ -487,6 +487,10 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     () => new URLSearchParams(window.location.search).get('demo') === '1',
     [],
   )
+  const demoContinue = useMemo(
+    () => new URLSearchParams(window.location.search).get('continue') === '1',
+    [],
+  )
   const demoSeedRequested = useRef(false)
   const snapshot = useMemo(() => evaluateConstraints(state.worksheet, state.constraints), [state.constraints, state.worksheet])
 
@@ -511,14 +515,12 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   useEffect(() => {
     let cancelled = false
     void workspaceActions.hydrate(worksheetId).then(() => {
-      if (cancelled || !demoMode || demoSeedRequested.current) return
+      if (cancelled || !demoMode || demoContinue || demoSeedRequested.current) return
       demoSeedRequested.current = true
-      if (!workspaceStore.getSnapshot().hasDraft) {
-        workspaceActions.loadRecordingCheckpoint()
-      }
+      workspaceActions.loadRecordingCheckpoint()
     })
     return () => { cancelled = true }
-  }, [worksheetId, demoMode])
+  }, [worksheetId, demoMode, demoContinue])
 
   useEffect(() => {
     const handleToolCall = (event: Event) => {
@@ -896,7 +898,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                   <button type="button" className="button button--secondary button--full" onClick={addTypedSource} disabled={!sourceText.trim()}><Plus size={15} /> Add notes</button>
                 </div>
               )}
-              <input ref={fileInput} className="sr-only" type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={uploadSource} aria-label="Upload source images" disabled={Boolean(pendingOperation)} />
+              <input ref={fileInput} className="sr-only" type="file" tabIndex={-1} multiple accept="image/png,image/jpeg,image/webp" onChange={uploadSource} aria-label="Upload source images" disabled={Boolean(pendingOperation)} />
               {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
             </section>
 
