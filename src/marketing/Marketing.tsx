@@ -341,19 +341,19 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             colors={['#ffc65f', '#ff7b45', '#e7492e', '#5548e8', '#273bdc']}
             backgroundColor="#ffc65f"
             speed={0.3}
-            streakCount={9}
-            streakWidth={1.5}
-            streakLength={1.35}
-            density={0.95}
+            streakCount={12}
+            streakWidth={2.2}
+            streakLength={1.55}
+            density={1.15}
             twinkle={0.12}
             zoom={2.35}
-            backgroundGlow={0.4}
-            headGlow={0.5}
+            backgroundGlow={0.55}
+            headGlow={0.65}
             depth={0.24}
-            bloom={0.42}
-            glow={1.2}
-            opacity={0.9}
-            fade={0.08}
+            bloom={0.58}
+            glow={1.45}
+            opacity={1}
+            fade={0.5}
             lightMode
             mouseInteraction
             mouseStrength={0.22}
