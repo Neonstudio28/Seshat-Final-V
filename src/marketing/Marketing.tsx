@@ -1,11 +1,13 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type AnchorHTMLAttributes,
   type MouseEvent,
   type ReactNode,
 } from 'react'
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import ArrowRight from 'reicon-react/icons/ArrowRight'
 import ArrowUpRight from 'reicon-react/icons/ArrowUpRight'
 import Cpu from 'reicon-react/icons/Cpu'
@@ -41,6 +43,7 @@ import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
 import Lightfall from './Lightfall/Lightfall'
 import { registerLandingTools } from '../webmcp'
+import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion'
 import './Marketing.css'
 import './Hoplite.css'
 
@@ -130,6 +133,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
   const [menuOpen, setMenuOpen] = useState(false)
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => registerLandingTools(), [])
 
   useEffect(() => {
@@ -170,8 +174,15 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
     return () => document.body.classList.remove('marketing-route')
   }, [])
 
+  useLayoutEffect(() => {
+    if (!rootRef.current) return undefined
+    return mountMarketingMotion(rootRef.current)
+  }, [page])
+
   useEffect(() => {
     if (!menuOpen) return undefined
+    const menu = rootRef.current?.querySelector<HTMLElement>('#marketing-links')
+    if (menu) animateMobileNavigation(menu)
     document.querySelector<HTMLAnchorElement>('#marketing-links .marketing-links__mobile a')?.focus()
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
@@ -183,7 +194,8 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
   }, [menuOpen])
 
   return (
-    <div className="marketing-site" data-page={page}>
+    <MotionConfig reducedMotion="user">
+    <div ref={rootRef} className="marketing-site" data-page={page}>
       <a className="marketing-skip" href="#marketing-main">Skip to content</a>
       <Link href="/creative" className="marketing-announcement"><AuroraGround banner className="marketing-announcement__ground" /><span>Creative suite is now included</span> <ArrowRight size={14} /></Link>
       <header className="marketing-nav" data-enter>
@@ -274,6 +286,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
         </div>
       </footer>
     </div>
+    </MotionConfig>
   )
 }
 
@@ -340,16 +353,19 @@ function ProductShot({
   className?: string
   spotlight?: boolean
 }) {
+  const reduceMotion = useReducedMotion()
   return (
-    <figure
+    <motion.figure
       className={`product-shot ${className}`}
       data-moment={spotlight ? 'cursor-spotlight' : undefined}
       data-moment-opts={spotlight ? '{"rest": [0.72, 0.28], "radius": 460}' : undefined}
       data-ui="true"
+      whileHover={reduceMotion ? undefined : { y: -9, scale: 1.014, rotate: -0.35 }}
+      transition={{ type: 'spring', duration: 0.42, bounce: 0 }}
     >
       <div className="product-shot__bar" aria-hidden="true"><i /><i /><i /><span>{label}</span></div>
       <img src={src} alt={alt} />
-    </figure>
+    </motion.figure>
   )
 }
 
@@ -449,8 +465,23 @@ function CheckCard({ check, detailed = false }: { check: typeof checkCards[numbe
 }
 
 function HeroAppFrame() {
+  const ref = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const rawY = useTransform(scrollYProgress, [0, 1], [reduceMotion ? 0 : 38, reduceMotion ? 0 : -38])
+  const rawRotate = useTransform(scrollYProgress, [0, 1], [reduceMotion ? 0 : 1.8, reduceMotion ? 0 : -1.8])
+  const y = useSpring(rawY, { stiffness: 82, damping: 24, mass: 0.8 })
+  const rotate = useSpring(rawRotate, { stiffness: 82, damping: 24, mass: 0.8 })
+
   return (
-    <div className="hpl-hero__visual" data-ui="true">
+    <motion.div
+      ref={ref}
+      className="hpl-hero__visual"
+      data-ui="true"
+      style={{ y, rotate }}
+      whileHover={reduceMotion ? undefined : { rotateX: 2.2, rotateY: -2.4, scale: 1.008 }}
+      transition={{ type: 'spring', duration: 0.48, bounce: 0 }}
+    >
       <div className="hpl-app-frame">
         <div className="hpl-app-frame__chrome" aria-hidden="true">
           <i /><i /><i />
@@ -458,7 +489,13 @@ function HeroAppFrame() {
         </div>
         <img src="/marketing/worksheet-hero-real.webp" alt="Actual Sheshat worksheet workspace showing source material, editable questions, live fit checks, and agent activity" />
       </div>
-      <aside className="hpl-review-card" aria-label="Worksheet readiness summary">
+      <motion.aside
+        className="hpl-review-card"
+        aria-label="Worksheet readiness summary"
+        initial={reduceMotion ? false : { opacity: 0, x: 46, scale: 0.92 }}
+        animate={reduceMotion ? undefined : { opacity: 1, x: 0, scale: 1 }}
+        transition={{ type: 'spring', duration: 0.55, bounce: 0, delay: 0.42 }}
+      >
         <div><strong>Photosynthesis review</strong><span>Ready for class</span></div>
         <ul>
           <li><Check size={13} /> Completion time</li>
@@ -467,8 +504,8 @@ function HeroAppFrame() {
           <li><Check size={13} /> Standards coverage</li>
         </ul>
         <Link href="/home" className="hpl-review-card__button">Open workspace</Link>
-      </aside>
-    </div>
+      </motion.aside>
+    </motion.div>
   )
 }
 
@@ -497,8 +534,13 @@ function FlowInputCards() {
 
 function FlowCenterCard() {
   const rows = ['Read the source notes', 'Draft six questions', 'Balance response types', 'Tag standards', 'Estimate completion time', 'Check reading level', 'Surface weak items', 'Prepare print output']
+  const reduceMotion = useReducedMotion()
   return (
-    <article className="hpl-flow__center">
+    <motion.article
+      className="hpl-flow__center"
+      whileHover={reduceMotion ? undefined : { y: -10, scale: 1.012, rotateX: 1.2 }}
+      transition={{ type: 'spring', duration: 0.45, bounce: 0 }}
+    >
       <div className="hpl-flow__center-head">
         <img src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
         <div><h3>Generate the class-fit worksheet</h3><p>WebMCP agent · checks running</p></div>
@@ -508,7 +550,7 @@ function FlowCenterCard() {
       </ol>
       <div className="hpl-progress" aria-hidden="true"><i /></div>
       <small>6 of 8 worksheet steps done</small>
-    </article>
+    </motion.article>
   )
 }
 
@@ -953,7 +995,12 @@ function DemoPage() {
             <h1>The real workspace. Ready to revise.</h1>
             <p>A seeded Grade 4 board opens with source material, six questions, live checks, and the revision agent already in place.</p>
           </div>
-          <div className="real-demo__frame" data-ui="true">
+          <motion.div
+            className="real-demo__frame"
+            data-ui="true"
+            whileHover={{ scale: 1.006 }}
+            transition={{ type: 'spring', duration: 0.45, bounce: 0 }}
+          >
             <div className="real-demo__chrome">
               <span>Seeded Sheshat workspace</span>
               <Link href={`/workspace/${getDemoWorkspaceId()}?demo=1&continue=1`}>Open full size <ArrowUpRight size={14} /></Link>
@@ -962,7 +1009,7 @@ function DemoPage() {
               title="Seeded Sheshat worksheet workspace"
               src={`/workspace/${getDemoWorkspaceId()}?demo=1`}
             />
-          </div>
+          </motion.div>
           <p className="real-demo__note">The board starts at 2 of 4 checks. Use the workspace’s “Try a revision” action or edit a question directly.</p>
         </div>
       </Section>

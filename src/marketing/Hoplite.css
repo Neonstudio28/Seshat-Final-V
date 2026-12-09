@@ -361,6 +361,8 @@
 }
 
 .hpl-hero__visual {
+  transform-style: preserve-3d;
+  perspective: 1200px;
   position: relative;
   width: min(1080px, 100%);
   margin-top: 46px;

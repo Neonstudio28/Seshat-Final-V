@@ -1631,22 +1631,21 @@ code {
   justify-self: start;
 }
 
-[data-enter] {
-  opacity: 0;
-  transform: translateY(12px);
-  animation: marketing-enter 420ms var(--mk-ease) 80ms both;
-}
-
+[data-enter],
 [data-reveal] {
   opacity: 1;
   transform: none;
 }
 
-@keyframes marketing-enter {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.motion-word-mask {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.motion-word {
+  display: inline-block;
+  transform-origin: 0 100%;
 }
 
 
