@@ -906,8 +906,98 @@
   object-position: top left;
 }
 
+.hpl-webmcp {
+  padding: 0 0 72px;
+  background: var(--hpl-bg);
+}
+
+.hpl-webmcp__panel {
+  position: relative;
+  min-height: 330px;
+  padding: 46px;
+  border: 1px solid var(--hpl-soft-line);
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(320px, 0.72fr);
+  align-items: center;
+  gap: 58px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--hpl-card), var(--hpl-panel));
+  box-shadow: 0 24px 60px var(--hpl-shadow-soft), inset 0 1px 0 var(--hpl-card);
+}
+
+.hpl-webmcp__copy > p {
+  margin: 0 0 14px;
+  color: var(--hpl-orange);
+  font-family: var(--hpl-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hpl-webmcp__copy h2 {
+  max-width: 620px;
+  margin: 0;
+  color: var(--hpl-ink);
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.02;
+}
+
+.hpl-webmcp__copy > span {
+  max-width: 600px;
+  margin-top: 18px;
+  display: block;
+  color: var(--hpl-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.hpl-webmcp__copy > a {
+  margin-top: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--hpl-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hpl-webmcp__tools {
+  padding: 18px;
+  border: 1px solid var(--hpl-soft-line);
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+  background: var(--hpl-glass-strong);
+  box-shadow: 0 18px 42px var(--hpl-shadow-soft);
+}
+
+.hpl-webmcp__tools code {
+  padding: 11px 12px;
+  border: 1px solid var(--hpl-soft-line);
+  border-radius: 9px;
+  color: var(--hpl-copy);
+  background: var(--hpl-card);
+  font-family: var(--hpl-mono);
+  font-size: 12px;
+  box-shadow: 0 2px 5px var(--hpl-shadow-faint);
+}
+
+.hpl-webmcp__tools div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 2px 0;
+  color: var(--hpl-green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .hpl-collab {
-  padding: 72px 0 128px;
+  padding: 0 0 128px;
   background: var(--hpl-bg);
 }
 
@@ -1483,8 +1573,18 @@
     min-height: auto;
   }
 
+  .hpl-webmcp {
+    padding-bottom: 54px;
+  }
+
+  .hpl-webmcp__panel {
+    padding: 28px 22px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
   .hpl-collab {
-    padding-top: 54px;
+    padding-top: 0;
   }
 
   .hpl-collab-visual {

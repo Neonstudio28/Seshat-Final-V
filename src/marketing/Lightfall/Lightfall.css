@@ -1,0 +1,16 @@
+/* Hallmark · shape: copied-react-bits-lightfall · genre: modern-minimal · theme: custom · job: support · idea: "footer lightfall" · vibe: "fast classroom workstation" · hero: none · nav: none · footer: ambient ground · imagery: shader light · signature: falling classroom light */
+/* Copied from React Bits Lightfall (MIT + Commons Clause). */
+.lightfall-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.lightfall-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

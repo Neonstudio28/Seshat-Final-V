@@ -36,6 +36,7 @@ import {
 } from 'lucide-react'
 import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
+import Lightfall from './Lightfall/Lightfall'
 import { registerLandingTools } from '../webmcp'
 import './Marketing.css'
 import './Hoplite.css'
@@ -258,7 +259,31 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
           </nav>
         </div>
         <div className="marketing-footer__word" aria-hidden="true"><img src="/marketing/sheshat-footer-mark.webp" alt="" /></div>
-        <div className="marketing-footer__beam" aria-hidden="true"><AuroraGround vivid /></div>
+        <div className="marketing-footer__beam" aria-hidden="true">
+          <Lightfall
+            colors={['#fff3bf', '#ffd06f', '#ff9f2e', '#ff6a28', '#e7492e', '#d66cff', '#5548e8']}
+            backgroundColor="#ffc46f"
+            speed={0.3}
+            streakCount={7}
+            streakWidth={1.25}
+            streakLength={1.4}
+            density={0.86}
+            twinkle={0.16}
+            zoom={2.35}
+            backgroundGlow={0.32}
+            headGlow={0.42}
+            depth={0.24}
+            bloom={0.32}
+            glow={1.08}
+            fade={0.08}
+            lightMode
+            mouseInteraction
+            mouseStrength={0.22}
+            mouseRadius={0.38}
+            lens={0.18}
+            holdToWarp={false}
+          />
+        </div>
       </footer>
     </div>
   )
@@ -564,7 +589,7 @@ function OverviewPage() {
             <p>Software fast enough to finish before the bell rings — with WebMCP tools that let an agent edit the real board.</p>
             <div className="hpl-actions">
               <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
-              <Link href="/demo" className="hpl-button hpl-button--light">Watch the demo</Link>
+              <Link href="/demo" className="hpl-button hpl-button--light">Try the interactive demo</Link>
             </div>
           </div>
           <HeroAppFrame />
@@ -582,6 +607,23 @@ function OverviewPage() {
             <FlowInputCards />
             <FlowCenterCard />
             <FlowOutputCards />
+          </div>
+        </div>
+      </section>
+
+      <section className="hpl-webmcp">
+        <div className="wrap">
+          <div className="hpl-webmcp__panel" data-reveal data-ui="true">
+            <div className="hpl-webmcp__copy">
+              <p>WebMCP native</p>
+              <h2>Agents don’t scrape the worksheet. They operate it.</h2>
+              <span>Sheshat registers imperative browser tools against the visible worksheet state, so a WebMCP-capable agent can inspect, revise, verify, and print the same board the teacher is editing.</span>
+              <Link href="/webmcp">Read the WebMCP model <ArrowRight size={15} /></Link>
+            </div>
+            <div className="hpl-webmcp__tools" aria-label="Registered worksheet tools">
+              {['read_workspace_state', 'apply_revision_instruction', 'edit_question', 'swap_question', 'check_reading_level', 'print_worksheet'].map((tool) => <code key={tool}>{tool}</code>)}
+              <div><Bot size={14} /> mutation committed · fit checks recomputed</div>
+            </div>
           </div>
         </div>
       </section>
