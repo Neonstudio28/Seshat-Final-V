@@ -27,6 +27,8 @@
   --mk-ink-shadow-soft: rgb(23 53 47 / 0.14);
   --mk-ink-shadow: rgb(23 53 47 / 0.18);
   --mk-ink-shadow-strong: rgb(23 53 47 / 0.2);
+  --mk-paper-clear: rgb(243 241 234 / 0);
+  --mk-paper-haze: rgb(243 241 234 / 0.3);
   --mk-paper-veil: rgb(243 241 234 / 0.4);
   --mk-paper-soft: rgb(243 241 234 / 0.64);
   --mk-paper-panel: rgb(243 241 234 / 0.72);
@@ -301,6 +303,10 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(to bottom, var(--mk-paper-veil), var(--mk-bg) 94%);
+}
+
+.creative-waves::after {
+  background: linear-gradient(to bottom, var(--mk-paper-clear), var(--mk-paper-haze) 94%);
 }
 
 .marketing-hero__inner {

@@ -42,6 +42,7 @@ const ScanEye = EyeScan
 import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
 import Lightfall from './Lightfall/Lightfall'
+import SlicedWaves from './SlicedWaves/SlicedWaves'
 import { registerLandingTools } from '../webmcp'
 import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion'
 import './Marketing.css'
@@ -373,6 +374,7 @@ function Hero({
   title,
   lead,
   children,
+  ground,
   compact = false,
   primary = { href: '/home', label: 'Open workspace' },
   secondary = { href: '/demo', label: 'Try the interactive demo' },
@@ -381,6 +383,7 @@ function Hero({
   title: string
   lead: string
   children?: ReactNode
+  ground?: ReactNode
   compact?: boolean
   primary?: { href: string; label: string }
   secondary?: { href: string; label: string }
@@ -388,7 +391,7 @@ function Hero({
 }) {
   return (
     <section className={`marketing-hero ${compact ? 'marketing-hero--compact' : ''}`}>
-      <AuroraGround className="marketing-hero__ground" />
+      {ground ?? <AuroraGround className="marketing-hero__ground" />}
       <div className="marketing-hero__inner wrap" data-enter>
         <div className="marketing-hero__copy">
           <h1>{title}</h1>
@@ -886,6 +889,26 @@ function CreativePage() {
         primary={{ href: '/creative/app/', label: 'Launch creative suite' }}
         secondary={{ href: '/demo', label: 'See the teaching workflow' }}
         proof={['Local-first projects', 'No account required', 'PNG, SVG, and PDF export']}
+        ground={(
+          <div className="marketing-hero__ground creative-waves" aria-hidden="true">
+            <SlicedWaves
+              color1="#ffd9a8"
+              color2="#ff5fa2"
+              color3="#5b8cff"
+              ribbons={3}
+              spacing={28}
+              perspective={0.45}
+              blur={0.6}
+              glow={1}
+              position={0.66}
+              mouseInteraction
+              fade={0.12}
+              opacity={0.96}
+              lightMode
+              dpr={2}
+            />
+          </div>
+        )}
       >
         <div className="marketing-hero__visual">
           <ProductShot
