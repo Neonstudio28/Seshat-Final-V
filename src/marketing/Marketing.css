@@ -594,6 +594,11 @@
   background: var(--mk-accent-soft);
 }
 
+.marketing-site .product-frame > .product-window,
+.marketing-site .product-frame > .product-result-card {
+  position: absolute;
+}
+
 .product-result-card {
   position: absolute;
   bottom: 34px;
