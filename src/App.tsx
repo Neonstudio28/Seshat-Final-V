@@ -12,7 +12,6 @@ import {
   type ReactNode,
 } from 'react'
 import {
-  ArrowUpRight,
   Bot,
   Camera,
   Check,
@@ -33,8 +32,6 @@ import {
   Printer,
   RotateCcw,
   Save,
-  Search,
-  Settings,
   Send,
   ShieldCheck,
   Trash2,
@@ -42,7 +39,23 @@ import {
   WandSparkles,
   X,
 } from 'lucide-react'
+import {
+  Add as ReAdd,
+  ChevronDown as ReChevronDown,
+  DocumentText as ReDocumentText,
+  SearchNormal as ReSearchNormal,
+  Setting as ReSetting,
+  User as ReUser,
+} from 'reicon-react'
 import './App.css'
+import Heatwave from './reactbits/Heatwave/Heatwave'
+import { SearchBar } from './components/rareui/SearchBar'
+import { SoftPillButton } from './components/opensource/SoftPillButton'
+import { SpinLoader } from './components/opensource/SpinLoader'
+import Magnetic from './components/sona/Magnetic'
+import GlideSelect from './reactbits/GlideSelect/GlideSelect'
+import SquishSwitch from './reactbits/SquishSwitch/SquishSwitch'
+import StatusMark from './reactbits/StatusMark/StatusMark'
 import { MarketingPage, type MarketingPageKind } from './marketing/Marketing'
 import {
   QUESTION_TYPE_LABELS,
@@ -1068,17 +1081,25 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
     void workspaceActions.openWorksheet(record.id)
     navigate(`/workspace/${record.id}`)
   }
+  const status = !hasDraft ? 'pending' : satisfied === 4 ? 'done' : 'running'
   return (
     <button type="button" className="worksheet-card glass-raised" onClick={open}>
-      <div className="worksheet-card__topline"><span className="eyebrow">Worksheet</span><ArrowUpRight size={16} aria-hidden="true" /></div>
-      <h2>{worksheetTitle(record)}</h2>
-      <p className="worksheet-card__scope">Grade {record.workspace.profile.grade}{record.workspace.profile.subject.trim() ? ` · ${record.workspace.profile.subject}` : ''}</p>
-      <div className="worksheet-card__preview" aria-hidden="true">
-        {[0, 1, 2].map((index) => <span key={index} style={{ width: `${62 + ((index * 13) % 26)}%` }} />)}
+      <div className="worksheet-card__topline">
+        <span className="eyebrow">Worksheet</span>
+        <span className="worksheet-card__filemark"><ReDocumentText size={16} weight="Outline" aria-hidden="true" /></span>
       </div>
+      <h2>{worksheetTitle(record)}</h2>
+      <div className="worksheet-card__meta">
+        <p><span>Grade</span> · {record.workspace.profile.grade}</p>
+        <p><span>Subject</span> · {record.workspace.profile.subject.trim() || 'General'}</p>
+      </div>
+      <div className="worksheet-card__divider" aria-hidden="true" />
       <div className="worksheet-card__footer">
         <span>{editedLabel(record.workspace.modifiedAt)}</span>
-        <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : 'Draft not started'}</strong>
+        <span className="worksheet-card__status">
+          <StatusMark status={status} progress={satisfied / 4} size={15} strokeWidth={2.2} color="#b45309" doneColor="#15803d" strike={false} />
+          <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : 'Draft not started'}</strong>
+        </span>
       </div>
     </button>
   )
@@ -1191,6 +1212,23 @@ function HomeDashboard() {
 
   return (
     <div className={`app-frame app-frame--entered home-page${backgroundMotion ? '' : ' home-page--motion-paused'}`}>
+      <div className="home-heatwave" aria-hidden="true">
+        <Heatwave
+          colors={['#4a3a9c', '#8eb2ea', '#6e8c3c', '#d6f2ef', '#f2d48c']}
+          source="bottom"
+          spacing={1}
+          spread={1}
+          heat={1}
+          speed={0.75}
+          grain={0.18}
+          fade={0.52}
+          opacity={0.42}
+          mouseInteraction
+          clickWave
+          paused={!backgroundMotion}
+          dpr={1.5}
+        />
+      </div>
       <header className="home-topbar glass-base">
         <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
           <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
@@ -1200,20 +1238,33 @@ function HomeDashboard() {
             <i aria-hidden="true" />
             {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
           </span>
-          <button type="button" className="button button--primary home-topbar__create" onClick={createWorksheet} aria-label="New worksheet"><Plus size={16} /><span>New worksheet</span></button>
+          <Magnetic magneticIntensity={0.18} magneticRange={52} className="home-create-magnetic"><SoftPillButton variant="dark" size="md" className="home-topbar__create" onClick={createWorksheet} aria-label="New worksheet"><ReAdd size={16} strokeWidth={2} /><span>New worksheet</span></SoftPillButton></Magnetic>
           <div className="home-account" ref={accountMenuRef}>
             <button type="button" className="home-account__identity" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}>
               <span><strong>Teacher workspace</strong><small>teacher@example.com</small></span>
-              <ChevronDown size={14} aria-hidden="true" />
+              <ReChevronDown size={14} weight="Outline" aria-hidden="true" />
             </button>
-            <button type="button" className="icon-button home-account__settings" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><Settings size={17} /></button>
+            <button type="button" className="icon-button home-account__settings" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><ReSetting size={17} weight="Outline" /></button>
             {accountOpen && (
               <section id="dashboard-account-menu" className="home-account-menu glass-floating" role="dialog" aria-label="Account and settings">
-                <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><UserRound size={18} /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
-                <button type="button" className="home-account-menu__preference" aria-pressed={backgroundMotion} onClick={() => setBackgroundMotion((enabled) => !enabled)}>
+                <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
+                <div className="home-account-menu__preference">
                   <span><strong>Background movement</strong><small>Respects your reduced-motion setting</small></span>
-                  <span className={`home-account-menu__switch${backgroundMotion ? ' is-on' : ''}`} aria-hidden="true"><i /></span>
-                </button>
+                  <SquishSwitch
+                    checked={backgroundMotion}
+                    onChange={setBackgroundMotion}
+                    ariaLabel="Toggle background movement"
+                    width={42}
+                    height={24}
+                    radius={12}
+                    trackColor="#e7e5e4"
+                    trackOnColor="#292524"
+                    thumbColor="#ffffff"
+                    thumbOnColor="#ffffff"
+                    speed={72}
+                    stretch={28}
+                  />
+                </div>
                 <button type="button" className="home-account-menu__signout" disabled><span>Sign out</span><small>Available when authentication is connected</small></button>
               </section>
             )}
@@ -1224,28 +1275,30 @@ function HomeDashboard() {
       <main className="home-main">
         <div className="home-heading"><div><p className="eyebrow">Workspace</p><h1>Your worksheets</h1><p className="home-stats" aria-live="polite">{records.length} {records.length === 1 ? 'worksheet' : 'worksheets'} · {needsAttentionCount} need attention · {readyCount} ready</p></div></div>
         {refreshError && <p className="home-note" role="status">{refreshError}</p>}
-        {loading && records.length === 0 ? <div className="home-empty glass-raised"><LoaderCircle size={19} className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
-          <section className="home-empty glass-raised"><div className="home-empty__mark"><FileText size={20} /></div><h2>No worksheets yet</h2><p>Create your first worksheet from classroom material and it will appear here.</p><button type="button" className="button button--secondary" onClick={createWorksheet}><Plus size={15} /> Create first worksheet</button></section>
+        {loading && records.length === 0 ? <div className="home-empty glass-raised"><SpinLoader size="sm" label="Loading saved worksheets" className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
+          <section className="home-empty glass-raised"><div className="home-empty__mark"><ReDocumentText size={22} weight="Outline" /></div><h2>No worksheets yet</h2><p>Create your first worksheet from classroom material and it will appear here.</p><Magnetic magneticIntensity={0.18} magneticRange={56}><SoftPillButton variant="dark" size="lg" onClick={createWorksheet}><ReAdd size={16} strokeWidth={2} /> Create first worksheet</SoftPillButton></Magnetic></section>
         ) : (
           <>
             <section className="worksheet-controls glass-base" aria-label="Search, filter, and sort worksheets">
-              <label className="worksheet-search">
-                <Search size={16} aria-hidden="true" />
-                <span className="sr-only">Search worksheets</span>
-                <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search title or topic" />
-              </label>
+              <SearchBar
+                value={searchQuery}
+                onChange={setSearchQuery}
+                ariaLabel="Search worksheets"
+                placeholder="Search title or topic"
+                className="worksheet-search-shell"
+              />
               <div className="worksheet-filters">
-                <label><span>Grade</span><select value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value)}><option value="all">All grades</option>{gradeOptions.map((grade) => <option key={grade} value={grade}>Grade {grade}</option>)}</select></label>
-                <label><span>Subject</span><select value={subjectFilter} onChange={(event) => setSubjectFilter(event.target.value)}><option value="all">All subjects</option>{subjectOptions.map((subject) => <option key={subject} value={subject}>{subject}</option>)}</select></label>
-                <label><span>Status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | DashboardStatus)}><option value="all">All statuses</option><option value="needs-attention">Needs attention</option><option value="ready">Ready</option></select></label>
+                <label><span>Grade</span><GlideSelect value={gradeFilter} onChange={(value) => setGradeFilter(value)} options={[{ value: 'all', label: 'All grades' }, ...gradeOptions.map((grade) => ({ value: String(grade), label: `Grade ${grade}` }))]} ariaLabel="Filter by grade" size="lg" menuWidth={168} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
+                <label><span>Subject</span><GlideSelect value={subjectFilter} onChange={(value) => setSubjectFilter(value)} options={[{ value: 'all', label: 'All subjects' }, ...subjectOptions.map((subject) => ({ value: subject, label: subject }))]} ariaLabel="Filter by subject" size="lg" menuWidth={190} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
+                <label><span>Status</span><GlideSelect value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | DashboardStatus)} options={[{ value: 'all', label: 'All statuses' }, { value: 'needs-attention', label: 'Needs attention' }, { value: 'ready', label: 'Ready' }]} ariaLabel="Filter by status" size="lg" menuWidth={190} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
               </div>
               <div className="worksheet-sort">
                 <span>{visibleRecords.length === records.length ? `${records.length} shown` : `${visibleRecords.length} of ${records.length}`}</span>
-                <label><span>Sort</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value as DashboardSort)}><option value="last-edited">Last edited</option><option value="grade">Grade</option><option value="status">Status</option></select></label>
+                <label><span>Sort</span><GlideSelect value={sortBy} onChange={(value) => setSortBy(value as DashboardSort)} options={[{ value: 'last-edited', label: 'Last edited' }, { value: 'grade', label: 'Grade' }, { value: 'status', label: 'Status' }]} ariaLabel="Sort worksheets" size="lg" menuWidth={168} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
               </div>
             </section>
             {visibleRecords.length === 0 ? (
-              <section className="home-empty home-empty--filtered glass-raised"><div className="home-empty__mark"><Search size={20} /></div><h2>No matching worksheets</h2><p>Adjust the search or filters to see more of your saved work.</p><button type="button" className="button button--secondary" onClick={() => { setSearchQuery(''); setGradeFilter('all'); setSubjectFilter('all'); setStatusFilter('all') }}>Clear filters</button></section>
+              <section className="home-empty home-empty--filtered glass-raised"><div className="home-empty__mark"><ReSearchNormal size={20} weight="Outline" /></div><h2>No matching worksheets</h2><p>Adjust the search or filters to see more of your saved work.</p><SoftPillButton variant="light" size="md" onClick={() => { setSearchQuery(''); setGradeFilter('all'); setSubjectFilter('all'); setStatusFilter('all') }}>Clear filters</SoftPillButton></section>
             ) : showGroupedSections ? (
               <div className="worksheet-groups">
                 <section className="worksheet-group" aria-labelledby="needs-attention-heading"><div className="worksheet-group__heading"><h2 id="needs-attention-heading">Needs attention</h2><span>{visibleNeedsAttention.length}</span></div><div className="worksheet-grid">{visibleNeedsAttention.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
