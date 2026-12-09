@@ -798,7 +798,7 @@
   /* ---------- Home ---------- */
   function renderHome() {
     state.screen = 'home';
-    document.title = 'creative.sheshat — Design anything';
+    document.title = 'Creative suite — Design anything';
     const meaningfulProjects = state.projects.filter(p => (p.pages || []).some(pg => {
       try { const data = typeof (pg.data || pg.json) === 'string' ? JSON.parse(pg.data || pg.json) : (pg.data || pg.json); return data && Array.isArray(data.objects) && data.objects.length; } catch { return false; }
     }));
@@ -844,7 +844,7 @@
         <main class="home-canvas-shell">
           <div class="home-canvas-card">
             <section class="home-hero">
-              <button class="hero-pill" data-action="show-projects">creative.sheshat · Local-first suite</button>
+              <button class="hero-pill" data-action="show-projects">Creative suite · Local-first</button>
               <h1>What will you create today?</h1>
               <nav class="hero-tabs" aria-label="Home sections">
                 <button class="active" data-action="nav-home">${icon('home')} Home</button>
@@ -878,7 +878,7 @@
               </div>
             </section>
             <section class="home-section">
-              <div class="home-section-head"><h2>Popular on creative.sheshat</h2><button data-action="show-templates">See all</button></div>
+              <div class="home-section-head"><h2>Popular on Creative suite</h2><button data-action="show-templates">See all</button></div>
               <div class="popular-grid">
                 ${designTypes.map((t,i)=>`<button class="popular-card" data-action="new-project" data-type="${t.key}"><span class="popular-thumb pt-${i%8}">${popularThumb(t.key)}</span><strong>${esc(t.name)}</strong></button>`).join('')}
               </div>
@@ -1103,7 +1103,7 @@
       </div>
       <input class="design-title-input" id="designTitle" value="${esc(state.project.title || 'Untitled design')}" aria-label="Design title">
       <div class="editor-top-actions">
-        <button class="topbar-pill" data-action="show-projects" title="Local-first creative.sheshat project">creative.sheshat</button>
+        <button class="topbar-pill" data-action="show-projects" title="Local-first Creative suite project">Creative suite</button>
         <span class="avatar topbar-avatar">S</span>
         <button class="editor-icon-btn" data-action="show-projects" title="Analytics" aria-label="Analytics">${icon('chart')}</button>
         <button class="editor-icon-btn" data-action="show-projects" title="Comments" aria-label="Comments">${icon('more')}</button>
@@ -1124,7 +1124,7 @@
   }
 
   function renderEditor() {
-    document.title = `${state.project.title || 'Untitled design'} — creative.sheshat`;
+    document.title = `${state.project.title || 'Untitled design'} — Creative suite`;
     $('#app').innerHTML = `<div class="editor-shell">
       ${editorTopbar()}
       <div class="editor-body">
@@ -1371,7 +1371,7 @@
     };
     $('#designTitle').oninput = e => {
       state.project.title = e.target.value;
-      document.title = `${e.target.value || 'Untitled design'} — creative.sheshat`;
+      document.title = `${e.target.value || 'Untitled design'} — Creative suite`;
       scheduleSave();
     };
     const workspace = $('#workspace');
@@ -3249,7 +3249,7 @@
         ${shareAction('drive','Google Drive','uploads')}
         ${shareAction('all','See all','more')}
       </div>
-      <div class="panel-note share-local-note">creative.sheshat is local-first. Links open on this machine/browser; export project files to move or share editable designs.</div>`, '');
+      <div class="panel-note share-local-note">Creative suite is local-first. Links open on this machine/browser; export project files to move or share editable designs.</div>`, '');
     $('#modalBackdrop').classList.add('share-backdrop');
     $('#copyShareLink').onclick = () => {
       navigator.clipboard && navigator.clipboard.writeText(localUrl);
