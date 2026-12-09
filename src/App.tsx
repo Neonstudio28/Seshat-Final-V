@@ -1251,6 +1251,7 @@ function getRoute(): AppRoute {
   if (path === '/workflow') return { kind: 'marketing', page: 'workflow' }
   if (path === '/checks') return { kind: 'marketing', page: 'checks' }
   if (path === '/webmcp') return { kind: 'marketing', page: 'webmcp' }
+  if (path === '/creative') return { kind: 'marketing', page: 'creative' }
   if (path === '/demo') return { kind: 'marketing', page: 'demo' }
   if (path === '/privacy') return { kind: 'marketing', page: 'privacy' }
   return { kind: 'marketing', page: 'overview' }

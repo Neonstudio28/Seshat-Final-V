@@ -37,9 +37,21 @@ function serveMomentAssets(): Plugin {
   }
 }
 
+function serveCreativeIndex(): Plugin {
+  return {
+    name: 'serve-creative-index',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.url === '/creative/app/') req.url = '/creative/app/index.html'
+        next()
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [serveMomentAssets(), react()],
+  plugins: [serveMomentAssets(), serveCreativeIndex(), react()],
   server: {
     proxy: {
       '/api': 'http://127.0.0.1:8787',
