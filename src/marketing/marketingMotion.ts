@@ -121,18 +121,20 @@ export function mountMarketingMotion(root: HTMLElement) {
         },
       )
     })
-    gsap.fromTo('.hpl-flow__center',
-      { autoAlpha: 0, y: 110, scale: 0.9, rotateX: 8 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        scale: 1,
-        rotateX: 0,
-        duration: 1.05,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: '.hpl-flow__canvas', start: 'top 70%', once: true },
-      },
-    )
+    if (root.querySelector('.hpl-flow__center')) {
+      gsap.fromTo('.hpl-flow__center',
+        { autoAlpha: 0, y: 110, scale: 0.9, rotateX: 8 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          rotateX: 0,
+          duration: 1.05,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: '.hpl-flow__canvas', start: 'top 70%', once: true },
+        },
+      )
+    }
 
     gsap.utils.toArray<HTMLElement>('.process-step').forEach((step, index) => {
       gsap.fromTo(step.querySelector('.process-step__number'),
@@ -187,31 +189,35 @@ export function mountMarketingMotion(root: HTMLElement) {
       )
     })
 
-    gsap.fromTo('.hpl-webmcp__tools code',
-      { autoAlpha: 0, y: 26, scale: 0.82 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.55,
-        stagger: 0.045,
-        ease: 'back.out(1.5)',
-        scrollTrigger: { trigger: '.hpl-webmcp__panel', start: 'top 76%', once: true },
-      },
-    )
+    if (root.querySelector('.hpl-webmcp__tools code')) {
+      gsap.fromTo('.hpl-webmcp__tools code',
+        { autoAlpha: 0, y: 26, scale: 0.82 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.55,
+          stagger: 0.045,
+          ease: 'back.out(1.5)',
+          scrollTrigger: { trigger: '.hpl-webmcp__panel', start: 'top 76%', once: true },
+        },
+      )
+    }
 
-    gsap.fromTo('.real-demo__frame',
-      { autoAlpha: 0, y: 92, scale: 0.94, rotateX: 5 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        scale: 1,
-        rotateX: 0,
-        duration: 1.15,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: '.real-demo__frame', start: 'top 84%', once: true },
-      },
-    )
+    if (root.querySelector('.real-demo__frame')) {
+      gsap.fromTo('.real-demo__frame',
+        { autoAlpha: 0, y: 92, scale: 0.94, rotateX: 5 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          rotateX: 0,
+          duration: 1.15,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: '.real-demo__frame', start: 'top 84%', once: true },
+        },
+      )
+    }
 
     gsap.to('.marketing-footer__word img', {
       yPercent: -16,
@@ -377,11 +383,11 @@ export function mountMarketingMotion(root: HTMLElement) {
 export function animateMobileNavigation(menu: HTMLElement) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   gsap.fromTo(menu,
-    { autoAlpha: 0, y: -18, scale: 0.97, rotateX: -5 },
-    { autoAlpha: 1, y: 0, scale: 1, rotateX: 0, duration: 0.34, ease: 'expo.out' },
+    { opacity: 0, y: -18, scale: 0.97, rotateX: -5 },
+    { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.34, ease: 'expo.out' },
   )
   gsap.fromTo(menu.querySelectorAll('a'),
-    { autoAlpha: 0, x: -18 },
-    { autoAlpha: 1, x: 0, duration: 0.28, stagger: 0.045, delay: 0.06, ease: 'power3.out' },
+    { opacity: 0, x: -18 },
+    { opacity: 1, x: 0, duration: 0.28, stagger: 0.045, delay: 0.06, ease: 'power3.out' },
   )
 }
