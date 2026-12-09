@@ -43,6 +43,7 @@ import {
   X,
 } from 'lucide-react'
 import './App.css'
+import { MarketingPage, type MarketingPageKind } from './marketing/Marketing'
 import {
   QUESTION_TYPE_LABELS,
   analyzeSourceMaterial,
@@ -58,7 +59,6 @@ import {
   DASHBOARD_VIEW_EVENT,
   registerClassworkTools,
   registerDashboardTools,
-  registerLandingTools,
   type DashboardViewDetail,
 } from './webmcp'
 import {
@@ -1016,39 +1016,6 @@ function handleInternalLink(event: MouseEvent<HTMLAnchorElement>, path: string) 
   navigate(path)
 }
 
-function LandingPage() {
-  useEffect(() => registerLandingTools(), [])
-
-  return (
-    <div className="app-frame app-frame--entered landing-page">
-      <header className="landing-topbar glass-base">
-        <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
-          <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
-        </a>
-        <a className="button button--secondary" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>Open workspace <ArrowUpRight size={15} /></a>
-      </header>
-
-      <main className="landing-main">
-        <section className="landing-intro glass-raised">
-          <p className="eyebrow">Worksheet fit, made visible</p>
-          <h1>Build the worksheet your class can actually finish.</h1>
-          <p>Sheshat keeps your classroom material, draft, and four fit checks on one shared board — so a teacher and an agent can shape the same worksheet together.</p>
-          <div className="landing-intro__actions">
-            <a className="button button--primary" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>Get started <ArrowUpRight size={15} /></a>
-            <span className="landing-intro__note">No account required for this demo</span>
-          </div>
-        </section>
-
-        <section className="landing-principles" aria-label="How Sheshat works">
-          <article className="landing-principle glass-base"><span>01</span><FileText size={18} /><h2>Start with what students saw</h2><p>Paste notes or upload a classroom photo, then draft from that source.</p></article>
-          <article className="landing-principle glass-base"><span>02</span><Gauge size={18} /><h2>Watch the fit in real time</h2><p>Time, reading level, question balance, and standards stay visible as you edit.</p></article>
-          <article className="landing-principle glass-base"><span>03</span><ShieldCheck size={18} /><h2>Finish when the class fits</h2><p>Teacher edits and registered agent tools update the same worksheet state.</p></article>
-        </section>
-      </main>
-    </div>
-  )
-}
-
 function editedLabel(iso: string) {
   const date = new Date(iso)
   if (!Number.isFinite(date.getTime())) return 'Edited recently'
@@ -1271,18 +1238,22 @@ function HomeDashboard() {
   )
 }
 
-type AppRoute = { kind: 'landing' } | { kind: 'home' } | { kind: 'workspace'; id: string }
+type AppRoute = { kind: 'marketing'; page: MarketingPageKind } | { kind: 'home' } | { kind: 'workspace'; id: string }
 
 function getRoute(): AppRoute {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const recordingMode = new URLSearchParams(window.location.search).get('recording') === '1'
   if (path === '/' && recordingMode) return { kind: 'workspace', id: workspaceStore.getActiveWorksheetId() }
-  if (path === '/landing') return { kind: 'landing' }
-  if (path === '/') return { kind: 'landing' }
   if (path === '/home') return { kind: 'home' }
   const match = path.match(/^\/workspace\/([0-9a-f-]{20,64})$/i)
   if (match) return { kind: 'workspace', id: match[1] }
-  return { kind: 'landing' }
+  if (path === '/' || path === '/landing') return { kind: 'marketing', page: 'overview' }
+  if (path === '/workflow') return { kind: 'marketing', page: 'workflow' }
+  if (path === '/checks') return { kind: 'marketing', page: 'checks' }
+  if (path === '/webmcp') return { kind: 'marketing', page: 'webmcp' }
+  if (path === '/demo') return { kind: 'marketing', page: 'demo' }
+  if (path === '/privacy') return { kind: 'marketing', page: 'privacy' }
+  return { kind: 'marketing', page: 'overview' }
 }
 
 function App() {
@@ -1296,7 +1267,7 @@ function App() {
 
   if (route.kind === 'home') return <HomeDashboard />
   if (route.kind === 'workspace') return <WorkspaceEditor key={route.id} worksheetId={route.id} />
-  return <LandingPage />
+  return <MarketingPage page={route.page} />
 }
 
 export default App

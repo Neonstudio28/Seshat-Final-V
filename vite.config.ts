@@ -1,9 +1,39 @@
+import { createReadStream, existsSync, statSync } from 'node:fs'
+import { extname, join, normalize, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+function serveMomentAssets(): Plugin {
+  const publicRoot = resolve(process.cwd(), 'public')
+  const types: Record<string, string> = {
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+  }
+  return {
+    name: 'serve-moment-assets',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url?.startsWith('/assets/moments/')) {
+          next()
+          return
+        }
+        const pathname = decodeURIComponent(req.url.split('?')[0])
+        const file = normalize(join(publicRoot, pathname))
+        if (!file.startsWith(publicRoot) || !existsSync(file) || !statSync(file).isFile()) {
+          next()
+          return
+        }
+        res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
+        createReadStream(file).pipe(res)
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [serveMomentAssets(), react()],
   server: {
     proxy: {
       '/api': 'http://127.0.0.1:8787',

@@ -25,7 +25,7 @@ Closing line for the demo video:
 
 ## Routes and worksheet persistence
 
-- `/` is the restrained landing page.
+- `/` is the multipage product website overview, with `/workflow`, `/checks`, `/webmcp`, `/demo`, and `/privacy` carrying the deeper landing-site content.
 - `/home` is the teacher dashboard with the empty state, new-worksheet action, and saved worksheet cards.
 - `/workspace/:id` opens one addressable worksheet in the existing editor. `/?recording=1` remains a backwards-compatible recording shortcut for the active worksheet.
 
@@ -78,7 +78,7 @@ These checks are deterministic and inspectable. They are demo heuristics, not ps
 
 ## Design system
 
-The interface uses one cool-neutral surface, one muted sage accent, an 8px spacing rhythm, two radii, and three documented acrylic elevations:
+The application interface uses one cool-neutral surface, one muted sage accent, an 8px spacing rhythm, two radii, and three documented acrylic elevations:
 
 | Tier | Opacity | Blur | Saturation | Use |
 | --- | ---: | ---: | ---: | --- |
@@ -86,7 +86,7 @@ The interface uses one cool-neutral surface, one muted sage accent, an 8px spaci
 | Raised | 72% white | 22px | 112% | Source, settings, constraints, activity |
 | Floating | 88% white | 34px | 116% | Revision command console |
 
-The CSS deliberately contains no page gradients, neon/glow effects, gradient text, icon drop-shadows, oversized hover scaling, or mixed icon sets.
+The workspace CSS deliberately contains no page gradients, neon/glow effects, gradient text, icon drop-shadows, oversized hover scaling, or mixed icon sets. The separate marketing site uses the client green/gold brand system, Host Grotesk, and a lightly adapted Aurora background component from [React Bits](https://reactbits.dev/backgrounds/aurora) (MIT + Commons Clause) as its single shader effect.
 
 ## Accessibility
 
