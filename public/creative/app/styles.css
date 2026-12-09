@@ -1591,12 +1591,17 @@ button{font-family:inherit}
   }
 
   .side-panel {
-    width: min(320px, calc(100vw - 72px));
-    min-width: min(320px, calc(100vw - 72px));
+    left: 52px;
+    width: min(320px, calc(100vw - 88px));
+    min-width: min(320px, calc(100vw - 88px));
+  }
+
+  .side-panel.closed {
+    margin-left: max(-320px, calc(-100vw + 88px));
   }
 
   .panel-collapse {
-    left: calc(52px + min(320px, calc(100vw - 72px)));
+    left: calc(52px + min(320px, calc(100vw - 88px)));
   }
 
   .panel-collapse.collapsed {
