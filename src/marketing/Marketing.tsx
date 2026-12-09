@@ -43,7 +43,6 @@ import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
 import Lightfall from './Lightfall/Lightfall'
 import SlicedWaves from './SlicedWaves/SlicedWaves'
-import BlurText from './ReactBits/BlurText/BlurText'
 import CountUp from './ReactBits/CountUp/CountUp'
 import DecryptedText from './ReactBits/DecryptedText/DecryptedText'
 import GradientText from './ReactBits/GradientText/GradientText'
@@ -121,20 +120,7 @@ const navigation: Array<{ href: string; label: string; page: MarketingPageKind }
 
 
 function AnimatedLead({ text, className = '' }: { text: string; className?: string }) {
-  return (
-    <BlurText
-      text={text}
-      className={`reactbits-blur ${className}`}
-      animateBy="words"
-      direction="bottom"
-      effect="blur"
-      blur={5}
-      distance={12}
-      stepDuration={0.18}
-      delay={28}
-      trigger="view"
-    />
-  )
+  return <p className={className}>{text}</p>
 }
 
 function AnimatedProof({ text }: { text: string }) {
