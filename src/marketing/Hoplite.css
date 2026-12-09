@@ -39,10 +39,13 @@
   --hpl-dark-tile: rgb(255 255 255 / 0.06);
   --hpl-connector: #d2d2ce;
   --hpl-orange: #ff6a28;
+  --hpl-brand-pine: #173f35;
+  --hpl-brand-sage: #6f8f78;
+  --hpl-brand-gold: #d8a843;
   --hpl-blue: #5548e8;
   --hpl-green: #1f6f29;
   --hpl-green-soft: #e8f4e9;
-  --hpl-word: #e4e4e2;
+  --hpl-word: #e2e6df;
   --hpl-word-light: #f7f7f5;
   --hpl-shadow: rgb(26 26 26 / 0.12);
   --hpl-shadow-soft: rgb(26 26 26 / 0.07);
@@ -1250,7 +1253,7 @@
   left: 0;
   width: 42px;
   height: 1px;
-  background: linear-gradient(90deg, var(--hpl-orange), var(--hpl-blue));
+  background: linear-gradient(90deg, var(--hpl-brand-pine), var(--hpl-brand-gold));
 }
 
 .marketing-footer__grid a {
@@ -1301,10 +1304,8 @@
 }
 
 
-.marketing-footer__beam .gradient-blinds-container {
-  height: 240%;
-  filter: saturate(4.2) contrast(1.1);
-  transform: translateY(-42%);
+.marketing-footer__beam .lightfall-container {
+  filter: saturate(0.72) contrast(0.94);
 }
 
 .marketing-footer__beam {
