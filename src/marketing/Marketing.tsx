@@ -25,7 +25,6 @@ import Messages3 from 'reicon-react/icons/Messages3'
 import Display from 'reicon-react/icons/Display'
 import Cursor from 'reicon-react/icons/Cursor'
 import PenLine from 'reicon-react/icons/PenLine'
-import Play from 'reicon-react/icons/Play'
 import Printer from 'reicon-react/icons/Printer'
 import Route from 'reicon-react/icons/Route'
 import EyeScan from 'reicon-react/icons/EyeScan'
@@ -42,6 +41,7 @@ const ScanEye = EyeScan
 import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
 import Lightfall from './Lightfall/Lightfall'
+import InteractiveDemo from './interactive-demo/InteractiveDemo'
 import { registerLandingTools } from '../webmcp'
 import './Marketing.css'
 import './Hoplite.css'
@@ -1033,33 +1033,14 @@ function DemoPage() {
     <>
       <Hero
         compact
-        title="Watch a draft become ready for class."
+        title="Try the worksheet workflow yourself."
         primary={{ href: '/home', label: 'Run it yourself' }}
         secondary={{ href: '/workflow', label: 'Read the workflow' }}
-        lead="The demo path is deliberately concrete: upload source material, generate six questions, remove or swap weak items, and finish at four satisfied checks."
+        lead="Click through a preloaded Grade 4 workspace: source material, class-fit constraints, direct editing, WebMCP revision, live checks, and printable output."
       />
       <Section className="marketing-section--white">
-        <div className="demo-layout">
-          <div className="demo-video-card" data-reveal>
-            <video controls preload="metadata" poster="/product-worksheet-reference.png">
-              <source src="/sheshat-demo.mp4" type="video/mp4" />
-              Your browser does not support embedded video.
-            </video>
-            <p>Original challenge walkthrough. The recording predates the final Sheshat wordmark; the workflow and board behavior are the same model used in the current app.</p>
-          </div>
-          <div className="demo-script" data-reveal>
-            {[
-              'Choose the grade, subject, topic, standards, time window, reading target, and question mix.',
-              'Paste classroom notes or upload a worksheet image for evidence.',
-              'Generate a six-question draft grounded in that source.',
-              'Remove or change the final extended-response question and watch the instruments recalculate.',
-              'Ask the revision agent to swap a concept or shorten the worksheet.',
-              'End on 4/4 — Ready for class, then print the clean worksheet.',
-            ].map((step, index) => (
-              <div className="demo-step" key={step}><span>{String(index + 1).padStart(2, '0')}</span><p>{step}</p></div>
-            ))}
-            <Link href="/home" className="button-arrow">Run it yourself <Play size={15} /></Link>
-          </div>
+        <div className="demo-interactive-shell" data-reveal>
+          <InteractiveDemo />
         </div>
       </Section>
       <Section className="marketing-section--sage">
