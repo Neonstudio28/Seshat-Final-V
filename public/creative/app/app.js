@@ -835,7 +835,6 @@
           ${homeRailItem('folder', 'Projects', false)}
           ${homeRailItem('templates', 'Templates', false)}
           ${homeRailItem('brand', 'Brand', false)}
-          ${homeRailItem('print', 'Print Shop', false)}
           ${homeRailItem('magic', 'Dream Lab', false)}
           ${homeRailItem('more', 'More', false)}
           <div class="rail-spacer"></div>
@@ -882,14 +881,6 @@
               <div class="home-section-head"><h2>Popular on creative.sheshat</h2><button data-action="show-templates">See all</button></div>
               <div class="popular-grid">
                 ${designTypes.map((t,i)=>`<button class="popular-card" data-action="new-project" data-type="${t.key}"><span class="popular-thumb pt-${i%8}">${popularThumb(t.key)}</span><strong>${esc(t.name)}</strong></button>`).join('')}
-              </div>
-            </section>
-            <section class="home-section">
-              <div class="home-section-head"><h2>Get it printed and delivered</h2><button data-action="nav-print">See all</button></div>
-              <div class="print-product-row">
-                ${[
-                  ['Invitations','From $11.40','invitation'],['Flyers','From $1.98','flyer'],['Business Cards','From $14.50 for 50','card'],['Posters','From $4.99','poster'],['Stickers','From $12 for 12','logo'],['Cards','From $9.50','card'],['Postcards','From $9.50','card'],['Menus','From $9','doc']
-                ].map(([label,price,type],i)=>`<button class="print-product pp-${i%6}" data-action="new-project" data-type="${type}"><span class="print-art">${popularThumb(type)}</span><strong>${label}</strong><small>${price}</small></button>`).join('')}
               </div>
             </section>
             <section class="home-section local-capabilities">
@@ -1001,6 +992,13 @@
         const key = action.slice(4);
         if (key === 'templates') $('#templatesSection').scrollIntoView({ behavior: 'smooth' });
         else if (key === 'projects') toast('Your projects appear in Recent designs');
+        else if (key === 'magic') {
+          createProject('presentation');
+          state.activePanel = 'magic';
+          state.panelOpen = true;
+          syncEditorChrome();
+          renderPanel();
+        }
         else toast(`${key[0].toUpperCase() + key.slice(1)} is available inside the editor`);
       }
     };
@@ -1086,7 +1084,7 @@
     state.undoStack = [];
     state.redoStack = [];
     state.activePanel = 'templates';
-    state.panelOpen = true;
+    state.panelOpen = window.innerWidth > 820;
     if (!location.hash.includes(project.id)) history.replaceState(null, '', `#project/${project.id}`);
     renderEditor();
     setTimeout(initEditorCanvas, 0);
@@ -1252,7 +1250,7 @@
   function fitCanvasToViewport() {
     const inner = $('#workspaceInner');
     if (!inner || !state.project) return;
-    const pad = 112;
+    const pad = inner.clientWidth < 520 ? 32 : 112;
     state.fit = Math.min((inner.clientWidth - pad) / state.project.width, (inner.clientHeight - pad) / state.project.height);
     state.fit = clamp(state.fit || .4, .04, 1.2);
     applyZoom();

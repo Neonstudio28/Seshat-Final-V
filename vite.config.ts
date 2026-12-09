@@ -41,7 +41,13 @@ function serveCreativeIndex(): Plugin {
   return {
     name: 'serve-creative-index',
     configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
+      server.middlewares.use((req, res, next) => {
+        if (req.url === '/creative/app') {
+          res.statusCode = 302
+          res.setHeader('Location', '/creative/app/')
+          res.end()
+          return
+        }
         if (req.url === '/creative/app/') req.url = '/creative/app/index.html'
         next()
       })
