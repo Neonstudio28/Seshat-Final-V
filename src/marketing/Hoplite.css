@@ -1306,7 +1306,7 @@
 
 
 .marketing-footer__beam .lightfall-container {
-  filter: saturate(0.72) contrast(0.94);
+  filter: saturate(0.9) contrast(1);
 }
 
 .marketing-footer__beam {
