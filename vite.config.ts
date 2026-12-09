@@ -1,5 +1,5 @@
 import { createReadStream, existsSync, statSync } from 'node:fs'
-import { extname, join, normalize, resolve } from 'node:path'
+import { extname, resolve, sep } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -18,9 +18,15 @@ function serveMomentAssets(): Plugin {
           next()
           return
         }
-        const pathname = decodeURIComponent(req.url.split('?')[0])
-        const file = normalize(join(publicRoot, pathname))
-        if (!file.startsWith(publicRoot) || !existsSync(file) || !statSync(file).isFile()) {
+        let file: string
+        try {
+          const pathname = decodeURIComponent(req.url.split('?')[0])
+          file = resolve(publicRoot, `.${pathname}`)
+        } catch {
+          next()
+          return
+        }
+        if (!file.startsWith(`${publicRoot}${sep}`) || !existsSync(file) || !statSync(file).isFile()) {
           next()
           return
         }
