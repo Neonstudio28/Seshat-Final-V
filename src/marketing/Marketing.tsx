@@ -104,7 +104,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   demo: {
     title: 'Demo · Sheshat',
-    description: 'Watch the Sheshat worksheet workflow from source material to a ready-for-class board.',
+    description: 'Use an interactive Sheshat worksheet workspace from source material to a printable board.',
   },
   privacy: {
     title: 'Privacy · Sheshat',
@@ -376,7 +376,7 @@ function Hero({
   children,
   compact = false,
   primary = { href: '/home', label: 'Open workspace' },
-  secondary = { href: '/demo', label: 'Watch the workflow' },
+  secondary = { href: '/demo', label: 'Try the interactive demo' },
   proof = ['Local-first demo', 'No account required', 'Teacher-controlled source material'],
 }: {
   title: string
@@ -591,7 +591,7 @@ function OverviewPage() {
         <div className="hpl-hero__inner wrap" data-enter>
           <div className="hpl-hero__copy">
             <h1>A workstation for your classroom worksheets.</h1>
-            <p>Software fast enough to finish before the bell rings — with WebMCP tools that let an agent edit the real board.</p>
+            <p>WebMCP agents edit the same board you do.</p>
             <div className="hpl-actions">
               <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
               <Link href="/demo" className="hpl-button hpl-button--light">Try the interactive demo</Link>
@@ -620,7 +620,6 @@ function OverviewPage() {
         <div className="wrap">
           <div className="hpl-webmcp__panel" data-reveal data-ui="true">
             <div className="hpl-webmcp__copy">
-              <p>WebMCP native</p>
               <h2>Agents don’t scrape the worksheet. They operate it.</h2>
               <span>Sheshat registers imperative browser tools against the visible worksheet state, so a WebMCP-capable agent can inspect, revise, verify, and print the same board the teacher is editing.</span>
               <Link href="/webmcp">Read the WebMCP model <ArrowRight size={15} /></Link>
@@ -849,7 +848,7 @@ function WebmcpPage() {
         compact
         title="Tools bound to the page the teacher sees."
         primary={{ href: '/home', label: 'Open workspace' }}
-        secondary={{ href: '/demo', label: 'Watch the demo' }}
+        secondary={{ href: '/demo', label: 'Try the interactive demo' }}
         lead="Sheshat registers imperative document tools client-side, so an agent can read and mutate the live worksheet instead of inferring state from the DOM."
       />
       <Section className="marketing-section--white">
@@ -1031,26 +1030,22 @@ function CreativePage() {
 function DemoPage() {
   return (
     <>
-      <Hero
-        compact
-        title="Try the worksheet workflow yourself."
-        primary={{ href: '/home', label: 'Run it yourself' }}
-        secondary={{ href: '/workflow', label: 'Read the workflow' }}
-        lead="Click through a preloaded Grade 4 workspace: source material, class-fit constraints, direct editing, WebMCP revision, live checks, and printable output."
-      />
-      <Section className="marketing-section--white">
+      <Section className="marketing-section--white marketing-section--demo">
         <div className="demo-interactive-shell" data-reveal>
           <InteractiveDemo />
         </div>
       </Section>
       <Section className="marketing-section--sage">
-        <SectionHeading title="The important moment is the shared state update." align="center">
-          A normal chat can propose text. Sheshat demonstrates a registered agent changing the same structured worksheet the teacher is editing.
+        <SectionHeading title="One shared worksheet state." align="center">
+          A teacher edit and a WebMCP mutation write to the same structured board, so every check describes the worksheet the class will receive.
         </SectionHeading>
         <div className="lookfor-grid">
-          <article data-reveal><MousePointer2 size={20} /><h3>Direct edit</h3><p>The teacher changes a prompt or removes a question in the visible board.</p></article>
-          <article data-reveal><Bot size={20} /><h3>Agent mutation</h3><p>The revision agent calls a tool against stable question IDs and visible state.</p></article>
-          <article data-reveal><Gauge size={20} /><h3>Instant fit feedback</h3><p>Both paths rerun the same four deterministic checks immediately.</p></article>
+          <article data-reveal><MousePointer2 size={20} /><h3>Edit directly</h3><p>The teacher changes a prompt or removes a question in the visible board.</p></article>
+          <article data-reveal><Bot size={20} /><h3>Mutate through WebMCP</h3><p>The revision agent calls a tool against stable question IDs and visible state.</p></article>
+          <article data-reveal><Gauge size={20} /><h3>Recheck immediately</h3><p>Both paths rerun the same four deterministic checks.</p></article>
+        </div>
+        <div className="hpl-actions hpl-actions--center" data-reveal>
+          <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
         </div>
       </Section>
     </>

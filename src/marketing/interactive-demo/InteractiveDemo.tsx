@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './InteractiveDemo.css'
 
 type StageId = 'source' | 'fit' | 'draft' | 'agent' | 'ready' | 'print'
@@ -25,38 +25,38 @@ const stages: Array<{
   {
     id: 'source',
     kicker: '01',
-    label: 'Add source',
-    description: 'Pasted lesson notes ground every generated question.',
+    label: 'Source',
+    description: 'Lesson notes ground the worksheet.',
   },
   {
     id: 'fit',
     kicker: '02',
-    label: 'Set class fit',
-    description: 'Time, reading target, standards, and question mix stay editable.',
+    label: 'Class fit',
+    description: 'Class limits stay editable.',
   },
   {
     id: 'draft',
     kicker: '03',
-    label: 'Inspect draft',
-    description: 'The first board is visible, structured, and constraint-checked.',
+    label: 'Draft',
+    description: 'The first board is checked.',
   },
   {
     id: 'agent',
     kicker: '04',
-    label: 'Run WebMCP',
-    description: 'The revision agent mutates the same visible worksheet state.',
+    label: 'WebMCP',
+    description: 'The agent revises the live board.',
   },
   {
     id: 'ready',
     kicker: '05',
-    label: 'Reach 4/4',
-    description: 'All four live checks pass before class.',
+    label: 'Ready',
+    description: 'All four checks pass.',
   },
   {
     id: 'print',
     kicker: '06',
     label: 'Print output',
-    description: 'The finished worksheet leaves the editing chrome behind.',
+    description: 'Only the worksheet remains.',
   },
 ]
 
@@ -195,6 +195,11 @@ export default function InteractiveDemo() {
   const printMode = stage.id === 'print'
   const questions = revised ? revisedQuestions : initialQuestions
 
+  useEffect(() => {
+    document.body.classList.toggle('interactive-demo-printing', printMode)
+    return () => document.body.classList.remove('interactive-demo-printing')
+  }, [printMode])
+
   const checks = useMemo(() => {
     const estimate = revised ? 14.2 : 15.6
     const timePass = estimate <= timeLimit && estimate >= timeLimit * 0.7
@@ -210,7 +215,11 @@ export default function InteractiveDemo() {
         id: 'time',
         value: `${estimate.toFixed(1)} min`,
         target: `target ${timeLimit} min`,
-        detail: timePass ? 'Inside the independent-practice window.' : `${(estimate - timeLimit).toFixed(1)} minutes over the limit.`,
+        detail: timePass
+          ? 'Inside the independent-practice window.'
+          : estimate > timeLimit
+            ? `${(estimate - timeLimit).toFixed(1)} minutes over the limit.`
+            : 'Too short for the independent-practice window.',
         pass: timePass,
         meter: Math.min(100, (estimate / Math.max(timeLimit, 1)) * 100),
       },
@@ -266,17 +275,9 @@ export default function InteractiveDemo() {
     <section className="interactive-demo" aria-labelledby="interactive-demo-title">
       <div className="interactive-demo__intro">
         <div>
-          <p className="interactive-demo__eyebrow">Interactive preloaded demo</p>
-          <h2 id="interactive-demo-title">Use the worksheet board, not a video of it.</h2>
-          <p>
-            This standalone demo recreates Sheshat’s real three-pane workspace with live state: source material,
-            teacher constraints, WebMCP revision, fit checks, activity, and print output.
-          </p>
+          <h1 id="interactive-demo-title">A teacher’s worksheet, from source to print.</h1>
+          <p>Grade 4 material becomes a checked, revised, printable worksheet.</p>
         </div>
-        <figure className="interactive-demo__reference">
-          <img src="/marketing/worksheet-workspace-real.webp" alt="Captured real Sheshat worksheet workspace" loading="lazy" />
-          <figcaption>Real workspace capture; the board below is interactive.</figcaption>
-        </figure>
       </div>
 
       <div className="interactive-demo__steps" aria-label="Demo stages">
@@ -290,7 +291,6 @@ export default function InteractiveDemo() {
           >
             <span>{item.kicker}</span>
             <strong>{item.label}</strong>
-            <small>{item.description}</small>
           </button>
         ))}
       </div>
@@ -365,15 +365,14 @@ export default function InteractiveDemo() {
             <div className="id-board__header">
               <div>
                 <span>Shared worksheet board</span>
-                <strong>{draftVisible ? `${questions.length} questions · editing live` : 'ready for source-grounded drafting'}</strong>
+                <strong>{draftVisible ? `${questions.length} questions · ${printMode ? 'print preview' : 'editing live'}` : 'ready for source-grounded drafting'}</strong>
               </div>
               <button type="button" onClick={resetDemo}>Reset demo</button>
             </div>
 
             <article className={`id-paper ${printMode ? 'id-paper--print' : ''}`}>
-              <div className="id-paper__meta">Independent practice</div>
-              <h3>Comparing decimals to hundredths Practice</h3>
-              <p className="id-paper__subline">Grade 4 Mathematics · Comparing decimals to hundredths · Source-grounded · Name ______________ · Date __________</p>
+              <h2>Comparing decimals to hundredths Practice</h2>
+              <p className="id-paper__subline"><span>Independent practice</span><span>Grade 4 Mathematics</span><span>Comparing decimals to hundredths</span><span>Source-grounded</span><span>Name ______________</span><span>Date __________</span></p>
 
               {draftVisible ? (
                 <div className="id-question-list">
@@ -382,7 +381,7 @@ export default function InteractiveDemo() {
               ) : (
                 <div className="id-empty-draft">
                   <Icon name="document" />
-                  <h4>Worksheet draft waiting</h4>
+                  <h3>Worksheet draft waiting</h3>
                   <p>The source, standards, reading target, time window, and question mix are already loaded.</p>
                   <button type="button" onClick={() => goToStage('draft')}>Generate the six-question draft</button>
                 </div>
@@ -399,11 +398,10 @@ export default function InteractiveDemo() {
               <div className="id-agent-console__label">
                 <Icon name="agent" />
                 <div>
-                  <strong>Revision agent</strong>
+                  <label htmlFor="interactive-demo-agent-request">Revision agent</label>
                   <span>Uses the same WebMCP tools and board state</span>
                 </div>
               </div>
-              <label htmlFor="interactive-demo-agent-request" className="id-sr-only">Revision instruction</label>
               <input
                 id="interactive-demo-agent-request"
                 value={agentRequest}
@@ -433,7 +431,7 @@ export default function InteractiveDemo() {
                       <i aria-hidden="true">{check.pass ? '✓' : '!'}</i>
                     </button>
                     <div className="id-check__value"><strong>{check.value}</strong><span>{check.target}</span></div>
-                    <div className="id-meter" aria-hidden="true"><span style={{ width: `${check.meter}%` }} /></div>
+                    <div className="id-meter" aria-hidden="true"><span style={{ transform: `scaleX(${check.meter / 100})` }} /></div>
                     {openCheck === check.id ? <p>{check.detail}</p> : null}
                   </div>
                 ))}
@@ -488,7 +486,7 @@ export default function InteractiveDemo() {
                 className="is-primary"
                 onClick={() => setStageIndex((index) => Math.min(stages.length - 1, index + 1))}
               >
-                {stage.id === 'ready' ? 'Prepare print' : 'Next stage'}
+                {stage.id === 'ready' ? 'See print output' : 'Continue'}
               </button>
             )}
           </div>
@@ -496,7 +494,7 @@ export default function InteractiveDemo() {
       </div>
 
       <p className="interactive-demo__note">
-        Drop-in component: no network calls, no video dependency, keyboard-operable buttons, visible focus, and reduced-motion support.
+        The demo uses preloaded worksheet data and runs entirely in the browser.
       </p>
     </section>
   )
