@@ -6,34 +6,39 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Bot,
-  Check,
-  ChevronDown,
-  CircleAlert,
-  ClipboardCheck,
-  Clock3,
-  Cpu,
-  Database,
-  Eye,
-  Gauge,
-  Globe,
-  Layers,
-  ListChecks,
-  LockKeyhole,
-  MessagesSquare,
-  MonitorPlay,
-  MousePointer2,
-  PenLine,
-  Play,
-  Printer,
-  Route,
-  ScanEye,
-  Server,
-  ShieldCheck,
-} from 'lucide-react'
+import ArrowRight from 'reicon-react/icons/ArrowRight'
+import ArrowUpRight from 'reicon-react/icons/ArrowUpRight'
+import Cpu from 'reicon-react/icons/Cpu'
+import Check from 'reicon-react/icons/Check'
+import ChevronDown from 'reicon-react/icons/ChevronDown'
+import AlertCircle from 'reicon-react/icons/AlertCircle'
+import ClipboardCheck from 'reicon-react/icons/ClipboardCheck'
+import Clock3 from 'reicon-react/icons/Clock3'
+import Database from 'reicon-react/icons/Database'
+import Eye from 'reicon-react/icons/Eye'
+import Gauge from 'reicon-react/icons/Gauge'
+import Globe from 'reicon-react/icons/Globe'
+import Layers from 'reicon-react/icons/Layers'
+import Checklist from 'reicon-react/icons/Checklist'
+import LockKeyhole from 'reicon-react/icons/LockKeyhole'
+import Messages3 from 'reicon-react/icons/Messages3'
+import Display from 'reicon-react/icons/Display'
+import Cursor from 'reicon-react/icons/Cursor'
+import PenLine from 'reicon-react/icons/PenLine'
+import Play from 'reicon-react/icons/Play'
+import Printer from 'reicon-react/icons/Printer'
+import Route from 'reicon-react/icons/Route'
+import EyeScan from 'reicon-react/icons/EyeScan'
+import Server from 'reicon-react/icons/Server'
+import ShieldCheck from 'reicon-react/icons/ShieldCheck'
+
+const Bot = Cpu
+const CircleAlert = AlertCircle
+const ListChecks = Checklist
+const MessagesSquare = Messages3
+const MonitorPlay = Display
+const MousePointer2 = Cursor
+const ScanEye = EyeScan
 import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
 import Lightfall from './Lightfall/Lightfall'

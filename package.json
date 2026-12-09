@@ -18,7 +18,8 @@
   "dependencies": {
     "lucide-react": "^1.37.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "reicon-react": "^1.2.7"
   },
   "devDependencies": {
     "@mcp-b/webmcp-types": "^5.1.0",

@@ -3,6 +3,23 @@
 /* Hallmark · waive 24b · hoplite.sh reference measurements were captured directly at desktop and mobile breakpoints · the source layout uses optical compact spacing rather than a uniform four-pixel rhythm */
 /* Hallmark · waive 3 · the reference page uses three equal collaboration tiles as its defining section composition · changing widths or removing the tiles would no longer match the requested layout */
 /* Hallmark · waive 49b · footer navigation links are short labels in wide columns and are now prevented from wrapping · tablet columns retain enough inline measure for the labels */
+/* FaceTypes-selected fonts: Host Grotesk and JetBrains Mono, both OFL-licensed variable fonts sourced through Fontsource. */
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("/fonts/host-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --hpl-bg: #f2f2f0;
   --hpl-panel: #e9e9e7;
@@ -32,8 +49,8 @@
   --hpl-shadow-faint: rgb(26 26 26 / 0.045);
   --hpl-glass: rgb(255 255 255 / 0.76);
   --hpl-glass-strong: rgb(255 255 255 / 0.9);
-  --hpl-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-  --hpl-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --hpl-font: "Host Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --hpl-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --hpl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --mk-bg: var(--hpl-bg);
