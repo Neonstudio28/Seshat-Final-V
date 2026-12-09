@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
   type AnchorHTMLAttributes,
   type MouseEvent,
@@ -129,6 +130,7 @@ function Section({ className = '', children }: { className?: string; children: R
 
 function MarketingShell({ page, children }: { page: MarketingPageKind; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => registerLandingTools(), [])
 
   useEffect(() => {
@@ -152,8 +154,11 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
 
   useEffect(() => {
     if (!menuOpen) return undefined
+    document.querySelector<HTMLAnchorElement>('#marketing-links a')?.focus()
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButtonRef.current?.focus()
     }
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
@@ -174,7 +179,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
         <div className="marketing-nav__actions">
           <Link href="/home" className="button-text">Dashboard</Link>
           <Link href="/home" className="button-arrow">Open workspace <ArrowUpRight size={15} /></Link>
-          <button type="button" className="marketing-menu" aria-expanded={menuOpen} aria-controls="marketing-links" aria-label="Toggle navigation" onClick={() => setMenuOpen((open) => !open)}>
+          <button type="button" ref={menuButtonRef} className="marketing-menu" aria-expanded={menuOpen} aria-controls="marketing-links" aria-label="Toggle navigation" onClick={() => setMenuOpen((open) => !open)}>
             <span /><span />
           </button>
         </div>
