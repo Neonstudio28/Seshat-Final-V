@@ -10,7 +10,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bot,
-  Braces,
   Check,
   CircleAlert,
   ClipboardCheck,
@@ -18,7 +17,6 @@ import {
   Cpu,
   Database,
   Eye,
-  FileText,
   Gauge,
   Globe,
   Layers,
@@ -442,13 +440,9 @@ function OverviewPage() {
           <p>Paste classroom notes or upload worksheet images. When Gemini is configured, the server analyzes the supplied material and drafts structured questions; without it, Sheshat names its deterministic local fallback instead of pretending a model call happened.</p>
           <Link href="/workflow" className="button-arrow">Follow the workflow <ArrowRight size={15} /></Link>
         </div>
-        <div className="source-visual" data-reveal data-ui="true" aria-label="Source material flowing into a draft worksheet">
-          <div className="source-visual__item source-visual__item--image"><ScanEye size={19} /><span>Classroom image</span></div>
-          <div className="source-visual__line"><i /></div>
-          <div className="source-visual__item"><Braces size={19} /><span>Structured constraints</span></div>
-          <div className="source-visual__line"><i /></div>
-          <div className="source-visual__item source-visual__item--sheet"><FileText size={19} /><span>Six-question draft</span></div>
-        </div>
+        <figure className="detail-shot" data-reveal data-ui="true">
+          <img src="/marketing/source-detail-real.webp" alt="Actual Sheshat source and class-fit panel with pasted lesson notes, grade, subject, topic, completion time, reading target, standards, question mix, and regenerate control" />
+        </figure>
       </Section>
 
       <Section className="marketing-section--creative">
