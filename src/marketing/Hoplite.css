@@ -359,7 +359,7 @@
 
 .hpl-hero h1 {
   max-width: 680px;
-  margin: 22px 0 0;
+  margin: 0;
   color: var(--hpl-ink);
   font-size: clamp(48px, 4.45vw, 64px);
   font-weight: 500;
@@ -1292,9 +1292,9 @@
 
 .marketing-footer__beam {
   position: absolute;
-  right: 0;
+  right: -2px;
   bottom: 0;
-  left: 0;
+  left: -2px;
   z-index: 0;
   height: 178px;
   opacity: 0.9;

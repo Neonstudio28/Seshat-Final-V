@@ -93,7 +93,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
     description: 'Registered browser tools let agents inspect, mutate, print, and verify the visible worksheet state.',
   },
   creative: {
-    title: 'creative.sheshat · Creative suite included with Sheshat',
+    title: 'Creative suite · Included with Sheshat',
     description: 'A local-first creative suite for presentations, classroom visuals, documents, exports, and editable design assets.',
   },
   demo: {
@@ -173,7 +173,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
   return (
     <div className="marketing-site" data-page={page}>
       <a className="marketing-skip" href="#marketing-main">Skip to content</a>
-      <Link href="/creative" className="marketing-announcement"><AuroraGround banner className="marketing-announcement__ground" /><span>creative.sheshat is now included</span> <ArrowRight size={14} /></Link>
+      <Link href="/creative" className="marketing-announcement"><AuroraGround banner className="marketing-announcement__ground" /><span>Creative suite is now included</span> <ArrowRight size={14} /></Link>
       <header className="marketing-nav" data-enter>
         <Link href="/" className="marketing-brand" onClick={() => setMenuOpen(false)}>
           <img src="/sheshat-logo-transparent.webp" alt="Sheshat" />
@@ -182,7 +182,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
           <div className="marketing-links__desktop">
             {[
               { label: 'Product', href: '/', pages: ['overview', 'workflow', 'checks'], items: navigation.slice(0, 3) },
-              { label: 'Suite', href: '/creative', pages: ['creative'], items: navigation.filter((item) => item.page === 'creative') },
+              { label: 'Creative', href: '/creative', pages: ['creative'], items: navigation.filter((item) => item.page === 'creative') },
               { label: 'Resources', href: '/webmcp', pages: ['webmcp', 'privacy'], items: navigation.filter((item) => item.page === 'webmcp' || item.page === 'privacy') },
             ].map((group) => (
               <div
@@ -231,9 +231,9 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             <Link href="/webmcp">WebMCP</Link>
             <Link href="/demo">Demo</Link>
           </nav>
-          <nav aria-label="Suite">
-            <strong>Suite</strong>
-            <Link href="/creative">creative.sheshat</Link>
+          <nav aria-label="Creative">
+            <strong>Creative</strong>
+            <Link href="/creative">Creative suite</Link>
             <a href="/creative/app/">Launch studio</a>
             <Link href="/creative">Templates</Link>
             <Link href="/creative">Exports</Link>
@@ -291,15 +291,15 @@ function AuroraGround({ children, className = '', dark = false, banner = false, 
       <GradientBlinds
         gradientColors={dark ? ['#111214', '#33231d', '#5b37dc', '#ff6a28', '#111214'] : banner ? ['#fffdf8', '#ffe7cf', '#ffc28d', '#a99cf7', '#7b6cf2', '#fffdf8', '#fffdf8', '#fffdf8'] : vivid ? ['#fffdf8', '#ffd06f', '#ff8a1f', '#ff6a28', '#e7492e', '#e7492e', '#2436f5', '#fffdf8'] : ['#fffdf8', '#fffdf8', '#fffdf8', '#fffdf8', '#ffd06f', '#ff6a28', '#5548e8', '#fffdf8']}
         angle={banner ? 0 : -24}
-        noise={dark ? 0.34 : banner ? 0.04 : 0.18}
-        blindCount={banner ? 3 : 18}
-        blindMinWidth={banner ? 260 : 64}
+        noise={dark ? 0.34 : banner ? 0.04 : vivid ? 0.06 : 0.18}
+        blindCount={banner ? 3 : vivid ? 28 : 18}
+        blindMinWidth={banner ? 260 : vivid ? 44 : 64}
         mouseDampening={0.18}
         spotlightRadius={0.52}
         spotlightSoftness={1.1}
         spotlightOpacity={dark ? 0.44 : banner ? 0.12 : 0.34}
-        shine={banner ? 0.18 : 0.72}
-        relief={banner ? 0.18 : 0.56}
+        shine={banner ? 0.18 : vivid ? 0.34 : 0.72}
+        relief={banner ? 0.18 : vivid ? 0.2 : 0.56}
         glow={dark ? 0.72 : 0.38}
         sway={banner ? 0 : 0.18}
         speed={banner ? 0.2 : 0.58}
@@ -488,7 +488,7 @@ function FlowCenterCard() {
     <article className="hpl-flow__center">
       <div className="hpl-flow__center-head">
         <img src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
-        <div><h3>Generate the class-fit worksheet</h3><p>Sheshat · checks running</p></div>
+        <div><h3>Generate the class-fit worksheet</h3><p>WebMCP agent · checks running</p></div>
       </div>
       <ol>
         {rows.map((row, index) => <li key={row} className={index < 6 ? 'is-done' : ''}><Check size={13} /><span>{row}</span><em>{String(index + 1).padStart(2, '0')}</em></li>)}
@@ -560,9 +560,8 @@ function OverviewPage() {
         <AuroraGround className="hpl-hero__ground" />
         <div className="hpl-hero__inner wrap" data-enter>
           <div className="hpl-hero__copy">
-            <Link href="/privacy" className="hpl-kicker"><span />Local-first classroom software</Link>
             <h1>A workstation for your classroom worksheets.</h1>
-            <p>Software fast enough to finish before the bell rings.</p>
+            <p>Software fast enough to finish before the bell rings — with WebMCP tools that let an agent edit the real board.</p>
             <div className="hpl-actions">
               <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
               <Link href="/demo" className="hpl-button hpl-button--light">Watch the demo</Link>
@@ -618,10 +617,10 @@ function OverviewPage() {
       <section className="hpl-closing">
         <div className="wrap" data-reveal>
           <h2>Start fitting worksheets to real classes today.</h2>
-          <p>Use the local-first worksheet board, then open creative.sheshat for the material around the lesson.</p>
+          <p>Use the local-first worksheet board, then open the Creative suite for the material around the lesson.</p>
           <div className="hpl-actions hpl-actions--center">
             <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
-            <a href="/creative/app/" className="hpl-button hpl-button--light">Launch creative.sheshat</a>
+            <a href="/creative/app/" className="hpl-button hpl-button--light">Launch Creative suite</a>
           </div>
         </div>
       </section>
@@ -877,7 +876,7 @@ function CreativePage() {
   return (
     <>
       <Hero
-        title="creative.sheshat. The creative suite included with Sheshat."
+        title="Creative suite, included with Sheshat."
         lead="A local-first design studio for class visuals, presentations, document covers, and export-ready creative assets — opened directly in the browser."
         primary={{ href: '/creative/app/', label: 'Launch creative suite' }}
         secondary={{ href: '/demo', label: 'See the teaching workflow' }}
@@ -887,15 +886,15 @@ function CreativePage() {
           <ProductShot
             spotlight
             src="/marketing/creative-editor-real.webp"
-            label="creative.sheshat / editor"
-            alt="Actual creative.sheshat editor with a launch-poster template applied to the canvas"
+            label="Creative suite / editor"
+            alt="Actual Creative suite editor with a launch-poster template applied to the canvas"
           />
         </div>
       </Hero>
 
       <Section className="marketing-section--white">
         <SectionHeading title="A complete design studio, without a hosted account." align="center">
-          creative.sheshat starts with production-ready formats and keeps project files in browser storage, so teachers can create, return, revise, and export from the same machine.
+          The Creative suite starts with production-ready formats and keeps project files in browser storage, so teachers can create, return, revise, and export from the same machine.
         </SectionHeading>
         <div className="creative-capability-grid">
           <article className="creative-capability" data-reveal>
@@ -923,13 +922,13 @@ function CreativePage() {
 
       <Section className="marketing-section--showcase">
         <SectionHeading title="Templates, stock assets, and original graphics in one start screen." align="center">
-          The home surface shown below is the actual creative.sheshat interface, including format search, template discovery, project history, and local-first status.
+          The home surface shown below is the actual Creative suite interface, including format search, template discovery, project history, and local-first status.
         </SectionHeading>
         <div className="showcase-shot" data-reveal>
           <ProductShot
             src="/marketing/creative-home-real.webp"
-            label="creative.sheshat / start"
-            alt="Actual creative.sheshat start screen with create formats, template categories, and local-first project storage"
+            label="Creative suite / start"
+            alt="Actual Creative suite start screen with create formats, template categories, and local-first project storage"
           />
         </div>
         <div className="spec-strip" data-ui="true">
@@ -942,7 +941,7 @@ function CreativePage() {
       <Section className="marketing-section--split">
         <div className="split-copy" data-reveal>
           <h2>Built for the same local-first trust model as Sheshat.</h2>
-          <p>creative.sheshat is included as a static browser application inside the Sheshat product family. It does not require a separate hosted design service, account wall, or cloud asset pipeline to begin.</p>
+          <p>The Creative suite is included as a static browser application inside the Sheshat product family. It does not require a separate hosted design service, account wall, or cloud asset pipeline to begin.</p>
           <div className="prose-list">
             <article>
               <h3>Project state stays on the machine</h3>
@@ -959,13 +958,13 @@ function CreativePage() {
           </div>
         </div>
         <div className="split-frame creative-system-card" data-reveal data-ui="true">
-          <p className="creative-label">Suite architecture</p>
+          <p className="creative-label">Creative architecture</p>
           <dl>
             <div><dt>Runtime</dt><dd>Static browser application</dd></div>
             <div><dt>Canvas engine</dt><dd>Fabric.js multi-page editor</dd></div>
             <div><dt>Storage</dt><dd>Browser-local project persistence</dd></div>
             <div><dt>Exports</dt><dd>PNG, JPG, SVG, PDF, and project file</dd></div>
-            <div><dt>Brand</dt><dd>creative.sheshat</dd></div>
+            <div><dt>Brand</dt><dd>Creative suite</dd></div>
           </dl>
           <a className="button-arrow creative-system-card__button" href="/creative/app/">Open the local studio <ArrowRight size={15} /></a>
         </div>
@@ -975,7 +974,7 @@ function CreativePage() {
         <div className="closing-word" data-reveal>
           <img className="closing-mark" src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
           <h2>Design the material around the lesson.</h2>
-          <a href="/creative/app/" className="button-arrow">Launch creative.sheshat <ArrowRight size={15} /></a>
+          <a href="/creative/app/" className="button-arrow">Launch Creative suite <ArrowRight size={15} /></a>
         </div>
       </Section>
     </>
