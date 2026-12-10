@@ -2278,6 +2278,15 @@ textarea::placeholder {
   -webkit-backdrop-filter: blur(24px) saturate(116%);
 }
 
+
+.home-topbar.home-liquid-topbar {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .home-topbar__actions {
   display: flex;
   align-items: center;
