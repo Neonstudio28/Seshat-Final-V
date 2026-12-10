@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client'
+import { useState } from 'react'
 
 import { GlassLayer } from './components/liquid-glass/glass-layer'
+import { GlassTabs } from './components/liquid-glass/glass-tabs'
 
 declare global {
   interface Window {
@@ -20,17 +22,29 @@ const userIcon = (
 )
 
 function CreativeProductNav() {
+  const [productView, setProductView] = useState<'classroom' | 'creative'>('creative')
+
   return (
     <header className="creative-product-nav creative-product-nav--real-glass" data-glass-host="" aria-label="Sheshat products">
       <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
       <a className="creative-product-brand" href="/home" aria-label="Sheshat home">
         <img src="/sheshat-logo-transparent.webp" alt="Sheshat" />
       </a>
-      <nav className="creative-product-switch" data-glass-host="" aria-label="Sheshat products">
-        <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
-        <a href="/home">Classroom</a>
-        <a href="/creative/app/" className="active" aria-current="page">Creative</a>
-      </nav>
+      <GlassTabs
+        aria-label="Sheshat products"
+        value={productView}
+        onValueChange={(value) => {
+          setProductView(value)
+          if (value === 'classroom') window.setTimeout(() => { window.location.href = '/home' }, 260)
+        }}
+        options={[
+          { value: 'classroom', label: 'Classroom' },
+          { value: 'creative', label: 'Creative' },
+        ]}
+        size="md"
+        highlightClassName="bg-white/90"
+        className="creative-product-switch"
+      />
       <div className="creative-product-actions">
         <button className="creative-product-profile" data-glass-host="" type="button" data-action="nav-account" aria-label="Open profile">
           <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />

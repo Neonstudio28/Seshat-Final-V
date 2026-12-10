@@ -1737,3 +1737,44 @@ button{font-family:inherit}
   .creative-product-nav { top: 8px; left: 8px; right: 8px; }
   .canva-home .home-rail { padding-top: 78px; }
 }
+
+/* GlassTabs integration for the Creative product switch. */
+.creative-product-switch {
+  position: relative;
+  isolation: isolate;
+}
+.creative-product-switch [role="radio"] {
+  min-width: 92px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: #66736f;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  user-select: none;
+  transition: color .18s ease;
+}
+.creative-product-switch [role="radio"]:hover { color: #24443b; }
+.creative-product-switch [role="radio"][aria-checked="true"] { color: #24443b; }
+.creative-product-switch[data-glass-traveling] [role="radio"][aria-checked="true"] { color: #66736f; }
+.creative-product-switch [role="radio"]:focus-visible {
+  outline: 2px solid rgba(50,145,255,.9);
+  outline-offset: 2px;
+}
+.creative-product-switch [data-glass-highlight] {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 4px 12px rgba(54,93,84,.1), inset 0 1px 0 rgba(255,255,255,.92);
+}
+.creative-product-switch[data-glass-moving] [data-glass-highlight] { opacity: 0; }
+.creative-product-switch [role="radio"] > span:not([data-glass-highlight]) {
+  position: relative;
+  z-index: 20;
+}
