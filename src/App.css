@@ -3595,6 +3595,37 @@ textarea::placeholder {
   line-height: 1.35;
 }
 
+
+.worksheet-card__headingmeta {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.worksheet-card__headingmeta .eyebrow {
+  color: var(--ink-faint);
+  font-size: 8px;
+}
+
+.worksheet-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 5px;
+  color: #44403c;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.worksheet-card__meta p {
+  margin: 0;
+}
+
+.worksheet-card__meta span {
+  color: #78716c;
+}
+
 .worksheet-card__metrics {
   display: flex;
   flex-wrap: wrap;

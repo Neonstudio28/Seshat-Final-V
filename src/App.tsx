@@ -1105,11 +1105,14 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
       </div>
       <div className="worksheet-card__content">
         <div className="worksheet-card__topline">
-          <span className={`worksheet-card__state worksheet-card__state--${status}`}>{stateLabel}</span>
+          <span className="worksheet-card__headingmeta"><span className="eyebrow">Worksheet</span><span className={`worksheet-card__state worksheet-card__state--${status}`}>{stateLabel}</span></span>
           <span className="worksheet-card__filemark"><ReDocumentText size={16} weight="Outline" aria-hidden="true" /></span>
         </div>
         <h2>{worksheetTitle(record)}</h2>
-        <p className="worksheet-card__scope">Grade {record.workspace.profile.grade} · {record.workspace.profile.subject.trim() || 'General'}</p>
+        <div className="worksheet-card__meta">
+          <p><span>Grade</span> · {record.workspace.profile.grade}</p>
+          <p><span>Subject</span> · {record.workspace.profile.subject.trim() || 'General'}</p>
+        </div>
         <div className="worksheet-card__metrics" aria-label="Worksheet metrics">
           <span>{questionCount} {questionCount === 1 ? 'question' : 'questions'}</span>
           <span>{hasDraft ? `${snapshot.time.estimate.toFixed(1)} min` : 'No timing yet'}</span>
@@ -1119,7 +1122,7 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
           <span>{editedLabel(record.workspace.modifiedAt)}</span>
           <span className="worksheet-card__status">
             <StatusMark status={status} progress={satisfied / 4} size={15} strokeWidth={2.2} color="#b45309" doneColor="#15803d" strike={false} />
-            <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks' : `${satisfied} of 4 checks` : 'Not started'}</strong>
+            <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : 'Draft not started'}</strong>
           </span>
         </div>
       </div>
