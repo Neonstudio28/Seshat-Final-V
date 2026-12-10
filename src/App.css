@@ -3464,6 +3464,7 @@ textarea::placeholder {
 }
 
 .worksheet-card__sheet {
+  position: relative;
   min-height: 198px;
   border: 1px solid rgba(54, 93, 84, 0.11);
   border-radius: 17px;
@@ -3472,75 +3473,12 @@ textarea::placeholder {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 18px rgba(54, 93, 84, 0.07);
 }
 
-.worksheet-card__sheetbar {
-  height: 28px;
-  padding: 0 10px;
-  border-bottom: 1px solid rgba(54, 93, 84, 0.08);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(250, 250, 249, 0.78);
-}
-
-.worksheet-card__sheetbar span {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(54, 93, 84, 0.2);
-}
-
-.worksheet-card__sheetbody {
-  padding: 16px 13px;
-}
-
-.worksheet-card__sheetbody small {
-  display: block;
-  color: var(--ink-muted);
-  font-size: 7px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.worksheet-card__sheetbody strong {
-  display: -webkit-box;
-  margin-top: 7px;
-  overflow: hidden;
-  color: var(--ink-strong);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.026em;
-  line-height: 1.15;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.worksheet-card__sheetbody i,
-.worksheet-card__sheetbody span {
-  display: block;
-  height: 5px;
-  margin-top: 10px;
-  border-radius: 99px;
-  background: rgba(86, 121, 111, 0.16);
-}
-
-.worksheet-card__sheetbody i {
-  width: 48%;
-  height: 3px;
-  margin-top: 13px;
-  background: rgba(54, 93, 84, 0.28);
-}
-
-.worksheet-card__sheetbody span {
+.worksheet-card__sheet img {
   width: 100%;
-}
-
-.worksheet-card__sheetbody span + span {
-  width: 82%;
-}
-
-.worksheet-card__sheetbody .is-short {
-  width: 56%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center top;
 }
 
 .worksheet-card__content {

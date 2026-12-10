@@ -1093,15 +1093,7 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
   return (
     <button type="button" className="worksheet-card glass-raised" onClick={open}>
       <div className="worksheet-card__sheet" aria-hidden="true">
-        <div className="worksheet-card__sheetbar"><span /><span /><span /></div>
-        <div className="worksheet-card__sheetbody">
-          <small>Independent practice</small>
-          <strong>{worksheetTitle(record)}</strong>
-          <i />
-          <span />
-          <span />
-          <span className="is-short" />
-        </div>
+        <img src="/marketing/worksheet-pdf-preview.webp" alt="" loading="lazy" />
       </div>
       <div className="worksheet-card__content">
         <div className="worksheet-card__topline">
