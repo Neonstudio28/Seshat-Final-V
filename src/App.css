@@ -4507,3 +4507,13 @@ textarea::placeholder {
     display: none !important;
   }
 }
+
+
+/* The copied Liquid Glass tabs expect Tailwind preflight; reset the native button rim locally. */
+.home-product-switch-glass [role="radio"] {
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  font: inherit;
+}
