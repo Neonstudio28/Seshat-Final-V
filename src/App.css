@@ -43,6 +43,25 @@
   box-shadow: var(--shadow-floating), inset 0 0 0 1px rgba(42, 58, 54, 0.04);
 }
 
+
+.workspace-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.workspace-bg .color-bends-container {
+  position: absolute;
+  inset: 0;
+}
+
+.app-frame {
+  position: relative;
+  z-index: 1;
+}
+
 .app-frame {
   width: min(100%, 1560px);
   margin: 0 auto;
@@ -3691,6 +3710,10 @@ textarea::placeholder {
   .question-meta,
   .question-prompt-label,
   .worksheet-title-block input {
+    display: none !important;
+  }
+
+  .workspace-bg {
     display: none !important;
   }
 
