@@ -210,7 +210,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
   const [prismBaseWidth, setPrismBaseWidth] = useState(12)
 
   useEffect(() => {
-    const syncPrismWidth = () => setPrismBaseWidth(Math.max(3.25, Math.min(12, window.innerWidth / 120)))
+    const syncPrismWidth = () => setPrismBaseWidth(Math.max(3.25, Math.min(12, window.innerWidth / 80)))
     syncPrismWidth()
     window.addEventListener('resize', syncPrismWidth)
     return () => window.removeEventListener('resize', syncPrismWidth)
@@ -355,7 +355,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             colorFrequency={1}
             glow={0.28}
             offset={{ y: 20 }}
-            interactive
+            interactive={false}
             resolution={0.5}
             lightMode
           />
