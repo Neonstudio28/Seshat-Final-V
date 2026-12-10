@@ -43,6 +43,7 @@ import {
   Add as ReAdd,
   DocumentText as ReDocumentText,
   SearchNormal as ReSearchNormal,
+  Sort as ReSort,
   User as ReUser,
 } from 'reicon-react'
 import './App.css'
@@ -1130,8 +1131,10 @@ function HomeDashboard() {
   const [subjectFilter, setSubjectFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState<'all' | DashboardStatus>('all')
   const [sortBy, setSortBy] = useState<DashboardSort>('last-edited')
+  const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const [, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
   const accountMenuRef = useRef<HTMLDivElement>(null)
+  const sortMenuRef = useRef<HTMLDivElement>(null)
 
   const dashboardRecords = useMemo(() => records.map((record) => ({
     record,
@@ -1195,6 +1198,23 @@ function HomeDashboard() {
     window.addEventListener(DASHBOARD_VIEW_EVENT, applyAgentView)
     return () => window.removeEventListener(DASHBOARD_VIEW_EVENT, applyAgentView)
   }, [])
+
+
+  useEffect(() => {
+    if (!sortMenuOpen) return
+    const closeFromOutside = (event: PointerEvent) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(event.target as Node)) setSortMenuOpen(false)
+    }
+    const closeFromKeyboard = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setSortMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeFromOutside)
+    document.addEventListener('keydown', closeFromKeyboard)
+    return () => {
+      document.removeEventListener('pointerdown', closeFromOutside)
+      document.removeEventListener('keydown', closeFromKeyboard)
+    }
+  }, [sortMenuOpen])
 
   useEffect(() => {
     if (!accountOpen) return
@@ -1288,7 +1308,21 @@ function HomeDashboard() {
               </div>
               <div className="worksheet-sort">
                 <span>{visibleRecords.length === records.length ? `${records.length} shown` : `${visibleRecords.length} of ${records.length}`}</span>
-                <label><span>Sort</span><GlideSelect value={sortBy} onChange={(value) => setSortBy(value as DashboardSort)} options={[{ value: 'last-edited', label: 'Last edited' }, { value: 'grade', label: 'Grade' }, { value: 'status', label: 'Status' }]} ariaLabel="Sort worksheets" size="lg" menuWidth={168} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
+                <div className="worksheet-sort__control" ref={sortMenuRef}>
+                  <span>Sort</span>
+                  <button type="button" className="worksheet-sort__button" aria-label={`Sort worksheets by ${{ 'last-edited': 'last edited', grade: 'grade', status: 'status' }[sortBy]}`} aria-expanded={sortMenuOpen} aria-controls="worksheet-sort-menu" onClick={() => setSortMenuOpen((open) => !open)}><ReSort size={19} weight="Outline" /></button>
+                  {sortMenuOpen && (
+                    <div id="worksheet-sort-menu" className="worksheet-sort-menu" role="menu" aria-label="Sort worksheets">
+                      {[
+                        { value: 'last-edited', label: 'Last edited' },
+                        { value: 'grade', label: 'Grade' },
+                        { value: 'status', label: 'Status' },
+                      ].map((option) => (
+                        <button key={option.value} type="button" role="menuitemradio" aria-checked={sortBy === option.value} className={sortBy === option.value ? 'is-selected' : ''} onClick={() => { setSortBy(option.value as DashboardSort); setSortMenuOpen(false) }}>{option.label}</button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
             {visibleRecords.length === 0 ? (
