@@ -971,6 +971,9 @@
   }
 
   function popularThumb(type) {
+    if (type === 'instagram') return '<span class="brand-thumb brand-thumb-post"><img src="assets/brands/instagram-official.svg" alt="Instagram"></span>';
+    if (type === 'story') return '<span class="brand-thumb brand-thumb-story"><img src="assets/brands/instagram-official.svg" alt="Instagram"></span>';
+    if (type === 'youtube') return '<span class="brand-thumb brand-thumb-youtube"><img src="assets/brands/youtube-official.svg" alt="YouTube"></span>';
     const [a, b, c] = getType(type).colors;
     const common = `<rect width="132" height="84" rx="8" fill="#f0f1f4"/>`;
     const shadow = 'filter="drop-shadow(0 2px 4px rgba(15,16,21,.16))"';
