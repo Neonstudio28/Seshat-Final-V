@@ -18,6 +18,8 @@
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@ui-sdk/core": "^0.1.0-beta.13",
+    "@ui-sdk/react": "^0.1.0-beta.13",
     "animejs": "^5.0.1",
     "gsap": "^3.15.1",
     "lucide-react": "^1.37.0",
@@ -28,12 +30,14 @@
   },
   "devDependencies": {
     "@mcp-b/webmcp-types": "^5.1.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
     "concurrently": "^10.0.5",
     "oxlint": "^1.79.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2",
     "vite": "^8.2.2"
   }

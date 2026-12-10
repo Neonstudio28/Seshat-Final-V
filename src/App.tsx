@@ -50,6 +50,8 @@ import {
 import './App.css'
 import Heatwave from './reactbits/Heatwave/Heatwave'
 import { SearchBar } from './components/rareui/SearchBar'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { SoftPillButton } from './components/opensource/SoftPillButton'
 import { SpinLoader } from './components/opensource/SpinLoader'
 import Magnetic from './components/sona/Magnetic'
@@ -1229,7 +1231,7 @@ function HomeDashboard() {
           dpr={1.5}
         />
       </div>
-      <header className="home-topbar glass-base">
+      <GlassCard live blur={4} tint={0.3} className="home-topbar home-liquid-topbar rounded-[18px]" role="banner">
         <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
           <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
         </a>
@@ -1238,13 +1240,15 @@ function HomeDashboard() {
             <i aria-hidden="true" />
             {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
           </span>
-          <Magnetic magneticIntensity={0.18} magneticRange={52} className="home-create-magnetic"><SoftPillButton variant="dark" size="md" className="home-topbar__create" onClick={createWorksheet} aria-label="New worksheet"><ReAdd size={16} strokeWidth={2} /><span>New worksheet</span></SoftPillButton></Magnetic>
+          <GlassButton material="tinted" size="md" className="home-topbar__create border-0 bg-neutral-900 text-white" onClick={createWorksheet} aria-label="New worksheet" icon={<ReAdd strokeWidth={2} />} iconPosition="start"><span>New worksheet</span></GlassButton>
           <div className="home-account" ref={accountMenuRef}>
-            <button type="button" className="home-account__identity" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}>
-              <span><strong>Teacher workspace</strong><small>teacher@example.com</small></span>
-              <ReChevronDown size={14} weight="Outline" aria-hidden="true" />
-            </button>
-            <button type="button" className="icon-button home-account__settings" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><ReSetting size={17} weight="Outline" /></button>
+            <GlassButton asChild pull={false} className="home-account__identity" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}>
+              <button type="button">
+                <span><strong>Teacher workspace</strong><small>teacher@example.com</small></span>
+                <ReChevronDown size={14} weight="Outline" aria-hidden="true" />
+              </button>
+            </GlassButton>
+            <GlassButton size="md" pull={false} className="home-account__settings w-10 !px-0" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><ReSetting weight="Outline" /></GlassButton>
             {accountOpen && (
               <section id="dashboard-account-menu" className="home-account-menu glass-floating" role="dialog" aria-label="Account and settings">
                 <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
@@ -1270,7 +1274,7 @@ function HomeDashboard() {
             )}
           </div>
         </div>
-      </header>
+      </GlassCard>
 
       <main className="home-main">
         <div className="home-heading"><div><p className="eyebrow">Workspace</p><h1>Your worksheets</h1><p className="home-stats" aria-live="polite">{records.length} {records.length === 1 ? 'worksheet' : 'worksheets'} · {needsAttentionCount} need attention · {readyCount} ready</p></div></div>

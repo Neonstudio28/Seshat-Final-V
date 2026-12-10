@@ -17,6 +17,7 @@
   "ignorePatterns": [
     "public/creative/app/**",
     "src/marketing/GradientBlinds/**",
-    "src/marketing/Lightfall/**"
+    "src/marketing/Lightfall/**",
+    "src/components/liquid-glass/**"
   ]
 }

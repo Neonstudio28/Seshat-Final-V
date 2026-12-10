@@ -1,5 +1,6 @@
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -57,7 +58,12 @@ function serveCreativeIndex(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [serveMomentAssets(), serveCreativeIndex(), react()],
+  plugins: [tailwindcss(), serveMomentAssets(), serveCreativeIndex(), react()],
+  resolve: {
+    alias: {
+      '@': resolve(process.cwd(), 'src'),
+    },
+  },
   server: {
     proxy: {
       '/api': 'http://127.0.0.1:8787',
