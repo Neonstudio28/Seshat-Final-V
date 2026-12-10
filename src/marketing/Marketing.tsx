@@ -1108,10 +1108,12 @@ function DemoPage() {
               <span>Seeded Sheshat workspace</span>
               <Link href={`/workspace/${getDemoWorkspaceId()}?demo=1&continue=1`}>Open full size <ArrowUpRight size={14} /></Link>
             </div>
-            <iframe
-              title="Seeded Sheshat worksheet workspace"
-              src={`/workspace/${getDemoWorkspaceId()}?demo=1`}
-            />
+            <div className="real-demo__viewport">
+              <iframe
+                title="Seeded Sheshat worksheet workspace"
+                src={`/workspace/${getDemoWorkspaceId()}?demo=1`}
+              />
+            </div>
           </motion.div>
           <TextType as="p" className="real-demo__note" text="The board starts at 2 of 4 checks. Use the workspace’s “Try a revision” action or edit a question directly." typingSpeed={14} initialDelay={250} loop={false} showCursor={false} startOnVisible />
         </div>

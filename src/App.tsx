@@ -743,7 +743,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
         <header data-glass-host="" className="topbar workspace-liquid-topbar rounded-full">
           <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
           <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
-            <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+            <img className="brand-wordmark" src="/sheshat-logo-transparent.webp" alt="Sheshat home" />
             <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
           </a>
           <div className="topbar__actions">
@@ -1121,7 +1121,7 @@ function HomeDashboard() {
   const [subjectFilter, setSubjectFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState<'all' | DashboardStatus>('all')
   const [sortBy, setSortBy] = useState<DashboardSort>('last-edited')
-  const [toolStatus, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
+  const [, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
   const accountMenuRef = useRef<HTMLDivElement>(null)
 
   const dashboardRecords = useMemo(() => records.map((record) => ({
@@ -1215,18 +1215,11 @@ function HomeDashboard() {
     <div className="app-frame app-frame--entered home-page">
       <header data-glass-host="" className="home-topbar home-liquid-topbar rounded-full">
         <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
-        <GlassButton asChild pull={false} tint={0.2} className="home-brand-glass rounded-[16px]">
-          <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
-            <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
-          </a>
-        </GlassButton>
+        <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+          <img className="brand-wordmark" src="/sheshat-logo-transparent.webp" alt="Sheshat home" />
+        </a>
         <div className="home-topbar__actions">
-          <span data-glass-host="" className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
-            <GlassLayer material="clear" tint={0.24} blur={2} swell={false} pull={false} />
-            <i aria-hidden="true" />
-            {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
-          </span>
-          <GlassButton material="tinted" size="md" className="home-topbar__create border-0 bg-neutral-900 text-white" onClick={createWorksheet} aria-label="New worksheet" icon={<ReAdd strokeWidth={2} />} iconPosition="start"><span>New worksheet</span></GlassButton>
+          <GlassButton size="md" pull={false} className="home-topbar__create" onClick={createWorksheet} aria-label="New worksheet" icon={<ReAdd strokeWidth={2} />} iconPosition="start"><span>New worksheet</span></GlassButton>
           <div className="home-account" ref={accountMenuRef}>
             <GlassButton asChild pull={false} className="home-account__identity" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}>
               <button type="button">
