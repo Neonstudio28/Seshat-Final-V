@@ -849,7 +849,6 @@
         <div id="creativeProductGlassNav"></div>
         <div class="home-body">
         <aside class="home-rail" aria-label="Main navigation">
-          <button class="rail-menu" aria-label="Toggle navigation">${icon('more')}</button>
           <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
           <span class="rail-create-label">Create</span>
           <button class="home-rail-item ai" data-action="nav-magic">${sheshatAiMark()}<span>Creative AI</span></button>
