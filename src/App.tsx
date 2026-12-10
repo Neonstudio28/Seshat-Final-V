@@ -1271,6 +1271,10 @@ function HomeDashboard() {
         <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
           <img className="brand-wordmark" src="/sheshat-logo-transparent.webp" alt="Sheshat home" />
         </a>
+        <nav className="home-product-switch" aria-label="Sheshat products">
+          <a href="/home" aria-current="page" className="is-active" onClick={(event) => handleInternalLink(event, '/home')}>Classroom</a>
+          <a href="/creative/app/">Creative</a>
+        </nav>
         <div className="home-topbar__actions">
           <GlassButton size="md" pull={false} className="home-topbar__create" onClick={createWorksheet} aria-label="New worksheet" icon={<ReAdd strokeWidth={2} />} iconPosition="start"><span>New worksheet</span></GlassButton>
           <div className="home-account" ref={accountMenuRef}>
