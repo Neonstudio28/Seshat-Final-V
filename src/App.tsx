@@ -742,12 +742,10 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
       <div className="app-frame app-frame--entered">
         <header data-glass-host="" className="topbar workspace-liquid-topbar rounded-full">
           <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
-          <GlassButton asChild pull={false} tint={0.2} className="workspace-brand-glass rounded-[16px]">
-            <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
-              <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
-              <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
-            </a>
-          </GlassButton>
+          <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+            <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+            <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
+          </a>
           <div className="topbar__actions">
             {(recordingMode || demoMode) && (
               <GlassButton
