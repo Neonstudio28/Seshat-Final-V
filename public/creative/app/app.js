@@ -943,8 +943,9 @@
         perspective: 0.45,
         blur: 0.6,
         glow: 1,
-        position: 0.78,
+        position: 0.32,
         mouseInteraction: true,
+        opacity: 0.72,
         lightMode: true
       });
     }

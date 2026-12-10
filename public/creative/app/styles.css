@@ -1714,3 +1714,26 @@ button{font-family:inherit}
   .creative-product-switch { display: none; }
 }
 .creative-product-profile .icon { width: 18px; height: 18px; }
+
+/* Float the shared navbar over a continuous Creative home surface. */
+.creative-product-nav {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  margin: 0;
+  z-index: 200;
+  background: rgba(255,255,255,.38);
+  backdrop-filter: blur(30px) saturate(142%);
+  -webkit-backdrop-filter: blur(30px) saturate(142%);
+}
+.canva-home .home-rail { padding-top: 88px; }
+.canva-home .home-canvas-card { height: calc(100% - 8px); }
+.canva-home .home-hero {
+  height: 365px;
+  padding-top: 94px;
+}
+@media (max-width: 760px) {
+  .creative-product-nav { top: 8px; left: 8px; right: 8px; }
+  .canva-home .home-rail { padding-top: 78px; }
+}
