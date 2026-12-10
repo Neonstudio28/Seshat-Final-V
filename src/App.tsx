@@ -1224,7 +1224,7 @@ function HomeDashboard() {
           fill={0.08}
           haze={0.08}
           grain={0.1}
-          fade={0.34}
+          fade={0}
           opacity={0.72}
           mouseInteraction={false}
           clickWave={false}
