@@ -53,6 +53,7 @@ import { SearchBar } from './components/rareui/SearchBar'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import SpectralTiles from './components/SpectralTiles/SpectralTiles'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
+import { GlassLayer } from '@/components/liquid-glass/glass-layer'
 import { SoftPillButton } from './components/opensource/SoftPillButton'
 import { SpinLoader } from './components/opensource/SpinLoader'
 import Magnetic from './components/sona/Magnetic'
@@ -1235,12 +1236,15 @@ function HomeDashboard() {
           dpr={1.5}
         />
       </div>
-      <GlassCard live blur={4} tint={0.3} className="home-topbar home-liquid-topbar rounded-[18px]" role="banner">
-        <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
-          <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
-        </a>
+      <GlassCard live blur={3} tint={0.18} className="home-topbar home-liquid-topbar rounded-full" role="banner">
+        <GlassButton asChild pull={false} tint={0.2} className="home-brand-glass rounded-[16px]">
+          <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+            <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+          </a>
+        </GlassButton>
         <div className="home-topbar__actions">
-          <span className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
+          <span data-glass-host="" className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
+            <GlassLayer material="clear" tint={0.24} blur={2} swell={false} pull={false} />
             <i aria-hidden="true" />
             {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
           </span>
