@@ -1089,7 +1089,6 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
     navigate(`/workspace/${record.id}`)
   }
   const status = !hasDraft ? 'pending' : satisfied === 4 ? 'done' : 'running'
-  const stateLabel = !hasDraft ? 'Draft' : satisfied === 4 ? 'Ready' : 'Needs attention'
   return (
     <button type="button" className="worksheet-card glass-raised" onClick={open}>
       <div className="worksheet-card__sheet" aria-hidden="true">
@@ -1097,7 +1096,7 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
       </div>
       <div className="worksheet-card__content">
         <div className="worksheet-card__topline">
-          <span className="worksheet-card__headingmeta"><span className="eyebrow">Worksheet</span><span className={`worksheet-card__state worksheet-card__state--${status}`}>{stateLabel}</span></span>
+          <span className="worksheet-card__headingmeta"><span className="eyebrow">Worksheet</span></span>
         </div>
         <h2>{worksheetTitle(record)}</h2>
         <div className="worksheet-card__meta">

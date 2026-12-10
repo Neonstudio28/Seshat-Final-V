@@ -3476,38 +3476,6 @@ textarea::placeholder {
   flex-direction: column;
 }
 
-.worksheet-card__state {
-  min-height: 25px;
-  padding: 0 9px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  color: #8a4b22;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-  background: rgba(180, 83, 9, 0.1);
-}
-
-.worksheet-card__state--done {
-  color: #287354;
-  background: rgba(21, 128, 61, 0.11);
-}
-
-.worksheet-card__state--pending {
-  color: var(--ink-muted);
-  background: rgba(87, 102, 98, 0.1);
-}
-
-.worksheet-card__filemark {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  color: var(--accent-strong);
-  background: rgba(86, 121, 111, 0.1);
-}
-
 .worksheet-card h2 {
   margin: 14px 0 4px;
   font-size: 20px;
