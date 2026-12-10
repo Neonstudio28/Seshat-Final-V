@@ -809,7 +809,13 @@
   }
 
   /* ---------- Home ---------- */
+  function cleanupHomeWaves() {
+    if (typeof state.cleanupSlicedWaves === 'function') state.cleanupSlicedWaves();
+    state.cleanupSlicedWaves = null;
+  }
+
   function renderHome() {
+    cleanupHomeWaves();
     state.screen = 'home';
     document.title = 'Creative suite — Design anything';
     const meaningfulProjects = state.projects.filter(p => (p.pages || []).some(pg => {
@@ -857,6 +863,7 @@
         <main class="home-canvas-shell">
           <div class="home-canvas-card">
             <section class="home-hero">
+              <div class="home-hero-waves" aria-hidden="true"></div>
               <h1>What will you create today?</h1>
               <nav class="hero-tabs" aria-label="Home sections">
                 <button class="active" data-action="nav-home">${icon('home')} Home</button>
@@ -912,6 +919,22 @@
         </main>
       </div>`;
     bindHome();
+    const wavesHost = $('.home-hero-waves');
+    if (wavesHost && window.mountSlicedWaves) {
+      state.cleanupSlicedWaves = window.mountSlicedWaves(wavesHost, {
+        color1: '#ffd9a8',
+        color2: '#ff5fa2',
+        color3: '#5b8cff',
+        ribbons: 3,
+        spacing: 28,
+        perspective: 0.45,
+        blur: 0.6,
+        glow: 1,
+        position: 0.78,
+        mouseInteraction: true,
+        lightMode: true
+      });
+    }
     requestAnimationFrame(() => document.documentElement.classList.add('m-enter-done'));
   }
 
