@@ -102,6 +102,27 @@
   gap: 24px;
 }
 
+.workspace-liquid-topbar {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.workspace-liquid-topbar .save-state {
+  position: relative;
+  z-index: 2;
+}
+
+.workspace-liquid-topbar .webmcp-state {
+  min-height: 34px;
+  padding: 0 10px;
+  border-left: 0;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
 .brand-lockup,
 .topbar__actions,
 .brand-lockup > div,
@@ -3421,7 +3442,9 @@ textarea::placeholder {
 
   .brand-lockup span:last-child,
   .webmcp-state,
-  .topbar .button span {
+  .topbar .button span,
+  .workspace-print-label,
+  .workspace-recording-label {
     display: none;
   }
 
@@ -3571,12 +3594,16 @@ textarea::placeholder {
     grid-template-columns: 1fr;
   }
 
-  .topbar .button {
+  .topbar .button,
+  .topbar .workspace-print-button,
+  .topbar .workspace-recording-button {
     width: 36px;
     padding: 0;
   }
 
-  .topbar .button {
+  .topbar .button,
+  .topbar .workspace-print-button,
+  .topbar .workspace-recording-button {
     font-size: 0;
   }
 

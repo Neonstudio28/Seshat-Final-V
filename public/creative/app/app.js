@@ -74,6 +74,19 @@
     link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
     comment: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>',
     animate: '<path d="M5 19c7 0 12-5 14-14"/><path d="M15 5h4v4"/><path d="M4 4l.01.01M8 4l.01.01M4 8l.01.01"/>',
+    layoutGrid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    idCard: '<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>',
+    presentationScreen: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+    heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+    fileText: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    squarePen: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
+    sheetGrid: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="3" x2="21" y1="15" y2="15"/><line x1="9" x2="9" y1="9" y2="21"/><line x1="15" x2="15" y1="9" y2="21"/>',
+    codeBrackets: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+    appWindow: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
+    mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+    layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+    crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
+    cloudUpload: '<path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.22.61.82 1 1.46 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>'
   };
   const icon = (name, cls) => `<span class="icon ${cls || ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.elements}</svg></span>`;
@@ -909,23 +922,22 @@
 
   function quickIcon(label) {
     const q = label.toLowerCase();
-    const wrap = inner => `<svg viewBox="0 0 44 34" aria-hidden="true">${inner}</svg>`;
-    if (q.includes('business')) return wrap('<rect x="7" y="10" width="30" height="18" rx="3" fill="#7c3aed"/><rect x="11" y="15" width="11" height="3" rx="1" fill="#fff"/><rect x="11" y="20" width="17" height="2" rx="1" fill="#d8b4fe"/><rect x="27" y="3" width="15" height="9" rx="2" fill="#c026d3"/><text x="29" y="9" font-size="4" fill="#fff">Print me</text>');
-    if (q.includes('presentation')) return wrap('<rect x="7" y="5" width="30" height="21" rx="3" fill="#f97316"/><rect x="10" y="8" width="24" height="13" rx="1" fill="#fff"/><circle cx="17" cy="14" r="3" fill="#fed7aa"/><path d="M9 27h26" stroke="#c2410c" stroke-width="2"/>');
-    if (q.includes('social')) return wrap('<rect x="11" y="4" width="20" height="26" rx="4" fill="#e11d48"/><rect x="14" y="8" width="14" height="18" rx="2" fill="#fff"/><path d="M21 19s-4-2.4-4-5a2.3 2.3 0 0 1 4-1.5A2.3 2.3 0 0 1 25 14c0 2.6-4 5-4 5z" fill="#e11d48"/>');
-    if (q.includes('video')) return wrap('<rect x="6" y="8" width="28" height="19" rx="4" fill="#c026d3"/><path d="M18 13v9l8-4.5z" fill="#fff"/><circle cx="34" cy="10" r="4" fill="#f0abfc"/>');
-    if (q === 'print') return wrap('<rect x="10" y="4" width="24" height="9" rx="2" fill="#8b5cf6"/><rect x="7" y="11" width="30" height="13" rx="3" fill="#7c3aed"/><rect x="12" y="20" width="20" height="10" rx="1" fill="#fff"/><path d="M15 24h14M15 27h10" stroke="#c4b5fd" stroke-width="1.5"/>');
-    if (q === 'doc') return wrap('<rect x="12" y="3" width="21" height="28" rx="3" fill="#0d9488"/><path d="M16 9h13M16 14h13M16 19h9" stroke="#ccfbf1" stroke-width="2"/><path d="M30 3v8h7" fill="#99f6e4"/>');
-    if (q.includes('whiteboard')) return wrap('<rect x="5" y="7" width="32" height="20" rx="3" fill="#16a34a"/><rect x="8" y="10" width="26" height="14" rx="1" fill="#fff"/><path d="M13 18c5-7 10-5 15-8" stroke="#22c55e" stroke-width="2" fill="none"/><path d="M27 25l5 5" stroke="#166534" stroke-width="3"/>');
-    if (q === 'sheet') return wrap('<rect x="8" y="5" width="28" height="24" rx="3" fill="#2563eb"/><path d="M8 13h28M8 21h28M17 5v24M26 5v24" stroke="#bfdbfe" stroke-width="1.5"/>');
-    if (q === 'code') return wrap('<rect x="7" y="6" width="30" height="23" rx="3" fill="#7c3aed"/><path d="M17 13l-5 5 5 5M27 13l5 5-5 5M23 11l-2 15" stroke="#fff" stroke-width="2" fill="none"/>');
-    if (q.includes('website')) return wrap('<rect x="6" y="6" width="32" height="23" rx="3" fill="#2563eb"/><rect x="6" y="6" width="32" height="6" rx="3" fill="#60a5fa"/><rect x="10" y="16" width="10" height="8" fill="#fff"/><rect x="23" y="16" width="11" height="2" fill="#dbeafe"/><rect x="23" y="21" width="8" height="2" fill="#dbeafe"/>');
-    if (q === 'email') return wrap('<rect x="7" y="8" width="30" height="21" rx="3" fill="#4f46e5"/><path d="M8 10l14 11 14-11" stroke="#fff" stroke-width="2" fill="none"/>');
-    if (q.includes('magic')) return wrap('<path d="M22 4l14 7-14 7L8 11z" fill="#7c3aed"/><path d="M9 17l13 6 13-6" stroke="#a78bfa" stroke-width="3" fill="none"/><path d="M9 23l13 6 13-6" stroke="#c4b5fd" stroke-width="3" fill="none"/>');
-    if (q.includes('custom')) return wrap('<rect x="8" y="5" width="26" height="9" rx="2" fill="#8b5cf6"/><rect x="10" y="19" width="9" height="9" rx="2" fill="#a78bfa"/><path d="M25 19h11M25 24h11" stroke="#c4b5fd" stroke-width="2"/>');
-    if (q === 'upload') return wrap('<path d="M13 25a8 8 0 1 1 3-15 10 10 0 0 1 18 4 7 7 0 0 1-2 11z" fill="#7c3aed"/><path d="M22 25v-9M17 20l5-5 5 5" stroke="#fff" stroke-width="2" fill="none"/>');
-    if (q === 'more') return wrap('<rect x="8" y="8" width="28" height="18" rx="8" fill="#ede9fe"/><circle cx="16" cy="17" r="2" fill="#7c3aed"/><circle cx="23" cy="17" r="2" fill="#7c3aed"/><circle cx="30" cy="17" r="2" fill="#7c3aed"/>');
-    return wrap('<rect x="8" y="5" width="12" height="21" rx="2" fill="#8b5cf6"/><rect x="22" y="9" width="14" height="17" rx="2" fill="#c4b5fd"/><path d="M11 10h6M11 14h6M25 14h8M25 18h8" stroke="#fff" stroke-width="1.5"/>');
+    if (q.includes('business')) return icon('idCard');
+    if (q.includes('presentation')) return icon('presentationScreen');
+    if (q.includes('social')) return icon('heart');
+    if (q.includes('video')) return icon('play');
+    if (q === 'print') return icon('print');
+    if (q === 'doc') return icon('fileText');
+    if (q.includes('whiteboard')) return icon('squarePen');
+    if (q === 'sheet') return icon('sheetGrid');
+    if (q === 'code') return icon('codeBrackets');
+    if (q.includes('website')) return icon('appWindow');
+    if (q === 'email') return icon('mail');
+    if (q.includes('magic')) return icon('layers');
+    if (q.includes('custom')) return icon('crop');
+    if (q === 'upload') return icon('cloudUpload');
+    if (q === 'more') return icon('more');
+    return icon('layoutGrid');
   }
 
   function categoryThumb(type,i) {

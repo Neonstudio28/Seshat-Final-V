@@ -740,17 +740,22 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     <>
       <a className="skip-link" href="#worksheet-board">Skip to worksheet board</a>
       <div className="app-frame app-frame--entered">
-        <header className="topbar glass-base">
-          <a className="brand-lockup brand-lockup--link" href="/home">
-            <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
-            <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
-          </a>
+        <header data-glass-host="" className="topbar workspace-liquid-topbar rounded-full">
+          <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
+          <GlassButton asChild pull={false} tint={0.2} className="workspace-brand-glass rounded-[16px]">
+            <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+              <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+              <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
+            </a>
+          </GlassButton>
           <div className="topbar__actions">
             {(recordingMode || demoMode) && (
-              <button
-                type="button"
-                className="button button--recording"
+              <GlassButton
+                size="sm"
+                pull={false}
+                className="workspace-recording-button"
                 disabled={Boolean(pendingOperation)}
+                aria-label={demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}
                 onClick={() => {
                   setAgentError('')
                   setUploadError('')
@@ -759,16 +764,19 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                   setChangedQuestionEvents({})
                   workspaceActions.loadRecordingCheckpoint()
                 }}
+                icon={<Clapperboard size={15} />}
+                iconPosition="start"
               >
-                <Clapperboard size={15} /> {demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}
-              </button>
+                <span className="workspace-recording-label">{demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}</span>
+              </GlassButton>
             )}
             <span className="save-state"><Save size={14} /> Autosaved workspace</span>
-            <span className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
+            <span data-glass-host="" className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
+              <GlassLayer material="clear" tint={0.24} blur={2} swell={false} pull={false} />
               <i aria-hidden="true" />
               {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
             </span>
-            <button type="button" className="button button--secondary" onClick={() => window.print()}><Printer size={15} /> Print worksheet</button>
+            <GlassButton size="md" pull={false} className="workspace-print-button" aria-label="Print worksheet" onClick={() => window.print()} icon={<Printer size={15} />} iconPosition="start"><span className="workspace-print-label">Print worksheet</span></GlassButton>
           </div>
         </header>
 
