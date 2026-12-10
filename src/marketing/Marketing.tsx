@@ -207,6 +207,14 @@ function Section({ className = '', id, children }: { className?: string; id?: st
 }
 
 function MarketingShell({ page, children }: { page: MarketingPageKind; children: ReactNode }) {
+  const [prismBaseWidth, setPrismBaseWidth] = useState(12)
+
+  useEffect(() => {
+    const syncPrismWidth = () => setPrismBaseWidth(Math.max(3.25, Math.min(12, window.innerWidth / 120)))
+    syncPrismWidth()
+    window.addEventListener('resize', syncPrismWidth)
+    return () => window.removeEventListener('resize', syncPrismWidth)
+  }, [])
   const [menuOpen, setMenuOpen] = useState(false)
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -339,13 +347,13 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
         <div className="marketing-footer__beam" aria-hidden="true">
           <Prism
             animationType="rotate"
-            timeScale={0.5}
+            timeScale={0.25}
             height={3.5}
-            baseWidth={5.5}
+            baseWidth={prismBaseWidth}
             scale={4}
             hueShift={0}
             colorFrequency={1}
-            glow={1}
+            glow={0.28}
             offset={{ y: 20 }}
             interactive
             resolution={0.5}

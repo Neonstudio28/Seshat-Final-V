@@ -1306,7 +1306,8 @@
 
 
 .marketing-footer__beam .prism {
-  filter: saturate(0.92) contrast(1.02);
+  opacity: 0.78;
+  filter: saturate(0.82) contrast(0.96);
 }
 
 .marketing-footer__beam {
@@ -1319,6 +1320,8 @@
   opacity: 1;
   overflow: hidden;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 34%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 34%);
 }
 
 
