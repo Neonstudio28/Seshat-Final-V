@@ -9,11 +9,12 @@
   "scripts": {
     "dev": "vite",
     "dev:full": "concurrently -k -n api,web \"node --env-file-if-exists=.env.local server/index.mjs\" \"vite\"",
-    "build": "tsc -b && vite build",
+    "build": "npm run build:creative-glass && tsc -b && vite build",
     "lint": "oxlint",
     "test": "node --test server/*.test.mjs",
     "preview": "vite preview",
-    "start": "npm run build && node --env-file-if-exists=.env.local server/index.mjs"
+    "start": "npm run build && node --env-file-if-exists=.env.local server/index.mjs",
+    "build:creative-glass": "vite build --config vite.creative-glass.config.mjs"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",

@@ -846,16 +846,7 @@
     ];
     $('#app').innerHTML = `
       <div class="home-shell canva-home">
-        <header class="creative-product-nav" aria-label="Sheshat products">
-          <a class="creative-product-brand" href="/home" aria-label="Sheshat home"><img src="/sheshat-logo-transparent.webp" alt="Sheshat"></a>
-          <nav class="creative-product-switch" aria-label="Sheshat products">
-            <a href="/home">Classroom</a>
-            <a href="/creative/app/" class="active" aria-current="page">Creative</a>
-          </nav>
-          <div class="creative-product-actions">
-            <button class="creative-product-profile" data-action="nav-account" aria-label="Open profile">${icon('user','fill')}</button>
-          </div>
-        </header>
+        <div id="creativeProductGlassNav"></div>
         <div class="home-body">
         <aside class="home-rail" aria-label="Main navigation">
           <button class="rail-menu" aria-label="Toggle navigation">${icon('more')}</button>
@@ -932,6 +923,7 @@
         </div>
       </div>`;
     bindHome();
+    if (window.mountCreativeGlassNav) window.mountCreativeGlassNav();
     const wavesHost = $('.home-hero-waves');
     if (wavesHost && window.mountSlicedWaves) {
       state.cleanupSlicedWaves = window.mountSlicedWaves(wavesHost, {
