@@ -44,19 +44,6 @@
 }
 
 
-.workspace-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.workspace-bg .color-bends-container {
-  position: absolute;
-  inset: 0;
-}
-
 .app-frame {
   position: relative;
   z-index: 1;
@@ -2105,37 +2092,6 @@ textarea::placeholder {
   animation-name: home-enter;
 }
 
-.home-page::before {
-  content: "";
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  background-image: url("/guilloche-pattern.svg");
-  background-position: center top;
-  background-repeat: repeat;
-  background-size: 520px 320px;
-  opacity: 0.058;
-}
-
-.home-page::after {
-  content: "";
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  background-image: url("/classroom-guilloche-background.png");
-  background-position: 49% 49%;
-  background-repeat: no-repeat;
-  background-size: cover;
-  opacity: 0.18;
-  animation: classroom-engraving-drift 24s ease-in-out infinite alternate;
-}
-
-.home-page--motion-paused::after {
-  animation-play-state: paused;
-}
-
 .home-page > .home-topbar,
 .home-page > .home-main {
   position: relative;
@@ -2152,22 +2108,6 @@ textarea::placeholder {
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes classroom-engraving-drift {
-  0% {
-    background-position: 49% 49%;
-  }
-  100% {
-    background-position: 51% 51%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-page::after {
-    animation: none;
-    transform: none;
   }
 }
 
@@ -2818,16 +2758,6 @@ textarea::placeholder {
   color: var(--ink);
 }
 
-.home-page::before {
-  background-size: 420px 260px;
-  opacity: 0.018;
-}
-
-.home-page::after {
-  opacity: 0.095;
-  filter: saturate(0.74) contrast(0.92);
-}
-
 .home-page .glass-base,
 .home-page .glass-raised,
 .home-page .glass-floating {
@@ -3055,19 +2985,6 @@ textarea::placeholder {
 
 .worksheet-card__footer strong {
   font-size: 11px;
-}
-
-.home-page::before,
-.home-page::after {
-  content: none;
-}
-
-.home-heatwave {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
 }
 
 .home-create-magnetic {
@@ -3719,10 +3636,6 @@ textarea::placeholder {
   .question-meta,
   .question-prompt-label,
   .worksheet-title-block input {
-    display: none !important;
-  }
-
-  .workspace-bg {
     display: none !important;
   }
 

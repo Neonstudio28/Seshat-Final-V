@@ -48,16 +48,13 @@ import {
   User as ReUser,
 } from 'reicon-react'
 import './App.css'
-import Heatwave from './reactbits/Heatwave/Heatwave'
 import { SearchBar } from './components/rareui/SearchBar'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
-import SpectralTiles from './components/SpectralTiles/SpectralTiles'
 import { GlassLayer } from '@/components/liquid-glass/glass-layer'
 import { SoftPillButton } from './components/opensource/SoftPillButton'
 import { SpinLoader } from './components/opensource/SpinLoader'
 import Magnetic from './components/sona/Magnetic'
 import GlideSelect from './reactbits/GlideSelect/GlideSelect'
-import SquishSwitch from './reactbits/SquishSwitch/SquishSwitch'
 import StatusMark from './reactbits/StatusMark/StatusMark'
 import { MarketingPage, type MarketingPageKind } from './marketing/Marketing'
 import {
@@ -742,9 +739,6 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   return (
     <>
       <a className="skip-link" href="#worksheet-board">Skip to worksheet board</a>
-      <div className="workspace-bg" aria-hidden="true">
-        <SpectralTiles />
-      </div>
       <div className="app-frame app-frame--entered">
         <header className="topbar glass-base">
           <a className="brand-lockup brand-lockup--link" href="/home">
@@ -1116,7 +1110,6 @@ function HomeDashboard() {
   const [loading, setLoading] = useState(true)
   const [refreshError, setRefreshError] = useState('')
   const [accountOpen, setAccountOpen] = useState(false)
-  const [backgroundMotion, setBackgroundMotion] = useState(() => window.localStorage.getItem('sheshat.dashboard.background-motion') !== 'off')
   const [searchQuery, setSearchQuery] = useState('')
   const [gradeFilter, setGradeFilter] = useState('all')
   const [subjectFilter, setSubjectFilter] = useState('all')
@@ -1189,10 +1182,6 @@ function HomeDashboard() {
   }, [])
 
   useEffect(() => {
-    window.localStorage.setItem('sheshat.dashboard.background-motion', backgroundMotion ? 'on' : 'off')
-  }, [backgroundMotion])
-
-  useEffect(() => {
     if (!accountOpen) return
     const closeFromOutside = (event: PointerEvent) => {
       const account = accountMenuRef.current
@@ -1217,24 +1206,7 @@ function HomeDashboard() {
   }
 
   return (
-    <div className={`app-frame app-frame--entered home-page${backgroundMotion ? '' : ' home-page--motion-paused'}`}>
-      <div className="home-heatwave" aria-hidden="true">
-        <Heatwave
-          colors={['#4a3a9c', '#8eb2ea', '#6e8c3c', '#d6f2ef', '#f2d48c']}
-          source="bottom"
-          spacing={1}
-          spread={1}
-          heat={1}
-          speed={0.75}
-          grain={0.18}
-          fade={0.52}
-          opacity={0.42}
-          mouseInteraction
-          clickWave
-          paused={!backgroundMotion}
-          dpr={1.5}
-        />
-      </div>
+    <div className="app-frame app-frame--entered home-page">
       <header data-glass-host="" className="home-topbar home-liquid-topbar rounded-full">
         <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
         <GlassButton asChild pull={false} tint={0.2} className="home-brand-glass rounded-[16px]">
@@ -1260,23 +1232,6 @@ function HomeDashboard() {
             {accountOpen && (
               <section id="dashboard-account-menu" className="home-account-menu glass-floating" role="dialog" aria-label="Account and settings">
                 <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
-                <div className="home-account-menu__preference">
-                  <span><strong>Background movement</strong><small>Respects your reduced-motion setting</small></span>
-                  <SquishSwitch
-                    checked={backgroundMotion}
-                    onChange={setBackgroundMotion}
-                    ariaLabel="Toggle background movement"
-                    width={42}
-                    height={24}
-                    radius={12}
-                    trackColor="#e7e5e4"
-                    trackOnColor="#292524"
-                    thumbColor="#ffffff"
-                    thumbOnColor="#ffffff"
-                    speed={72}
-                    stretch={28}
-                  />
-                </div>
                 <button type="button" className="home-account-menu__signout" disabled><span>Sign out</span><small>Available when authentication is connected</small></button>
               </section>
             )}
