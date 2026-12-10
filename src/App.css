@@ -3336,6 +3336,344 @@ textarea::placeholder {
   font-size: 11px;
 }
 
+/* Dashboard overhaul: denser control-room layout over the Heatwave ground. */
+.home-main {
+  width: min(100%, 1240px);
+  padding-top: 44px;
+}
+
+.home-heading {
+  align-items: flex-end;
+  gap: 28px;
+  margin-bottom: 28px;
+}
+
+.home-heading h1 {
+  font-size: clamp(38px, 4.6vw, 54px);
+  letter-spacing: -0.052em;
+}
+
+.home-heading .home-stats {
+  max-width: none;
+  font-size: 13px;
+}
+
+.dashboard-kpis {
+  min-width: min(470px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dashboard-kpis article {
+  min-height: 92px;
+  padding: 15px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 14px 34px rgba(54, 93, 84, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(124%);
+  -webkit-backdrop-filter: blur(18px) saturate(124%);
+}
+
+.dashboard-kpis span {
+  color: var(--ink-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.dashboard-kpis strong {
+  margin-top: 8px;
+  color: var(--ink-strong);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-kpis small {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.dashboard-kpis .is-attention strong {
+  color: #9a4f21;
+}
+
+.dashboard-kpis .is-ready strong {
+  color: #287354;
+}
+
+.worksheet-controls {
+  margin-bottom: 34px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 24px;
+  grid-template-columns: minmax(300px, 1.1fr) auto auto;
+  background: rgba(255, 255, 255, 0.66);
+  box-shadow: 0 18px 42px rgba(54, 93, 84, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(126%);
+  -webkit-backdrop-filter: blur(20px) saturate(126%);
+}
+
+.worksheet-controls .rare-search {
+  width: 100%;
+  max-width: none;
+}
+
+.worksheet-controls .rare-search__input {
+  height: 44px;
+  border-color: rgba(54, 93, 84, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.worksheet-grid {
+  grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+  gap: 18px;
+}
+
+.worksheet-card {
+  min-height: 228px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr);
+  gap: 18px;
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 18px 42px rgba(54, 93, 84, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(124%);
+  -webkit-backdrop-filter: blur(18px) saturate(124%);
+}
+
+.worksheet-card:hover {
+  border-color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 24px 54px rgba(54, 93, 84, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+}
+
+.worksheet-card__sheet {
+  min-height: 198px;
+  border: 1px solid rgba(54, 93, 84, 0.11);
+  border-radius: 17px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 248, 245, 0.82));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 18px rgba(54, 93, 84, 0.07);
+}
+
+.worksheet-card__sheetbar {
+  height: 28px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(54, 93, 84, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(250, 250, 249, 0.78);
+}
+
+.worksheet-card__sheetbar span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(54, 93, 84, 0.2);
+}
+
+.worksheet-card__sheetbody {
+  padding: 16px 13px;
+}
+
+.worksheet-card__sheetbody small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.worksheet-card__sheetbody strong {
+  display: -webkit-box;
+  margin-top: 7px;
+  overflow: hidden;
+  color: var(--ink-strong);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.026em;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.worksheet-card__sheetbody i,
+.worksheet-card__sheetbody span {
+  display: block;
+  height: 5px;
+  margin-top: 10px;
+  border-radius: 99px;
+  background: rgba(86, 121, 111, 0.16);
+}
+
+.worksheet-card__sheetbody i {
+  width: 48%;
+  height: 3px;
+  margin-top: 13px;
+  background: rgba(54, 93, 84, 0.28);
+}
+
+.worksheet-card__sheetbody span {
+  width: 100%;
+}
+
+.worksheet-card__sheetbody span + span {
+  width: 82%;
+}
+
+.worksheet-card__sheetbody .is-short {
+  width: 56%;
+}
+
+.worksheet-card__content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.worksheet-card__state {
+  min-height: 25px;
+  padding: 0 9px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  color: #8a4b22;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  background: rgba(180, 83, 9, 0.1);
+}
+
+.worksheet-card__state--done {
+  color: #287354;
+  background: rgba(21, 128, 61, 0.11);
+}
+
+.worksheet-card__state--pending {
+  color: var(--ink-muted);
+  background: rgba(87, 102, 98, 0.1);
+}
+
+.worksheet-card__filemark {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--accent-strong);
+  background: rgba(86, 121, 111, 0.1);
+}
+
+.worksheet-card h2 {
+  margin: 14px 0 4px;
+  font-size: 20px;
+  line-height: 1.12;
+  white-space: normal;
+}
+
+.worksheet-card__scope {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.worksheet-card__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 16px;
+}
+
+.worksheet-card__metrics span {
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid rgba(54, 93, 84, 0.08);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 650;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+
+.worksheet-card--create {
+  min-height: 228px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink-strong);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.worksheet-card__createmark {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-strong);
+  background: rgba(86, 121, 111, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.worksheet-card--create strong {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.026em;
+}
+
+.worksheet-card--create small {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.worksheet-card--create:hover {
+  transform: translateY(-2px);
+}
+
+.worksheet-card__footer {
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid rgba(54, 93, 84, 0.09);
+}
+
+.worksheet-card__status strong {
+  font-size: 10px;
+}
+
+.home-empty {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 22px 54px rgba(54, 93, 84, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(126%);
+  -webkit-backdrop-filter: blur(20px) saturate(126%);
+}
+
+
 @media (max-width: 1260px) {
   .workspace-grid {
     grid-template-columns: 248px minmax(520px, 1fr) 300px;
@@ -3362,6 +3700,10 @@ textarea::placeholder {
 
   .worksheet-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-kpis {
+    min-width: 390px;
   }
 
   .workspace-grid {
@@ -3494,6 +3836,16 @@ textarea::placeholder {
     gap: 18px;
   }
 
+  .dashboard-kpis {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .worksheet-card {
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 14px;
+  }
+
   .home-account__identity {
     display: none;
   }
@@ -3527,7 +3879,12 @@ textarea::placeholder {
   }
 
   .worksheet-filters {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .worksheet-filters label > span {
+    font-size: 8px;
   }
 
   .worksheet-sort {
@@ -3543,6 +3900,34 @@ textarea::placeholder {
 
   .worksheet-sort select {
     width: 100%;
+  }
+
+  .dashboard-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .dashboard-kpis article {
+    min-height: 72px;
+    padding: 10px;
+    border-radius: 15px;
+  }
+
+  .dashboard-kpis strong {
+    margin-top: 5px;
+    font-size: 22px;
+  }
+
+  .dashboard-kpis small {
+    display: none;
+  }
+
+  .worksheet-card {
+    grid-template-columns: 1fr;
+  }
+
+  .worksheet-card__sheet {
+    min-height: 150px;
   }
 
   .landing-intro__actions {

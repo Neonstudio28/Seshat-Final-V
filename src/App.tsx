@@ -1082,29 +1082,46 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
   const snapshot = evaluateConstraints(record.workspace.worksheet, record.workspace.constraints)
   const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
   const satisfied = hasDraft ? snapshot.satisfiedCount : 0
+  const questionCount = record.workspace.worksheet.questions.length
+  const coverageTotal = snapshot.coverage.total
   const open = () => {
     void workspaceActions.openWorksheet(record.id)
     navigate(`/workspace/${record.id}`)
   }
   const status = !hasDraft ? 'pending' : satisfied === 4 ? 'done' : 'running'
+  const stateLabel = !hasDraft ? 'Draft' : satisfied === 4 ? 'Ready' : 'Needs attention'
   return (
     <button type="button" className="worksheet-card glass-raised" onClick={open}>
-      <div className="worksheet-card__topline">
-        <span className="eyebrow">Worksheet</span>
-        <span className="worksheet-card__filemark"><ReDocumentText size={16} weight="Outline" aria-hidden="true" /></span>
+      <div className="worksheet-card__sheet" aria-hidden="true">
+        <div className="worksheet-card__sheetbar"><span /><span /><span /></div>
+        <div className="worksheet-card__sheetbody">
+          <small>Independent practice</small>
+          <strong>{worksheetTitle(record)}</strong>
+          <i />
+          <span />
+          <span />
+          <span className="is-short" />
+        </div>
       </div>
-      <h2>{worksheetTitle(record)}</h2>
-      <div className="worksheet-card__meta">
-        <p><span>Grade</span> · {record.workspace.profile.grade}</p>
-        <p><span>Subject</span> · {record.workspace.profile.subject.trim() || 'General'}</p>
-      </div>
-      <div className="worksheet-card__divider" aria-hidden="true" />
-      <div className="worksheet-card__footer">
-        <span>{editedLabel(record.workspace.modifiedAt)}</span>
-        <span className="worksheet-card__status">
-          <StatusMark status={status} progress={satisfied / 4} size={15} strokeWidth={2.2} color="#b45309" doneColor="#15803d" strike={false} />
-          <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : 'Draft not started'}</strong>
-        </span>
+      <div className="worksheet-card__content">
+        <div className="worksheet-card__topline">
+          <span className={`worksheet-card__state worksheet-card__state--${status}`}>{stateLabel}</span>
+          <span className="worksheet-card__filemark"><ReDocumentText size={16} weight="Outline" aria-hidden="true" /></span>
+        </div>
+        <h2>{worksheetTitle(record)}</h2>
+        <p className="worksheet-card__scope">Grade {record.workspace.profile.grade} · {record.workspace.profile.subject.trim() || 'General'}</p>
+        <div className="worksheet-card__metrics" aria-label="Worksheet metrics">
+          <span>{questionCount} {questionCount === 1 ? 'question' : 'questions'}</span>
+          <span>{hasDraft ? `${snapshot.time.estimate.toFixed(1)} min` : 'No timing yet'}</span>
+          <span>{coverageTotal ? `${snapshot.coverage.hit.length}/${coverageTotal} standards` : 'No standards'}</span>
+        </div>
+        <div className="worksheet-card__footer">
+          <span>{editedLabel(record.workspace.modifiedAt)}</span>
+          <span className="worksheet-card__status">
+            <StatusMark status={status} progress={satisfied / 4} size={15} strokeWidth={2.2} color="#b45309" doneColor="#15803d" strike={false} />
+            <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks' : `${satisfied} of 4 checks` : 'Not started'}</strong>
+          </span>
+        </div>
       </div>
     </button>
   )
@@ -1250,7 +1267,14 @@ function HomeDashboard() {
       </header>
 
       <main className="home-main">
-        <div className="home-heading"><div><p className="eyebrow">Workspace</p><h1>Your worksheets</h1><p className="home-stats" aria-live="polite">{records.length} {records.length === 1 ? 'worksheet' : 'worksheets'} · {needsAttentionCount} need attention · {readyCount} ready</p></div></div>
+        <div className="home-heading">
+          <div><p className="eyebrow">Workspace</p><h1>Your worksheets</h1><p className="home-stats" aria-live="polite">A calm control room for every class handout.</p></div>
+          <div className="dashboard-kpis" aria-label="Worksheet summary">
+            <article><span>Total</span><strong>{records.length}</strong><small>{records.length === 1 ? 'worksheet' : 'worksheets'}</small></article>
+            <article className={needsAttentionCount ? 'is-attention' : ''}><span>Needs attention</span><strong>{needsAttentionCount}</strong><small>fit checks open</small></article>
+            <article className={readyCount ? 'is-ready' : ''}><span>Ready</span><strong>{readyCount}</strong><small>prepared to print</small></article>
+          </div>
+        </div>
         {refreshError && <p className="home-note" role="status">{refreshError}</p>}
         {loading && records.length === 0 ? <div className="home-empty glass-raised"><SpinLoader size="sm" label="Loading saved worksheets" className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
           <section className="home-empty glass-raised"><div className="home-empty__mark"><ReDocumentText size={22} weight="Outline" /></div><h2>No worksheets yet</h2><p>Create your first worksheet from classroom material and it will appear here.</p><Magnetic magneticIntensity={0.18} magneticRange={56}><SoftPillButton variant="dark" size="lg" onClick={createWorksheet}><ReAdd size={16} strokeWidth={2} /> Create first worksheet</SoftPillButton></Magnetic></section>
@@ -1282,7 +1306,14 @@ function HomeDashboard() {
                 <section className="worksheet-group" aria-labelledby="ready-heading"><div className="worksheet-group__heading"><h2 id="ready-heading">Ready to print</h2><span>{visibleReady.length}</span></div><div className="worksheet-grid">{visibleReady.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
               </div>
             ) : (
-              <section className="worksheet-grid" aria-label="Saved worksheets">{visibleRecords.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</section>
+              <section className="worksheet-grid" aria-label="Saved worksheets">
+                {visibleRecords.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}
+                <button type="button" className="worksheet-card worksheet-card--create glass-raised" onClick={createWorksheet}>
+                  <span className="worksheet-card__createmark"><ReAdd size={20} strokeWidth={2} aria-hidden="true" /></span>
+                  <strong>New worksheet</strong>
+                  <small>Start from source material</small>
+                </button>
+              </section>
             )}
           </>
         )}
