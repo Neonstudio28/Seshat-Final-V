@@ -4115,3 +4115,80 @@ textarea::placeholder {
   outline: 2px solid #1c1917;
   outline-offset: 2px;
 }
+
+
+/* Compact worksheet-health infographic. */
+.dashboard-kpis {
+  min-width: min(420px, 100%);
+  display: block;
+}
+
+.dashboard-infographic {
+  padding: 13px 15px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 14px 34px rgba(54, 93, 84, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(124%);
+  -webkit-backdrop-filter: blur(18px) saturate(124%);
+}
+
+.dashboard-infographic__bar {
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(54, 93, 84, 0.09);
+}
+
+.dashboard-infographic__bar span {
+  min-width: 0;
+  transition: width 260ms var(--motion-ease-out);
+}
+
+.dashboard-infographic__bar .is-attention {
+  background: linear-gradient(90deg, #c07a3c, #a45425);
+}
+
+.dashboard-infographic__bar .is-ready {
+  background: linear-gradient(90deg, #76a392, #287354);
+}
+
+.dashboard-infographic__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dashboard-infographic__stats span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.dashboard-infographic__stats strong {
+  color: var(--ink-strong);
+  font-size: 16px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-infographic__stats .is-attention strong {
+  color: #9a4f21;
+}
+
+.dashboard-infographic__stats .is-ready strong {
+  color: #287354;
+}
+
+@media (max-width: 760px) {
+  .dashboard-kpis {
+    width: 100%;
+    min-width: 0;
+  }
+}

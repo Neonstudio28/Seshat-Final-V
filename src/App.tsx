@@ -1283,9 +1283,17 @@ function HomeDashboard() {
         <div className="home-heading">
           <div><h1>Your worksheets</h1></div>
           <div className="dashboard-kpis" aria-label="Worksheet summary">
-            <article><span>Total</span><strong>{records.length}</strong><small>{records.length === 1 ? 'worksheet' : 'worksheets'}</small></article>
-            <article className={needsAttentionCount ? 'is-attention' : ''}><span>Needs attention</span><strong>{needsAttentionCount}</strong><small>fit checks open</small></article>
-            <article className={readyCount ? 'is-ready' : ''}><span>Ready</span><strong>{readyCount}</strong><small>prepared to print</small></article>
+            <div className="dashboard-infographic">
+              <div className="dashboard-infographic__bar" aria-hidden="true">
+                <span className="is-attention" style={{ width: `${(needsAttentionCount / Math.max(records.length, 1)) * 100}%` }} />
+                <span className="is-ready" style={{ width: `${(readyCount / Math.max(records.length, 1)) * 100}%` }} />
+              </div>
+              <div className="dashboard-infographic__stats">
+                <span><strong>{records.length}</strong> total</span>
+                <span className="is-attention"><strong>{needsAttentionCount}</strong> needs attention</span>
+                <span className="is-ready"><strong>{readyCount}</strong> ready</span>
+              </div>
+            </div>
           </div>
         </div>
         {refreshError && <p className="home-note" role="status">{refreshError}</p>}
