@@ -955,7 +955,8 @@
         perspective: 0.45,
         blur: 0.6,
         glow: 1,
-        position: 0.32,
+        ribbonHeight: 0.36,
+        position: 0.12,
         mouseInteraction: true,
         opacity: 0.72,
         lightMode: true
