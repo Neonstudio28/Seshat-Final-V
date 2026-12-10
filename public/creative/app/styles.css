@@ -1778,3 +1778,12 @@ button{font-family:inherit}
   position: relative;
   z-index: 20;
 }
+
+/* Keep the tab track clear: the glass belongs to the travelling lens, not a frosted pill. */
+.creative-product-switch {
+  border-color: transparent;
+  background: rgba(0,0,0,.045);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
