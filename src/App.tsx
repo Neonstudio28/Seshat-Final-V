@@ -56,6 +56,7 @@ import './App.css'
 import Heatwave from './reactbits/Heatwave/Heatwave'
 import { SearchBar } from './components/rareui/SearchBar'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { GlassLayer } from '@/components/liquid-glass/glass-layer'
 import { SoftPillButton } from './components/opensource/SoftPillButton'
 import { SpinLoader } from './components/opensource/SpinLoader'
@@ -1140,6 +1141,7 @@ function HomeDashboard() {
   const [sortBy, setSortBy] = useState<DashboardSort>('last-edited')
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const [viewMode, setViewMode] = useState<DashboardViewMode>('rectangles')
+  const [productView, setProductView] = useState<'classroom' | 'creative'>('classroom')
   const [, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
   const accountMenuRef = useRef<HTMLDivElement>(null)
   const sortMenuRef = useRef<HTMLDivElement>(null)
@@ -1271,10 +1273,21 @@ function HomeDashboard() {
         <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
           <img className="brand-wordmark" src="/sheshat-logo-transparent.webp" alt="Sheshat home" />
         </a>
-        <nav className="home-product-switch" aria-label="Sheshat products">
-          <a href="/home" aria-current="page" className="is-active" onClick={(event) => handleInternalLink(event, '/home')}>Classroom</a>
-          <a href="/creative/app/">Creative</a>
-        </nav>
+        <GlassTabs
+          aria-label="Sheshat products"
+          value={productView}
+          onValueChange={(value) => {
+            setProductView(value)
+            if (value === 'creative') window.setTimeout(() => { window.location.href = '/creative/app/' }, 260)
+          }}
+          options={[
+            { value: 'classroom', label: 'Classroom' },
+            { value: 'creative', label: 'Creative' },
+          ]}
+          size="md"
+          highlightClassName="bg-white/90"
+          className="home-product-switch-glass"
+        />
         <div className="home-topbar__actions">
           <GlassButton size="md" pull={false} className="home-topbar__create" onClick={createWorksheet} aria-label="New worksheet" icon={<ReAdd strokeWidth={2} />} iconPosition="start"><span>New worksheet</span></GlassButton>
           <div className="home-account" ref={accountMenuRef}>
