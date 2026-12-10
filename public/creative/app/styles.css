@@ -1787,3 +1787,13 @@ button{font-family:inherit}
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+
+/* Keep inactive tabs legible over the waves without frosting the glass. */
+.creative-product-switch [role="radio"] {
+  color: #243a35;
+  font-weight: 720;
+  text-shadow: 0 1px 8px rgba(255,255,255,.78), 0 0 2px rgba(255,255,255,.9);
+}
+.creative-product-switch[data-glass-traveling] [role="radio"][aria-checked="true"] {
+  color: #4c5c57;
+}
