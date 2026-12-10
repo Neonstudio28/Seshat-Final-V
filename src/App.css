@@ -2732,6 +2732,14 @@ textarea::placeholder {
   color: var(--ink);
 }
 
+.home-heatwave {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .home-page .glass-base,
 .home-page .glass-raised,
 .home-page .glass-floating {

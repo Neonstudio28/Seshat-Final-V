@@ -46,6 +46,7 @@ import {
   User as ReUser,
 } from 'reicon-react'
 import './App.css'
+import Heatwave from './reactbits/Heatwave/Heatwave'
 import { SearchBar } from './components/rareui/SearchBar'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassLayer } from '@/components/liquid-glass/glass-layer'
@@ -1211,6 +1212,24 @@ function HomeDashboard() {
 
   return (
     <div className="app-frame app-frame--entered home-page">
+      <div className="home-heatwave" aria-hidden="true">
+        <Heatwave
+          colors={['#d9e6df', '#8faea2', '#56796f', '#365d54', '#d0a24c']}
+          source="bottom"
+          spacing={1}
+          spread={1}
+          heat={1.18}
+          speed={0.72}
+          sharpness={1.45}
+          fill={0.08}
+          haze={0.08}
+          grain={0.1}
+          fade={0.34}
+          opacity={0.72}
+          mouseInteraction={false}
+          clickWave={false}
+        />
+      </div>
       <header data-glass-host="" className="home-topbar home-liquid-topbar rounded-full">
         <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
         <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
