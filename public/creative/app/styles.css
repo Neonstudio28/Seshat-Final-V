@@ -1685,23 +1685,6 @@ button{font-family:inherit}
   align-items: center;
   gap: 8px;
 }
-.creative-product-create {
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid rgba(255,255,255,.62);
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #24443b;
-  background: rgba(255,255,255,.58);
-  box-shadow: 0 6px 16px rgba(54,93,84,.07), inset 0 1px 0 rgba(255,255,255,.74);
-  font-size: 13px;
-  font-weight: 650;
-  backdrop-filter: blur(16px) saturate(126%);
-  -webkit-backdrop-filter: blur(16px) saturate(126%);
-}
-.creative-product-create .icon { width: 16px; height: 16px; }
 .creative-product-profile {
   width: 40px;
   height: 40px;
@@ -1729,6 +1712,4 @@ button{font-family:inherit}
   .creative-product-nav { height: 64px; margin: 8px; padding: 6px 8px; gap: 8px; }
   .creative-product-brand img { width: 94px; }
   .creative-product-switch { display: none; }
-  .creative-product-create span { display: none; }
-  .creative-product-create { width: 40px; padding: 0; justify-content: center; }
 }

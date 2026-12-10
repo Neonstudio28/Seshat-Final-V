@@ -852,7 +852,6 @@
             <a href="/creative/app/" class="active" aria-current="page">Creative</a>
           </nav>
           <div class="creative-product-actions">
-            <a class="creative-product-create" href="/home?new=1">${icon('plus')}<span>New worksheet</span></a>
             <button class="creative-product-profile" data-action="nav-account" aria-label="Open profile"><span>S</span></button>
           </div>
         </header>
