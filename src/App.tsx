@@ -1098,7 +1098,6 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
       <div className="worksheet-card__content">
         <div className="worksheet-card__topline">
           <span className="worksheet-card__headingmeta"><span className="eyebrow">Worksheet</span><span className={`worksheet-card__state worksheet-card__state--${status}`}>{stateLabel}</span></span>
-          <span className="worksheet-card__filemark"><ReDocumentText size={16} weight="Outline" aria-hidden="true" /></span>
         </div>
         <h2>{worksheetTitle(record)}</h2>
         <div className="worksheet-card__meta">
