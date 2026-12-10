@@ -52,7 +52,6 @@ import Heatwave from './reactbits/Heatwave/Heatwave'
 import { SearchBar } from './components/rareui/SearchBar'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import SpectralTiles from './components/SpectralTiles/SpectralTiles'
-import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassLayer } from '@/components/liquid-glass/glass-layer'
 import { SoftPillButton } from './components/opensource/SoftPillButton'
 import { SpinLoader } from './components/opensource/SpinLoader'
@@ -1236,7 +1235,8 @@ function HomeDashboard() {
           dpr={1.5}
         />
       </div>
-      <GlassCard live blur={3} tint={0.18} className="home-topbar home-liquid-topbar rounded-full" role="banner">
+      <header data-glass-host="" className="home-topbar home-liquid-topbar rounded-full">
+        <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
         <GlassButton asChild pull={false} tint={0.2} className="home-brand-glass rounded-[16px]">
           <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
             <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
@@ -1282,7 +1282,7 @@ function HomeDashboard() {
             )}
           </div>
         </div>
-      </GlassCard>
+      </header>
 
       <main className="home-main">
         <div className="home-heading"><div><p className="eyebrow">Workspace</p><h1>Your worksheets</h1><p className="home-stats" aria-live="polite">{records.length} {records.length === 1 ? 'worksheet' : 'worksheets'} · {needsAttentionCount} need attention · {readyCount} ready</p></div></div>
