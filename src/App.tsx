@@ -1281,7 +1281,7 @@ function HomeDashboard() {
 
       <main className="home-main">
         <div className="home-heading">
-          <div><p className="eyebrow">Workspace</p><h1>Your worksheets</h1><p className="home-stats" aria-live="polite">A calm control room for every class handout.</p></div>
+          <div><h1>Your worksheets</h1></div>
           <div className="dashboard-kpis" aria-label="Worksheet summary">
             <article><span>Total</span><strong>{records.length}</strong><small>{records.length === 1 ? 'worksheet' : 'worksheets'}</small></article>
             <article className={needsAttentionCount ? 'is-attention' : ''}><span>Needs attention</span><strong>{needsAttentionCount}</strong><small>fit checks open</small></article>
