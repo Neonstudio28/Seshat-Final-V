@@ -41,10 +41,8 @@ import {
 } from 'lucide-react'
 import {
   Add as ReAdd,
-  ChevronDown as ReChevronDown,
   DocumentText as ReDocumentText,
   SearchNormal as ReSearchNormal,
-  Setting as ReSetting,
   User as ReUser,
 } from 'reicon-react'
 import './App.css'
@@ -1221,13 +1219,7 @@ function HomeDashboard() {
         <div className="home-topbar__actions">
           <GlassButton size="md" pull={false} className="home-topbar__create" onClick={createWorksheet} aria-label="New worksheet" icon={<ReAdd strokeWidth={2} />} iconPosition="start"><span>New worksheet</span></GlassButton>
           <div className="home-account" ref={accountMenuRef}>
-            <GlassButton asChild pull={false} className="home-account__identity" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}>
-              <button type="button">
-                <span><strong>Teacher workspace</strong><small>teacher@example.com</small></span>
-                <ReChevronDown size={14} weight="Outline" aria-hidden="true" />
-              </button>
-            </GlassButton>
-            <GlassButton size="md" pull={false} className="home-account__settings w-10 !px-0" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><ReSetting weight="Outline" /></GlassButton>
+            <GlassButton size="md" pull={false} className="home-account__profile-button" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><ReUser size={18} weight="Outline" /></GlassButton>
             {accountOpen && (
               <section id="dashboard-account-menu" className="home-account-menu glass-floating" role="dialog" aria-label="Account and settings">
                 <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
