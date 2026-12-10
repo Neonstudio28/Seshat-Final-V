@@ -46,7 +46,7 @@ import {
   List as ReList,
   RowHorizontal as ReRowHorizontal,
   SearchNormal as ReSearchNormal,
-  Sort as ReSort,
+  Setting2 as ReSetting2,
   User as ReUser,
 } from 'reicon-react'
 import './App.css'
@@ -1305,30 +1305,31 @@ function HomeDashboard() {
                 <label><span>Status</span><GlideSelect value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | DashboardStatus)} options={[{ value: 'all', label: 'All statuses' }, { value: 'needs-attention', label: 'Needs attention' }, { value: 'ready', label: 'Ready' }]} ariaLabel="Filter by status" size="lg" menuWidth={190} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
               </div>
               <div className="worksheet-sort">
-                <div className="worksheet-view" aria-label="Worksheet display mode">
-                  <span>Display</span>
-                  <div className="worksheet-view__options" role="group" aria-label="Worksheet display mode">
-                    {[
-                      { value: 'rectangles', label: 'Rectangle cards', icon: <ReRowHorizontal size={17} weight="Outline" /> },
-                      { value: 'squares', label: 'Square grid', icon: <ReGrid size={17} weight="Outline" /> },
-                      { value: 'list', label: 'List', icon: <ReList size={17} weight="Outline" /> },
-                    ].map((option) => (
-                      <button key={option.value} type="button" title={option.label} aria-label={option.label} aria-pressed={viewMode === option.value} className={viewMode === option.value ? 'is-selected' : ''} onClick={() => setViewMode(option.value as DashboardViewMode)}>{option.icon}</button>
-                    ))}
-                  </div>
-                </div>
                 <div className="worksheet-sort__control" ref={sortMenuRef}>
-                  <span>Sort</span>
-                  <button type="button" className="worksheet-sort__button" aria-label={`Sort worksheets by ${{ 'last-edited': 'last edited', grade: 'grade', status: 'status' }[sortBy]}`} aria-expanded={sortMenuOpen} aria-controls="worksheet-sort-menu" onClick={() => setSortMenuOpen((open) => !open)}><ReSort size={19} weight="Outline" /></button>
+                  <span>Display</span>
+                  <button type="button" className="worksheet-sort__button" aria-label="Worksheet display and sort options" aria-expanded={sortMenuOpen} aria-controls="worksheet-display-menu" onClick={() => setSortMenuOpen((open) => !open)}><ReSetting2 size={19} weight="Outline" /></button>
                   {sortMenuOpen && (
-                    <div id="worksheet-sort-menu" className="worksheet-sort-menu" role="menu" aria-label="Sort worksheets">
-                      {[
-                        { value: 'last-edited', label: 'Last edited' },
-                        { value: 'grade', label: 'Grade' },
-                        { value: 'status', label: 'Status' },
-                      ].map((option) => (
-                        <button key={option.value} type="button" role="menuitemradio" aria-checked={sortBy === option.value} className={sortBy === option.value ? 'is-selected' : ''} onClick={() => { setSortBy(option.value as DashboardSort); setSortMenuOpen(false) }}>{option.label}</button>
-                      ))}
+                    <div id="worksheet-display-menu" className="worksheet-sort-menu worksheet-display-menu" role="menu" aria-label="Worksheet display and sort options">
+                      <div className="worksheet-display-menu__section" role="group" aria-label="Display mode">
+                        <span>Display</span>
+                        {[
+                          { value: 'rectangles', label: 'Rectangle cards', icon: <ReRowHorizontal size={16} weight="Outline" /> },
+                          { value: 'squares', label: 'Square grid', icon: <ReGrid size={16} weight="Outline" /> },
+                          { value: 'list', label: 'List', icon: <ReList size={16} weight="Outline" /> },
+                        ].map((option) => (
+                          <button key={option.value} type="button" role="menuitemradio" aria-checked={viewMode === option.value} className={viewMode === option.value ? 'is-selected' : ''} onClick={() => { setViewMode(option.value as DashboardViewMode); setSortMenuOpen(false) }}>{option.icon}<span>{option.label}</span></button>
+                        ))}
+                      </div>
+                      <div className="worksheet-display-menu__section" role="group" aria-label="Sort worksheets">
+                        <span>Sort</span>
+                        {[
+                          { value: 'last-edited', label: 'Last edited' },
+                          { value: 'grade', label: 'Grade' },
+                          { value: 'status', label: 'Status' },
+                        ].map((option) => (
+                          <button key={option.value} type="button" role="menuitemradio" aria-checked={sortBy === option.value} className={sortBy === option.value ? 'is-selected' : ''} onClick={() => { setSortBy(option.value as DashboardSort); setSortMenuOpen(false) }}><span>{option.label}</span></button>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
