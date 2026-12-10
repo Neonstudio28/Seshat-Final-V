@@ -41,7 +41,7 @@ const MousePointer2 = Cursor
 const ScanEye = EyeScan
 import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
-import Lightfall from './Lightfall/Lightfall'
+import Prism from './Prism/Prism'
 import SlicedWaves from './SlicedWaves/SlicedWaves'
 import CountUp from './ReactBits/CountUp/CountUp'
 import DecryptedText from './ReactBits/DecryptedText/DecryptedText'
@@ -158,7 +158,7 @@ function AccentText({ children }: { children: ReactNode }) {
     <GradientText
       colors={['#385f4d', '#52715a', '#23362c']}
       animationSpeed={9}
-      scale={2.2}
+      scale={2.8}
       yoyo={false}
       glow={0.04}
     >
@@ -337,29 +337,22 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
         </div>
         <div className="marketing-footer__word" aria-hidden="true"><img src="/marketing/sheshat-footer-mark.webp" alt="" /></div>
         <div className="marketing-footer__beam" aria-hidden="true">
-          <Lightfall
-            colors={['#d8a843', '#d8a843', '#d8a843', '#6f8f78', '#173f35']}
-            backgroundColor="#d8a843"
-            speed={0.3}
-            streakCount={3}
-            streakWidth={0.9}
-            streakLength={1}
-            density={0.35}
-            twinkle={0.12}
-            zoom={3}
-            backgroundGlow={0.24}
-            headGlow={0.65}
-            depth={0.24}
-            bloom={0.58}
+          <Prism
+            animationType="rotate"
+            timeScale={0.35}
+            height={3.5}
+            baseWidth={5.5}
+            scale={2.2}
+            hueShift={0}
+            colorFrequency={0.85}
+            colors={['#d8a843', '#d8a843', '#6f8f78', '#173f35']}
             glow={0.9}
-            opacity={1}
-            fade={0.5}
+            saturation={1.05}
+            noise={0.03}
+            offset={{ y: 32 }}
+            interactive
+            resolution={0.5}
             lightMode
-            mouseInteraction
-            mouseStrength={0.22}
-            mouseRadius={0.38}
-            lens={0.18}
-            holdToWarp={false}
           />
         </div>
       </footer>
