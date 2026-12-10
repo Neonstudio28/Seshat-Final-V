@@ -41,9 +41,12 @@ import {
 } from 'lucide-react'
 import {
   Add as ReAdd,
+  Cpu as ReCpu,
   DocumentText as ReDocumentText,
   Grid as ReGrid,
   List as ReList,
+  Lock as ReLock,
+  Palette as RePalette,
   RowHorizontal as ReRowHorizontal,
   SearchNormal as ReSearchNormal,
   Setting2 as ReSetting2,
@@ -1275,6 +1278,12 @@ function HomeDashboard() {
             {accountOpen && (
               <section id="dashboard-account-menu" className="home-account-menu glass-floating" role="dialog" aria-label="Account and settings">
                 <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
+                <div className="home-account-menu__options" aria-label="Workspace options">
+                  <button type="button" onClick={() => { setAccountOpen(false); createWorksheet() }}><ReAdd size={16} weight="Outline" /><span>New worksheet<small>Start a blank workspace</small></span></button>
+                  <a href="/creative/app/" onClick={() => setAccountOpen(false)}><RePalette size={16} weight="Outline" /><span>Creative suite<small>Open the design studio</small></span></a>
+                  <a href="/webmcp" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/webmcp') }}><ReCpu size={16} weight="Outline" /><span>WebMCP tools<small>How agents edit worksheets</small></span></a>
+                  <a href="/privacy" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/privacy') }}><ReLock size={16} weight="Outline" /><span>Privacy and data<small>Local-first storage model</small></span></a>
+                </div>
                 <button type="button" className="home-account-menu__signout" disabled><span>Sign out</span><small>Available when authentication is connected</small></button>
               </section>
             )}

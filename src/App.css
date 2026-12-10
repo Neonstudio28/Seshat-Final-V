@@ -4340,3 +4340,64 @@ textarea::placeholder {
 .worksheet-display-menu button svg {
   flex: 0 0 auto;
 }
+
+
+/* Account menu workspace shortcuts. */
+.home-account-menu__options {
+  display: grid;
+  gap: 3px;
+  margin: 12px 0;
+  padding: 12px 0;
+  border-top: 1px solid rgba(54, 93, 84, 0.1);
+  border-bottom: 1px solid rgba(54, 93, 84, 0.1);
+}
+
+.home-account-menu__options a,
+.home-account-menu__options button {
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-strong);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.home-account-menu__options a:hover,
+.home-account-menu__options button:hover,
+.home-account-menu__options a:focus-visible,
+.home-account-menu__options button:focus-visible {
+  background: rgba(54, 93, 84, 0.07);
+  outline: none;
+}
+
+.home-account-menu__options svg {
+  flex: 0 0 auto;
+  color: var(--accent-strong);
+}
+
+.home-account-menu__options a > span,
+.home-account-menu__options button > span {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-account-menu__options small {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
