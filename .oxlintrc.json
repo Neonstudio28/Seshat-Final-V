@@ -18,7 +18,6 @@
     "public/creative/app/**",
     "src/marketing/GradientBlinds/**",
     "src/marketing/Lightfall/**",
-    "src/components/liquid-glass/**",
-    "src/components/ColorBends/**"
+    "src/components/liquid-glass/**"
   ]
 }

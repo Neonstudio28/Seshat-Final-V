@@ -51,7 +51,7 @@ import './App.css'
 import Heatwave from './reactbits/Heatwave/Heatwave'
 import { SearchBar } from './components/rareui/SearchBar'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
-import ColorBends from './components/ColorBends/ColorBends'
+import SpectralTiles from './components/SpectralTiles/SpectralTiles'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { SoftPillButton } from './components/opensource/SoftPillButton'
 import { SpinLoader } from './components/opensource/SpinLoader'
@@ -508,7 +508,6 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     [],
   )
   const demoSeedRequested = useRef(false)
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   const snapshot = useMemo(() => evaluateConstraints(state.worksheet, state.constraints), [state.constraints, state.worksheet])
 
   const nextAnnouncement = useMemo(() => {
@@ -744,21 +743,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     <>
       <a className="skip-link" href="#worksheet-board">Skip to worksheet board</a>
       <div className="workspace-bg" aria-hidden="true">
-        <ColorBends
-          colors={['#6f8f78', '#d8a843', '#365d54', '#f3efe4']}
-          rotation={104}
-          speed={reduceMotion ? 0 : 0.14}
-          scale={1.18}
-          frequency={0.86}
-          warpStrength={0.72}
-          mouseInfluence={0}
-          noise={0.08}
-          parallax={0}
-          iterations={2}
-          intensity={1.22}
-          bandWidth={5.4}
-          transparent
-        />
+        <SpectralTiles />
       </div>
       <div className="app-frame app-frame--entered">
         <header className="topbar glass-base">

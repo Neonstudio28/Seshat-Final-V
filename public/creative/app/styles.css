@@ -1284,7 +1284,6 @@ button{font-family:inherit}
  linear-gradient(rgba(255,255,255,0) 0%,rgba(255,255,255,.04) 9.5%,#fff 94%),
  linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.42)),
  linear-gradient(90deg,#00c4cc 0%,#6f00ff 100%)}
-.hero-pill{position:absolute;right:24px;top:18px;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(139,61,255,.5);background:rgba(255,255,255,.62);color:var(--canva-purple);font-size:13px;font-weight:650;backdrop-filter:blur(10px)}
 .home-hero h1{margin:24px 0 18px;text-align:center;font-size:clamp(25px,3vw,38px);line-height:1.18;letter-spacing:-.035em;font-weight:650;color:#0f1015}
 .home-hero h1 span{font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.32em;font-weight:500;color:#111;letter-spacing:-.05em}
 .hero-tabs{display:flex;align-items:center;gap:8px;margin-bottom:26px}
@@ -1504,14 +1503,6 @@ button{font-family:inherit}
   .home-hero {
     height: 326px;
     padding-top: 58px;
-  }
-
-  .hero-pill {
-    top: 10px;
-    right: 10px;
-    height: 30px;
-    padding: 0 10px;
-    font-size: 10px;
   }
 
   .home-hero h1 {
