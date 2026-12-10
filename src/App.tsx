@@ -1248,6 +1248,13 @@ function HomeDashboard() {
     navigate(`/workspace/${id}`)
   }
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('new') !== '1') return
+    window.history.replaceState(null, '', '/home')
+    createWorksheet()
+  }, [])
+
   return (
     <div className="app-frame app-frame--entered home-page">
       <div className="home-heatwave" aria-hidden="true">

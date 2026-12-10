@@ -845,6 +845,18 @@
     ];
     $('#app').innerHTML = `
       <div class="home-shell canva-home">
+        <header class="creative-product-nav" aria-label="Sheshat products">
+          <a class="creative-product-brand" href="/home" aria-label="Sheshat home"><img src="/sheshat-logo-transparent.webp" alt="Sheshat"></a>
+          <nav class="creative-product-switch" aria-label="Sheshat products">
+            <a href="/home">Classroom</a>
+            <a href="/creative/app/" class="active" aria-current="page">Creative</a>
+          </nav>
+          <div class="creative-product-actions">
+            <a class="creative-product-create" href="/home?new=1">${icon('plus')}<span>New worksheet</span></a>
+            <button class="creative-product-profile" data-action="nav-account" aria-label="Open profile"><span>S</span></button>
+          </div>
+        </header>
+        <div class="home-body">
         <aside class="home-rail" aria-label="Main navigation">
           <button class="rail-menu" aria-label="Toggle navigation">${icon('more')}</button>
           <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
@@ -917,6 +929,7 @@
             </section>
           </div>
         </main>
+        </div>
       </div>`;
     bindHome();
     const wavesHost = $('.home-hero-waves');
