@@ -4192,3 +4192,115 @@ textarea::placeholder {
     min-width: 0;
   }
 }
+
+
+/* Worksheet display-mode switcher and layouts. */
+.worksheet-view {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+.worksheet-view > span {
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.worksheet-view__options {
+  height: 42px;
+  padding: 3px;
+  border: 1px solid rgba(54, 93, 84, 0.11);
+  border-radius: 999px;
+  display: flex;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.76);
+}
+
+.worksheet-view__options button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 180ms var(--motion-ease-out), background-color 180ms var(--motion-ease-out), box-shadow 180ms var(--motion-ease-out);
+}
+
+.worksheet-view__options button:hover,
+.worksheet-view__options button:focus-visible {
+  color: var(--ink-strong);
+  outline: none;
+}
+
+.worksheet-view__options button.is-selected {
+  color: var(--accent-strong);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 12px rgba(54, 93, 84, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.worksheet-grid--squares {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+.worksheet-grid--squares .worksheet-card {
+  min-height: 0;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.worksheet-grid--squares .worksheet-card__sheet {
+  min-height: 168px;
+}
+
+.worksheet-grid--list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.worksheet-grid--list .worksheet-card {
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: 17px;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 13px;
+  align-items: center;
+}
+
+.worksheet-grid--list .worksheet-card__sheet {
+  min-height: 86px;
+  border-radius: 11px;
+}
+
+.worksheet-grid--list .worksheet-card h2 {
+  margin-top: 7px;
+  font-size: 17px;
+}
+
+.worksheet-grid--list .worksheet-card__meta,
+.worksheet-grid--list .worksheet-card__metrics,
+.worksheet-grid--list .worksheet-card__footer {
+  margin-top: 6px;
+}
+
+@media (max-width: 760px) {
+  .worksheet-sort {
+    align-items: flex-end;
+    flex-direction: row;
+  }
+
+  .worksheet-grid--squares,
+  .worksheet-grid--list {
+    grid-template-columns: 1fr;
+  }
+
+  .worksheet-grid--list .worksheet-card {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+}

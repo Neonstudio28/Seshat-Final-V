@@ -42,6 +42,9 @@ import {
 import {
   Add as ReAdd,
   DocumentText as ReDocumentText,
+  Grid as ReGrid,
+  List as ReList,
+  RowHorizontal as ReRowHorizontal,
   SearchNormal as ReSearchNormal,
   Sort as ReSort,
   User as ReUser,
@@ -1070,6 +1073,7 @@ function worksheetTitle(record: WorksheetRecord) {
 
 type DashboardStatus = 'needs-attention' | 'ready'
 type DashboardSort = 'last-edited' | 'grade' | 'status'
+type DashboardViewMode = 'rectangles' | 'squares' | 'list'
 
 function worksheetDashboardStatus(record: WorksheetRecord): DashboardStatus {
   const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
@@ -1132,6 +1136,7 @@ function HomeDashboard() {
   const [statusFilter, setStatusFilter] = useState<'all' | DashboardStatus>('all')
   const [sortBy, setSortBy] = useState<DashboardSort>('last-edited')
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
+  const [viewMode, setViewMode] = useState<DashboardViewMode>('rectangles')
   const [, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
   const accountMenuRef = useRef<HTMLDivElement>(null)
   const sortMenuRef = useRef<HTMLDivElement>(null)
@@ -1300,6 +1305,18 @@ function HomeDashboard() {
                 <label><span>Status</span><GlideSelect value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | DashboardStatus)} options={[{ value: 'all', label: 'All statuses' }, { value: 'needs-attention', label: 'Needs attention' }, { value: 'ready', label: 'Ready' }]} ariaLabel="Filter by status" size="lg" menuWidth={190} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
               </div>
               <div className="worksheet-sort">
+                <div className="worksheet-view" aria-label="Worksheet display mode">
+                  <span>Display</span>
+                  <div className="worksheet-view__options" role="group" aria-label="Worksheet display mode">
+                    {[
+                      { value: 'rectangles', label: 'Rectangle cards', icon: <ReRowHorizontal size={17} weight="Outline" /> },
+                      { value: 'squares', label: 'Square grid', icon: <ReGrid size={17} weight="Outline" /> },
+                      { value: 'list', label: 'List', icon: <ReList size={17} weight="Outline" /> },
+                    ].map((option) => (
+                      <button key={option.value} type="button" title={option.label} aria-label={option.label} aria-pressed={viewMode === option.value} className={viewMode === option.value ? 'is-selected' : ''} onClick={() => setViewMode(option.value as DashboardViewMode)}>{option.icon}</button>
+                    ))}
+                  </div>
+                </div>
                 <div className="worksheet-sort__control" ref={sortMenuRef}>
                   <span>Sort</span>
                   <button type="button" className="worksheet-sort__button" aria-label={`Sort worksheets by ${{ 'last-edited': 'last edited', grade: 'grade', status: 'status' }[sortBy]}`} aria-expanded={sortMenuOpen} aria-controls="worksheet-sort-menu" onClick={() => setSortMenuOpen((open) => !open)}><ReSort size={19} weight="Outline" /></button>
@@ -1321,11 +1338,11 @@ function HomeDashboard() {
               <section className="home-empty home-empty--filtered glass-raised"><div className="home-empty__mark"><ReSearchNormal size={20} weight="Outline" /></div><h2>No matching worksheets</h2><p>Adjust the search or filters to see more of your saved work.</p><SoftPillButton variant="light" size="md" onClick={() => { setSearchQuery(''); setGradeFilter('all'); setSubjectFilter('all'); setStatusFilter('all') }}>Clear filters</SoftPillButton></section>
             ) : showGroupedSections ? (
               <div className="worksheet-groups">
-                <section className="worksheet-group" aria-labelledby="needs-attention-heading"><div className="worksheet-group__heading"><h2 id="needs-attention-heading">Needs attention</h2><span>{visibleNeedsAttention.length}</span></div><div className="worksheet-grid">{visibleNeedsAttention.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
-                <section className="worksheet-group" aria-labelledby="ready-heading"><div className="worksheet-group__heading"><h2 id="ready-heading">Ready to print</h2><span>{visibleReady.length}</span></div><div className="worksheet-grid">{visibleReady.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
+                <section className="worksheet-group" aria-labelledby="needs-attention-heading"><div className="worksheet-group__heading"><h2 id="needs-attention-heading">Needs attention</h2><span>{visibleNeedsAttention.length}</span></div><div className={`worksheet-grid worksheet-grid--${viewMode}`}>{visibleNeedsAttention.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
+                <section className="worksheet-group" aria-labelledby="ready-heading"><div className="worksheet-group__heading"><h2 id="ready-heading">Ready to print</h2><span>{visibleReady.length}</span></div><div className={`worksheet-grid worksheet-grid--${viewMode}`}>{visibleReady.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
               </div>
             ) : (
-              <section className="worksheet-grid" aria-label="Saved worksheets">
+              <section className={`worksheet-grid worksheet-grid--${viewMode}`} aria-label="Saved worksheets">
                 {visibleRecords.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}
               </section>
             )}
