@@ -1837,3 +1837,48 @@ button{font-family:inherit}
   color: #253630;
   font-weight: 600;
 }
+
+/* Readability pass for quick-create actions. */
+.quick-strip {
+  height: 148px;
+  padding-top: 12px;
+}
+.quick-item {
+  width: 108px;
+  height: 122px;
+}
+.quick-icon {
+  width: 50px;
+  height: 50px;
+  color: #17251f;
+  background: rgba(255,255,255,.62);
+}
+.quick-icon .icon {
+  width: 23px;
+  height: 23px;
+}
+.quick-item em {
+  color: #14211c;
+  font-size: 12px;
+  font-weight: 680;
+  letter-spacing: -.005em;
+  text-shadow: 0 1px 4px rgba(255,255,255,.9);
+}
+
+/* Stronger glyph/label sizing for desktop readability. */
+.quick-icon {
+  width: 52px;
+  height: 52px;
+  color: #101c17;
+}
+.quick-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+.quick-icon .reicon svg [stroke] {
+  stroke-width: 1.8 !important;
+}
+.quick-item em {
+  font-size: 13px;
+  font-weight: 700;
+}
