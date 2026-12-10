@@ -1140,8 +1140,6 @@ function HomeDashboard() {
     record,
     status: worksheetDashboardStatus(record),
   })), [records])
-  const readyCount = dashboardRecords.filter((item) => item.status === 'ready').length
-  const needsAttentionCount = dashboardRecords.length - readyCount
   const gradeOptions = useMemo(() => Array.from(new Set(records.map((record) => record.workspace.profile.grade))).sort((left, right) => left - right), [records])
   const subjectOptions = useMemo(() => Array.from(new Set(records.map((record) => record.workspace.profile.subject.trim()).filter(Boolean))).sort((left, right) => left.localeCompare(right)), [records])
   const visibleRecords = useMemo(() => {
@@ -1282,19 +1280,6 @@ function HomeDashboard() {
       <main className="home-main">
         <div className="home-heading">
           <div><h1>Your worksheets</h1></div>
-          <div className="dashboard-kpis" aria-label="Worksheet summary">
-            <div className="dashboard-infographic">
-              <div className="dashboard-infographic__bar" aria-hidden="true">
-                <span className="is-attention" style={{ width: `${(needsAttentionCount / Math.max(records.length, 1)) * 100}%` }} />
-                <span className="is-ready" style={{ width: `${(readyCount / Math.max(records.length, 1)) * 100}%` }} />
-              </div>
-              <div className="dashboard-infographic__stats">
-                <span><strong>{records.length}</strong> total</span>
-                <span className="is-attention"><strong>{needsAttentionCount}</strong> needs attention</span>
-                <span className="is-ready"><strong>{readyCount}</strong> ready</span>
-              </div>
-            </div>
-          </div>
         </div>
         {refreshError && <p className="home-note" role="status">{refreshError}</p>}
         {loading && records.length === 0 ? <div className="home-empty glass-raised"><SpinLoader size="sm" label="Loading saved worksheets" className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
