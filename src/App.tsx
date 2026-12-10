@@ -1308,11 +1308,6 @@ function HomeDashboard() {
             ) : (
               <section className="worksheet-grid" aria-label="Saved worksheets">
                 {visibleRecords.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}
-                <button type="button" className="worksheet-card worksheet-card--create glass-raised" onClick={createWorksheet}>
-                  <span className="worksheet-card__createmark"><ReAdd size={20} strokeWidth={2} aria-hidden="true" /></span>
-                  <strong>New worksheet</strong>
-                  <small>Start from source material</small>
-                </button>
               </section>
             )}
           </>

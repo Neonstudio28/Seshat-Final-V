@@ -3616,45 +3616,6 @@ textarea::placeholder {
 }
 
 
-.worksheet-card--create {
-  min-height: 228px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 8px;
-  color: var(--ink-strong);
-  text-align: center;
-  background: rgba(255, 255, 255, 0.48);
-}
-
-.worksheet-card__createmark {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 6px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  color: var(--accent-strong);
-  background: rgba(86, 121, 111, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-.worksheet-card--create strong {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.026em;
-}
-
-.worksheet-card--create small {
-  color: var(--ink-muted);
-  font-size: 11px;
-}
-
-.worksheet-card--create:hover {
-  transform: translateY(-2px);
-}
-
 .worksheet-card__footer {
   margin-top: auto;
   padding-top: 13px;
