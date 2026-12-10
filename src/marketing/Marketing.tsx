@@ -339,17 +339,14 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
         <div className="marketing-footer__beam" aria-hidden="true">
           <Prism
             animationType="rotate"
-            timeScale={0.35}
+            timeScale={0.5}
             height={3.5}
             baseWidth={5.5}
-            scale={2.2}
+            scale={4}
             hueShift={0}
-            colorFrequency={0.85}
-            colors={['#d8a843', '#d8a843', '#6f8f78', '#173f35']}
-            glow={0.9}
-            saturation={1.05}
-            noise={0.03}
-            offset={{ y: 32 }}
+            colorFrequency={1}
+            glow={1}
+            offset={{ y: 20 }}
             interactive
             resolution={0.5}
             lightMode
