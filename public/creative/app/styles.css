@@ -1797,3 +1797,43 @@ button{font-family:inherit}
 .creative-product-switch[data-glass-traveling] [role="radio"][aria-checked="true"] {
   color: #4c5c57;
 }
+
+/* Apple-quiet quick actions: real Reicon marks inside clear glass, not candy tiles. */
+.quick-icon {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 9px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 999px;
+  color: #263a35;
+  background: rgba(255,255,255,.42);
+  box-shadow: 0 8px 20px rgba(54,93,84,.08), inset 0 1px 0 rgba(255,255,255,.86), inset 0 -1px 0 rgba(255,255,255,.22);
+  backdrop-filter: blur(18px) saturate(142%);
+  -webkit-backdrop-filter: blur(18px) saturate(142%);
+  transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.quick-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+.quick-icon .icon svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.5;
+}
+.quick-item:hover {
+  background: transparent;
+}
+.quick-item:hover .quick-icon {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,.88);
+  background: rgba(255,255,255,.58);
+  box-shadow: 0 12px 26px rgba(54,93,84,.12), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.28);
+}
+.quick-item:active .quick-icon {
+  transform: translateY(0) scale(.97);
+}
+.quick-item em {
+  color: #253630;
+  font-weight: 600;
+}
