@@ -338,20 +338,20 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
         <div className="marketing-footer__word" aria-hidden="true"><img src="/marketing/sheshat-footer-mark.webp" alt="" /></div>
         <div className="marketing-footer__beam" aria-hidden="true">
           <Lightfall
-            colors={['#ffc65f', '#ff7b45', '#e7492e', '#5548e8', '#273bdc']}
-            backgroundColor="#ffc65f"
+            colors={['#d8a843', '#d8a843', '#d8a843', '#6f8f78', '#173f35']}
+            backgroundColor="#d8a843"
             speed={0.3}
-            streakCount={12}
-            streakWidth={2.2}
-            streakLength={1.55}
-            density={1.15}
+            streakCount={3}
+            streakWidth={0.9}
+            streakLength={1}
+            density={0.35}
             twinkle={0.12}
-            zoom={2.35}
-            backgroundGlow={0.55}
+            zoom={3}
+            backgroundGlow={0.24}
             headGlow={0.65}
             depth={0.24}
             bloom={0.58}
-            glow={1.45}
+            glow={0.9}
             opacity={1}
             fade={0.5}
             lightMode
