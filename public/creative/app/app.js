@@ -956,7 +956,7 @@
         blur: 0.6,
         glow: 1,
         ribbonHeight: 0.36,
-        position: 0.18,
+        position: 0.24,
         mouseInteraction: true,
         opacity: 0.72,
         lightMode: true
