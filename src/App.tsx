@@ -1307,7 +1307,6 @@ function HomeDashboard() {
                 <label><span>Status</span><GlideSelect value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | DashboardStatus)} options={[{ value: 'all', label: 'All statuses' }, { value: 'needs-attention', label: 'Needs attention' }, { value: 'ready', label: 'Ready' }]} ariaLabel="Filter by status" size="lg" menuWidth={190} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
               </div>
               <div className="worksheet-sort">
-                <span>{visibleRecords.length === records.length ? `${records.length} shown` : `${visibleRecords.length} of ${records.length}`}</span>
                 <div className="worksheet-sort__control" ref={sortMenuRef}>
                   <span>Sort</span>
                   <button type="button" className="worksheet-sort__button" aria-label={`Sort worksheets by ${{ 'last-edited': 'last edited', grade: 'grade', status: 'status' }[sortBy]}`} aria-expanded={sortMenuOpen} aria-controls="worksheet-sort-menu" onClick={() => setSortMenuOpen((open) => !open)}><ReSort size={19} weight="Outline" /></button>
