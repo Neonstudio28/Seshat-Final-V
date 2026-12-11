@@ -301,7 +301,6 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
           </div>
         </nav>
         <div className="marketing-nav__actions">
-          <Link href="/home" className="button-text">Dashboard</Link>
           <Link href="/home" className="button-arrow">Open workspace <ArrowUpRight size={15} /></Link>
           <button type="button" ref={menuButtonRef} className="marketing-menu" aria-expanded={menuOpen} aria-controls="marketing-links" aria-label="Toggle navigation" onClick={() => setMenuOpen((open) => !open)}>
             <span /><span />
