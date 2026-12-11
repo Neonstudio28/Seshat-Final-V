@@ -101,7 +101,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   creative: {
     title: 'Creative suite · Included with Sheshat',
-    description: 'A browser-based creative suite for presentations, classroom visuals, documents, exports, and editable design assets.',
+    description: 'A creative suite for presentations, classroom visuals, documents, exports, and editable design assets.',
   },
   demo: {
     title: 'Demo · Sheshat',
@@ -109,7 +109,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   privacy: {
     title: 'Privacy · Sheshat',
-    description: 'Classroom source material stays in browser storage unless a teacher configures a server-side model key.',
+    description: 'Classroom source material stays bounded, generation is explicitly controlled, and worksheet state is not publicly enumerable.',
   },
   about: {
     title: 'About · Sheshat',
@@ -149,19 +149,6 @@ function AnimatedLead({ text, className = '' }: { text: string; className?: stri
   return <p className={className}>{text}</p>
 }
 
-function AnimatedProof({ text }: { text: string }) {
-  return (
-    <ShinyText
-      text={text}
-      color="#6c6961"
-      shineColor="#171613"
-      trigger="view"
-      speed={3.8}
-      shineWidth={34}
-      softness={0.9}
-    />
-  )
-}
 
 function AnimatedToolName({ tool, animateOn = 'hover' }: { tool: string; animateOn?: 'view' | 'hover' }) {
   return (
@@ -465,7 +452,6 @@ function Hero({
   compact = false,
   primary = { href: '/home', label: 'Open workspace' },
   secondary = { href: '/demo', label: 'Try the interactive demo' },
-  proof = ['Runs in your browser', 'No account required', 'Teacher-controlled source material'],
 }: {
   title: string
   lead: string
@@ -474,7 +460,6 @@ function Hero({
   compact?: boolean
   primary?: { href: string; label: string }
   secondary?: { href: string; label: string }
-  proof?: string[]
 }) {
   return (
     <section className={`marketing-hero ${compact ? 'marketing-hero--compact' : ''}`}>
@@ -489,7 +474,6 @@ function Hero({
               : <Link href={primary.href} className="button-arrow">{primary.label} <ArrowRight size={15} /></Link>}
             <Link href={secondary.href} className="button-text">{secondary.label}</Link>
           </div>
-          {!compact ? <p className="hero-proof">{proof.map((item) => <span key={item}><AnimatedProof text={item} /></span>)}</p> : null}
         </div>
         {children}
       </div>
@@ -802,10 +786,10 @@ function OverviewPage() {
             <AuroraGround dark className="hpl-security__ground" />
             <div className="hpl-security__content">
               <h2>Bounded by default.</h2>
-              <p>Classroom material stays in browser storage, server keys stay server-side, and worksheet state never becomes a public index.</p>
+              <p>Classroom material stays bounded, generation is explicitly controlled, and worksheet state never becomes a public index.</p>
               <div className="hpl-security__grid">
-                <article><Database size={21} /><h3>Local by default</h3><p>Development state persists through the loopback API; browser-only deployments use browser storage.</p></article>
-                <article><LockKeyhole size={21} /><h3>Keys stay sealed</h3><p>A Gemini key remains in server configuration and is never written to browser storage or worksheet records.</p></article>
+                <article><Database size={21} /><h3>Private worksheets</h3><p>Worksheet drafts reopen in the workspace without making classroom material publicly enumerable.</p></article>
+                <article><LockKeyhole size={21} /><h3>Controlled generation</h3><p>AI generation is enabled only through explicit deployment configuration and otherwise uses the clearly labeled fallback.</p></article>
                 <article><ShieldCheck size={21} /><h3>Explicit generation</h3><p>Without configuration or valid structured output, Sheshat names the fallback or fails closed.</p></article>
                 <article><Eye size={21} /><h3>No public index</h3><p>Classroom source material and answers are never exposed through an enumerable worksheet list.</p></article>
               </div>
@@ -957,7 +941,7 @@ function WebmcpPage() {
           <article data-reveal>
             <LockKeyhole size={21} />
             <h3>Local API boundaries</h3>
-            <p>The development API accepts loopback hosts and local browser origins, requires JSON mutation bodies, limits request size and duration, and returns typed JSON errors.</p>
+            <p>The API accepts approved origins, requires JSON mutation bodies, limits request size and duration, and returns typed JSON errors.</p>
           </article>
         </div>
       </Section>
@@ -977,10 +961,9 @@ function CreativePage() {
     <>
       <Hero
         title="Creative suite, included with Sheshat."
-        lead="A browser-based design studio for class visuals, presentations, document covers, and export-ready creative assets — opened directly in the browser."
+        lead="A design studio for class visuals, presentations, document covers, and export-ready creative assets — opened directly in the browser."
         primary={{ href: '/creative/app/', label: 'Launch creative suite' }}
         secondary={{ href: '/demo', label: 'See the teaching workflow' }}
-        proof={['Projects stay in your browser', 'No account required', 'PNG, SVG, and PDF export']}
         ground={(
           <div className="marketing-hero__ground creative-waves" aria-hidden="true">
             <SlicedWaves
@@ -1014,7 +997,7 @@ function CreativePage() {
 
       <Section className="marketing-section--white">
         <SectionHeading title="A complete design studio, without a hosted account." align="center">
-          The Creative suite starts with production-ready formats and keeps project files in browser storage, so teachers can create, return, revise, and export from the same machine.
+          The Creative suite starts with production-ready formats, so teachers can create, return, revise, and export without a separate design account.
         </SectionHeading>
         <div className="creative-capability-grid">
           <article className="creative-capability" data-reveal>
@@ -1042,13 +1025,13 @@ function CreativePage() {
 
       <Section className="marketing-section--showcase">
         <SectionHeading title="Templates, stock assets, and original graphics in one start screen." align="center">
-          The home surface shown below is the actual Creative suite interface, including format search, template discovery, project history, and in-browser project storage.
+          The home surface shown below is the actual Creative suite interface, including format search, template discovery, project history, and reopenable projects.
         </SectionHeading>
         <div className="showcase-shot" data-reveal>
           <ProductShot
             src="/marketing/creative-home-real.webp"
             label="Creative suite / start"
-            alt="Actual Creative suite start screen with create formats, template categories, and in-browser project storage"
+            alt="Actual Creative suite start screen with create formats, template categories, and reopenable projects"
           />
         </div>
         <div className="spec-strip" data-ui="true">
@@ -1065,7 +1048,7 @@ function CreativePage() {
           <div className="prose-list">
             <article>
               <h3>Project state stays on the machine</h3>
-              <p>Projects persist in browser storage and can be reopened from project URLs. That keeps early classroom drafts, student examples, and internal school assets off a third-party design service by default.</p>
+              <p>Projects can be reopened from project URLs. Early classroom drafts, student examples, and internal school assets do not require a third-party design account.</p>
             </article>
             <article>
               <h3>Real exports leave the editor</h3>
@@ -1082,11 +1065,11 @@ function CreativePage() {
           <dl>
             <div><dt>Runtime</dt><dd>Static browser application</dd></div>
             <div><dt>Canvas engine</dt><dd>Fabric.js multi-page editor</dd></div>
-            <div><dt>Storage</dt><dd>Browser-local project persistence</dd></div>
+            <div><dt>Projects</dt><dd>Reopenable project files</dd></div>
             <div><dt>Exports</dt><dd>PNG, JPG, SVG, PDF, and project file</dd></div>
             <div><dt>Brand</dt><dd>Creative suite</dd></div>
           </dl>
-          <a className="button-arrow creative-system-card__button" href="/creative/app/">Open the local studio <ArrowRight size={15} /></a>
+          <a className="button-arrow creative-system-card__button" href="/creative/app/">Open Creative suite <ArrowRight size={15} /></a>
         </div>
       </Section>
 
@@ -1203,19 +1186,19 @@ function PrivacyPage() {
         title="Classroom material stays deliberately bounded."
         primary={{ href: '/home', label: 'Open workspace' }}
         secondary={{ href: '/webmcp', label: 'Read WebMCP model' }}
-        lead="Sheshat is designed so teachers can see what is stored locally, what is sent to a model only when configured, and what never becomes enumerable."
+        lead="Sheshat is designed so teachers can see what stays private, when generation is configured, and what never becomes enumerable."
       />
       <Section className="marketing-section--white">
         <div className="privacy-grid">
           <article data-reveal>
             <Database size={21} />
-            <h3>Local persistence</h3>
-            <p>Local development stores worksheet state in SQLite through the loopback API. Browser-only deployments use local browser storage because serverless functions do not provide durable SQLite.</p>
+            <h3>Private worksheets</h3>
+            <p>Worksheet drafts are not publicly listed or indexed. Teachers open the worksheets they know about and control what is shared.</p>
           </article>
           <article data-reveal>
             <Server size={21} />
-            <h3>Server-side keys</h3>
-            <p>A Gemini key stays in server configuration. It is never written to localStorage or SQLite, and generation is disabled unless the operator explicitly enables it.</p>
+            <h3>Controlled generation</h3>
+            <p>AI generation is enabled only through explicit deployment configuration. If it is unavailable, Sheshat names the fallback instead of pretending a model ran.</p>
           </article>
           <article data-reveal>
             <ScanEye size={21} />
@@ -1246,7 +1229,7 @@ function PrivacyPage() {
         <div className="security-list" data-reveal>
           <h2>Operational guardrails already in the app</h2>
           <div>
-            <span><Check size={15} /> Loopback-only local API hosts and origins</span>
+            <span><Check size={15} /> Approved API hosts and origins</span>
             <span><Check size={15} /> JSON-only mutation bodies</span>
             <span><Check size={15} /> Request size and duration limits</span>
             <span><Check size={15} /> Typed JSON errors for malformed requests</span>
@@ -1281,7 +1264,7 @@ const infoPages: Record<InfoPageKind, {
     cards: [
       { title: 'Teacher review is required', body: 'Sheshat assists with drafting and revision. A teacher or school reviewer remains responsible for accuracy, appropriateness, and final classroom use.' },
       { title: 'Use permitted material', body: 'Only upload or paste source material you are allowed to use in your classroom or organization.' },
-      { title: 'Model access is explicit', body: 'AI generation runs only through the configured deployment path. Browser storage does not by itself send classroom material to a model provider.' },
+      { title: 'Model access is explicit', body: 'AI generation runs only through explicit deployment configuration; classroom material is not sent to a model provider unless generation is enabled.' },
       { title: 'Provided as-is', body: 'The current product is supplied without a warranty. Schools should evaluate it before relying on it in production classroom workflows.' },
     ],
   },
@@ -1290,7 +1273,7 @@ const infoPages: Record<InfoPageKind, {
     lead: 'A concise product changelog for the current worksheet workspace, demo, WebMCP surface, and Creative suite.',
     cards: [
       { title: 'Guided interactive demo', body: 'The demo now embeds the real seeded workspace with Make it fit, Swap a question, and Reset controls that mutate live board state.', href: '/demo', linkLabel: 'Try the demo' },
-      { title: 'Creative suite included', body: 'Creative now includes a local Fabric.js studio, templates, multi-page editing, and document export paths.', href: '/creative', linkLabel: 'See Creative' },
+      { title: 'Creative suite included', body: 'Creative now includes a Fabric.js studio, templates, multi-page editing, and document export paths.', href: '/creative', linkLabel: 'See Creative' },
       { title: 'Workspace display modes', body: 'The teacher dashboard supports rectangle cards, square-grid cards, compact list mode, and grouped sorting controls.', href: '/home', linkLabel: 'Open workspace' },
       { title: 'WebMCP tool surface', body: 'Registered browser tools expose visible worksheet state, stable question mutations, print output, and verification loops to compatible agents.', href: '/webmcp', linkLabel: 'Read WebMCP' },
     ],
@@ -1301,14 +1284,14 @@ const infoPages: Record<InfoPageKind, {
     cards: [
       { title: 'Why the demo is a real workspace', body: 'A credible worksheet product demo should expose live state, real constraints, and reversible actions rather than a video or static mockup.', href: '/demo', linkLabel: 'Open the demo' },
       { title: 'WebMCP makes agent work inspectable', body: 'Browser tools need stable identifiers and visible state so a teacher can see what changed instead of trusting a hidden automation layer.', href: '/webmcp', linkLabel: 'Read the model' },
-      { title: 'Creative suite covers the artifacts around class', body: 'Worksheets often become slides, covers, posters, and printable classroom material, so Sheshat includes a local editor for those outputs.', href: '/creative', linkLabel: 'Explore Creative' },
+      { title: 'Creative suite covers the artifacts around class', body: 'Worksheets often become slides, covers, posters, and printable classroom material, so Sheshat includes an editor for those outputs.', href: '/creative', linkLabel: 'Explore Creative' },
     ],
   },
   contact: {
     title: 'Contact Sheshat.',
     lead: 'Reach out about classroom pilots, product questions, worksheet workflows, or the included Creative suite.',
     cards: [
-      { title: 'Product questions', body: 'Ask about the worksheet board, fit checks, WebMCP tools, browser storage model, or Creative suite scope.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20contact', linkLabel: 'Email Sheshat' },
+      { title: 'Product questions', body: 'Ask about the worksheet board, fit checks, WebMCP tools, privacy model, or Creative suite scope.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20contact', linkLabel: 'Email Sheshat' },
       { title: 'Classroom pilots', body: 'Share the grade, subject, and worksheet workflow you want to test so the product can be evaluated against real classroom constraints.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20classroom%20pilot', linkLabel: 'Ask about a pilot' },
       { title: 'Try before writing', body: 'The seeded demo uses the real workspace and can be reset at any time, so you can inspect the product loop first.', href: '/demo', linkLabel: 'Open demo' },
     ],
@@ -1320,7 +1303,7 @@ const infoPages: Record<InfoPageKind, {
       { title: 'Workspace support', body: 'Send a worksheet workspace issue with the visible board state, browser, and the action you expected Sheshat to take.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20support', linkLabel: 'Email support' },
       { title: 'WebMCP troubleshooting', body: 'Check which tools are registered, what browser support is required, and how agent mutations stay visible.', href: '/webmcp', linkLabel: 'Read WebMCP' },
       { title: 'Demo help', body: 'Reset the seeded workspace or open it full size when you want a clean deterministic starting board.', href: '/demo', linkLabel: 'Open demo' },
-      { title: 'Privacy questions', body: 'Review the browser storage model and the exact boundary for configured model generation.', href: '/privacy', linkLabel: 'Read privacy' },
+      { title: 'Privacy questions', body: 'Review the privacy model and the exact boundary for configured generation.', href: '/privacy', linkLabel: 'Read privacy' },
     ],
   },
 }

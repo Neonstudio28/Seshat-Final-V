@@ -819,8 +819,7 @@ export const workspaceActions = {
     try {
       let sourceAnalysis = analyzeSourceMaterial(source)
       let worksheet
-      let generationMode = 'Gemini'
-      let generationModel = ''
+      let generationMode = 'AI generation'
       let extractedVisionText = ''
       try {
         const generated = await generateWorksheetFromModel({
@@ -830,7 +829,6 @@ export const workspaceActions = {
         }, modelTimeoutMs)
         ensureGenerationIsCurrent(operation)
         worksheet = generated.worksheet
-        generationModel = generated.model
         extractedVisionText = generated.sourceEvidence.join('\n').slice(0, 12_000)
         if (source.kind === 'image' && extractedVisionText) {
           sourceAnalysis = analyzeSourceMaterial({
@@ -845,7 +843,7 @@ export const workspaceActions = {
           generationMode = 'offline demo template'
           worksheet = createDraftWorksheet(profile, source, nextConstraints.standards)
         } else {
-          throw new Error(modelError.message || 'Gemini generation failed. Please try again.')
+          throw new Error(modelError.message || 'AI generation failed. Please try again.')
         }
       }
       worksheet.questions.forEach((question) => assertQuestionContent(question))
@@ -864,16 +862,16 @@ export const workspaceActions = {
         hasDraft: true,
         lastError: '',
         lastAgentMessage:
-          `Drafted six ${grounded ? 'source-grounded' : 'topic-guided'} questions with ${generationMode}${generationModel ? ` (${generationModel})` : ''}. ${needsAttention === 0 ? 'All checks are satisfied.' : `${needsAttention} ${needsAttention === 1 ? 'check needs' : 'checks need'} attention.`}`,
+          `Drafted six ${grounded ? 'source-grounded' : 'topic-guided'} questions with ${generationMode}. ${needsAttention === 0 ? 'All checks are satisfied.' : `${needsAttention} ${needsAttention === 1 ? 'check needs' : 'checks need'} attention.`}`,
         activity: withActivity(
           current,
           activity(
             actor,
-            generationMode === 'Gemini'
-              ? 'Generated source-grounded draft with Gemini'
+            generationMode === 'AI generation'
+              ? 'Generated source-grounded draft with AI'
               : grounded
-                ? 'Generated source-grounded local fallback'
-                : 'Generated topic-guided local fallback',
+                ? 'Generated source-grounded offline fallback'
+                : 'Generated topic-guided offline fallback',
             `${sourceAnalysis.focus.join(', ')} · ${needsAttention} ${needsAttention === 1 ? 'check needs' : 'checks need'} attention`,
           ),
         ),
@@ -975,9 +973,8 @@ export const workspaceActions = {
     try {
       let replacement: Question
       let generationMode = strategy === 'deterministic'
-        ? 'recording-safe local generation'
-        : 'Gemini'
-      let generationModel = ''
+        ? 'recording-safe generation'
+        : 'AI generation'
       if (strategy === 'deterministic') {
         replacement = assertQuestionContent(
           generateReplacementQuestion(currentQuestion, cleanedReason),
@@ -994,8 +991,7 @@ export const workspaceActions = {
           }, modelTimeoutMs)
           ensureGenerationIsCurrent(operation)
           replacement = assertQuestionContent(generated.question, cleanedReason)
-          generationModel = generated.model
-        } catch (error) {
+          } catch (error) {
           ensureGenerationIsCurrent(operation)
           const modelError = error as Error & { code?: string }
           if (modelError.code === 'MODEL_NOT_CONFIGURED') {
@@ -1005,7 +1001,7 @@ export const workspaceActions = {
               cleanedReason,
             )
           } else {
-            throw new Error(modelError.message || 'Gemini replacement failed. Please try again.')
+            throw new Error(modelError.message || 'AI replacement failed. Please try again.')
           }
         }
       }
@@ -1026,7 +1022,7 @@ export const workspaceActions = {
             updatedAt: new Date().toISOString(),
           },
           lastError: '',
-          lastAgentMessage: `Swapped Question ${index + 1} with ${generationMode}${generationModel ? ` (${generationModel})` : ''} for a ${wantsDecimals ? 'decimal' : 'source'}-focused ${QUESTION_TYPE_LABELS[replacement.type].toLowerCase()} item.`,
+          lastAgentMessage: `Swapped Question ${index + 1} with ${generationMode} for a ${wantsDecimals ? 'decimal' : 'source'}-focused ${QUESTION_TYPE_LABELS[replacement.type].toLowerCase()} item.`,
           activity: withActivity(
             current,
             activity(

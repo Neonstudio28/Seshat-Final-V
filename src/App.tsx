@@ -896,7 +896,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                       </div>
                       {hasImages && (
                         <label className="field source-transcript-field">
-                          <span>Gemini vision extraction <small>optional review</small></span>
+                          <span>Image text extraction <small>optional review</small></span>
                           <textarea
                             value={state.source.extractedText ?? ''}
                             onChange={(event) => {
@@ -904,7 +904,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                               workspaceActions.updateSourceTranscript(event.target.value)
                             }}
                             rows={5}
-                            placeholder="Generated after Gemini reads the image(s); optionally add teacher notes here…"
+                            placeholder="Generated after image analysis; optionally add teacher notes here…"
                           />
                         </label>
                       )}
@@ -1324,7 +1324,7 @@ function HomeDashboard() {
                   <button type="button" onClick={() => { setAccountOpen(false); createWorksheet() }}><ReAdd size={16} weight="Outline" /><span>New worksheet<small>Start a blank workspace</small></span></button>
                   <a href="/creative/app/" onClick={() => setAccountOpen(false)}><RePalette size={16} weight="Outline" /><span>Creative suite<small>Open the design studio</small></span></a>
                   <a href="/webmcp" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/webmcp') }}><ReCpu size={16} weight="Outline" /><span>WebMCP tools<small>How agents edit worksheets</small></span></a>
-                  <a href="/privacy" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/privacy') }}><ReLock size={16} weight="Outline" /><span>Privacy and data<small>Storage and privacy</small></span></a>
+                  <a href="/privacy" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/privacy') }}><ReLock size={16} weight="Outline" /><span>Privacy and data<small>Data controls</small></span></a>
                 </div>
                 <button type="button" className="home-account-menu__signout" disabled><span>Sign out</span><small>Available when authentication is connected</small></button>
               </section>

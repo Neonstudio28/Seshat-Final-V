@@ -385,7 +385,7 @@
     else state.projects.unshift(state.project);
     persistProjects();
     const saveState = $('#saveState');
-    if (saveState) saveState.innerHTML = '<span class="dot"></span> Saved locally';
+    if (saveState) saveState.innerHTML = '<span class="dot"></span> Saved';
   }
 
 
@@ -929,12 +929,12 @@
               <div class="home-section-head"><h2>Design, edit and export</h2></div>
               <div class="capability-grid">
                 ${[
-                  ['image','Editable photos','Free local stock and uploads'],
+                  ['image','Editable photos','Free stock and uploads'],
                   ['text','Text and brand','Fonts, styles and color kits'],
                   ['elements','Elements','Shapes, charts, frames and grids'],
                   ['download','Exports','PNG, JPG, SVG, PDF and project files'],
                   ['pages','Multi-page','Duplicate, reorder and present pages'],
-                  ['save','Autosave','Private local browser storage']
+                  ['save','Autosave','Reopens automatically']
                 ].map(([ic,t,d])=>`<button class="capability-card" data-action="new-project" data-type="presentation">${icon(ic)}<strong>${t}</strong><span>${d}</span></button>`).join('')}
               </div>
             </section>
@@ -1090,7 +1090,7 @@
       const recentRow = $('#homeRecentRow');
       if (recentRow) {
         const projectMatches = state.projects.slice(0, 10).filter(p => !q || `${p.title} ${p.type}`.toLowerCase().includes(q));
-        recentRow.innerHTML = projectMatches.length ? projectMatches.map(projectCard).join('') : `<div class="empty-state" style="min-width:320px"><strong>No matching designs</strong><p>Your locally saved designs will appear here.</p></div>`;
+        recentRow.innerHTML = projectMatches.length ? projectMatches.map(projectCard).join('') : `<div class="empty-state" style="min-width:320px"><strong>No matching designs</strong><p>Your saved designs will appear here.</p></div>`;
       }
     };
   }
@@ -1099,7 +1099,7 @@
     showModal('Custom size', `
       <div class="tool-row"><label>Width</label><input id="customW" type="number" value="1080" min="100" max="5000"></div>
       <div class="tool-row"><label>Height</label><input id="customH" type="number" value="1080" min="100" max="5000"></div>
-      <div class="panel-note">Custom designs use pixels and are saved locally like any other Sheshat project.</div>
+      <div class="panel-note">Custom designs use pixels and are saved like any other Sheshat project.</div>
     `, `<button class="btn secondary" data-close-modal>Cancel</button><button class="btn primary" id="createCustom">Create design</button>`);
     $('#createCustom').onclick = () => {
       const w = clamp(parseInt($('#customW').value || '1080', 10), 100, 5000);
@@ -1178,7 +1178,7 @@
         <div class="dropdown-wrap"><button class="editor-menu-btn editing-btn" data-menu="view">${icon('draw')} Editing ${icon('chev')}</button></div>
         <button class="editor-icon-btn history-btn" id="undoTop" data-action="undo" title="Undo" aria-label="Undo">${icon('undo')}</button>
         <button class="editor-icon-btn history-btn" id="redoTop" data-action="redo" title="Redo" aria-label="Redo">${icon('redo')}</button>
-        <button class="editor-save-cloud" title="All changes saved locally" aria-label="All changes saved locally">${icon('save')}</button>
+        <button class="editor-save-cloud" title="All changes saved" aria-label="All changes saved">${icon('save')}</button>
       </div>
       <input class="design-title-input" id="designTitle" value="${esc(state.project.title || 'Untitled design')}" aria-label="Design title">
       <div class="editor-top-actions">
@@ -1595,7 +1595,7 @@
   function openTranslateModal() {
     showModal('Translate design', `
       <div class="tool-row"><label>Language</label><select id="translateLanguage"><option value="es">Spanish</option><option value="fr">French</option><option value="hi">Hindi</option></select></div>
-      <p class="panel-note">Uses a small local phrase dictionary for common design copy. Proper machine translation requires an external service.</p>`, `<button class="btn secondary" id="cancelTranslate">Cancel</button><button class="btn primary" id="applyTranslate">Translate</button>`);
+      <p class="panel-note">Uses a small phrase dictionary for common design copy. Proper machine translation requires an external service.</p>`, `<button class="btn secondary" id="cancelTranslate">Cancel</button><button class="btn primary" id="applyTranslate">Translate</button>`);
     $('#cancelTranslate').onclick = closeModal;
     $('#applyTranslate').onclick = () => { translateDesignText($('#translateLanguage').value); closeModal(); };
   }
@@ -1622,7 +1622,7 @@
       const stage = $('#canvasStage'); if (stage) stage.classList.toggle('show-grid', state.showGrid);
       toast(state.showGrid ? 'Rulers and guides on' : 'Rulers and guides off');
     }
-    if (action === 'offline') toast('Already available offline in this local browser');
+    if (action === 'offline') toast('Already available offline');
     if (action === 'star-project') {
       state.project.starred = !state.project.starred;
       saveProject(true); toast(state.project.starred ? 'Design starred' : 'Design unstarred');
@@ -1648,7 +1648,7 @@
     }
     if (action === 'translate-design') { openTranslateModal(); return; }
     if (action === 'transform-doc') { resizeProject('doc'); toast('Transformed into Doc'); return; }
-    if (action === 'resize-upgrade') { toast('All resize features are unlocked locally'); return; }
+    if (action === 'resize-upgrade') { toast('All resize features are unlocked'); return; }
     if (action === 'resize-type') resizeProject(data.type);
     if (action === 'toggle-grid') {
       state.showGrid = !state.showGrid;
@@ -1712,7 +1712,7 @@
   }
 
   function deleteProject() {
-    if (!confirm('Delete this design from local storage?')) return;
+    if (!confirm('Delete this design?')) return;
     state.projects = state.projects.filter(p => p.id !== state.project.id);
     persistProjects();
     renderHome();
@@ -1860,8 +1860,8 @@
     if (cat === 'tables' || cat === 'sheets' || cat === 'grids') return `${back}<div class="panel-label">${cat === 'grids' ? 'Grids' : cat === 'sheets' ? 'Sheets' : 'Tables'}</div><div class="panel-grid two"><button class="panel-item element-item" data-panel-action="table">${icon('table')}<span class="item-caption">Editable table</span></button></div>`;
     if (cat === 'forms') return `${back}<div class="panel-label">Forms</div><div class="panel-grid two"><button class="panel-item element-item" data-panel-action="shape" data-kind="rect">${shapePreview('rect')}<span class="item-caption">Input field</span></button><button class="panel-item element-item" data-panel-action="shape" data-kind="circle">${shapePreview('circle')}<span class="item-caption">Radio control</span></button></div>`;
     if (cat === 'frames' || cat === 'mockups') return `${back}<div class="panel-label">${cat === 'frames' ? 'Frames' : 'Mockups'}</div><div class="panel-grid two">${photoLibrary.slice(0,4).map(p => `<button class="panel-item image-item" data-panel-action="photo" data-src="${p.src}"><img src="${p.src}" style="width:100%;height:100%;object-fit:cover" alt=""><span class="item-caption">Editable ${cat.slice(0,-1)}</span></button>`).join('')}</div>`;
-    if (cat === 'animations') return `${back}<div class="panel-note">Select an object, then use Animate in the selection toolbar. Sheshat previews local fade-and-rise motion on the canvas.</div><button class="btn primary wide" data-panel-action="insert-animation-sample">Insert animated text sample</button>`;
-    return `${back}<div class="panel-note">${esc(cat[0].toUpperCase()+cat.slice(1))} in Sheshat is represented by editable local shapes, images, text and drawing objects rather than hosted Canva media.</div><div class="panel-grid three">${shapes.slice(0,6).map(([k, n]) => `<button class="panel-item element-item" data-panel-action="shape" data-kind="${k}">${shapePreview(k)}<span class="item-caption">${n}</span></button>`).join('')}</div>`;
+    if (cat === 'animations') return `${back}<div class="panel-note">Select an object, then use Animate in the selection toolbar. Sheshat previews fade-and-rise motion on the canvas.</div><button class="btn primary wide" data-panel-action="insert-animation-sample">Insert animated text sample</button>`;
+    return `${back}<div class="panel-note">${esc(cat[0].toUpperCase()+cat.slice(1))} in Sheshat is represented by editable shapes, images, text and drawing objects rather than hosted Canva media.</div><div class="panel-grid three">${shapes.slice(0,6).map(([k, n]) => `<button class="panel-item element-item" data-panel-action="shape" data-kind="${k}">${shapePreview(k)}<span class="item-caption">${n}</span></button>`).join('')}</div>`;
   }
 
   function elementCategoryArt(kind) {
@@ -2004,7 +2004,7 @@
       content += `<div class="panel-label">Brand fonts</div><div class="brand-font-list">${fonts.slice(0, 10).map(f => `<button class="font-row compact-font-row" data-panel-action="font" data-font="${f}"><span style="font-family:'${f}'">${f}</span><small>Font</small></button>`).join('')}</div>`;
     }
     if (!['Colors','Fonts','All assets'].includes(section)) {
-      content += `<div class="panel-note">${esc(section)} uses Sheshat's editable local assets. Choose matching graphics, photos, tables, charts and templates from the relevant panel.</div>`;
+      content += `<div class="panel-note">${esc(section)} uses Sheshat's editable assets. Choose matching graphics, photos, tables, charts and templates from the relevant panel.</div>`;
     }
     content += `<div class="panel-label manage-brand-label">Manage Brand Kit</div><div class="brand-manage-row"><button data-panel-action="brand-rename">${icon('draw')} Rename</button><button data-panel-action="brand-clear">${icon('trash')} Delete</button></div>`;
     return `<div class="brand-split"><nav>${nav}</nav><div class="brand-content">${content}</div></div>`;
@@ -2086,7 +2086,7 @@
       ${appRow('Simplebooklet','Present and share flipbook-style designs','app-present','#ff8a00')}
       ${appRow('GIPHY','Add animated-looking graphics to designs','app-graphics','#111111')}
       <div class="panel-label">Trending</div>
-      <div class="trend-card-row"><button class="trend-card" data-panel-action="app-effects"><strong>Get perfect photo lighting with Light Lab</strong><span>Try local image effects</span></button><button class="trend-card second" data-panel-action="app-textures"><strong>Customize Textures</strong><span>Add artistic backgrounds</span></button></div>
+      <div class="trend-card-row"><button class="trend-card" data-panel-action="app-effects"><strong>Get perfect photo lighting with Light Lab</strong><span>Try image effects</span></button><button class="trend-card second" data-panel-action="app-textures"><strong>Customize Textures</strong><span>Add artistic backgrounds</span></button></div>
       <div class="panel-label">More from Sheshat</div>
       <p class="apps-subcopy">Access even more content to create amazing designs</p>
       <div class="more-apps-grid">${more.map(([k,label,ic])=>`<button data-panel-action="more-app" data-kind="${k}"><span>${icon(ic)}</span><em>${label}</em></button>`).join('')}</div>
@@ -2335,11 +2335,11 @@
       if (a === 'brand-kit' || a === 'brand-fonts') { state.activePanel = 'brand'; renderPanel(); syncEditorChrome(); }
       if (a === 'page-number') addPageNumber();
       if (a === 'text-app') applyTextAppEffect(d.kind);
-      if (a === 'text-apps') toast('Text apps are represented by local editable effects');
+      if (a === 'text-apps') toast('Text apps are represented by editable effects');
       if (a === 'magic-write') magicWrite();
       if (a === 'ai-remove-context') state.canvas.discardActiveObject();
       if (a === 'ai-plus') { state.activePanel = 'elements'; state.elementCategory = null; renderPanel(); }
-      if (a === 'ai-mic') toast('Voice input is unavailable in this local browser build');
+      if (a === 'ai-mic') toast('Voice input is unavailable in this browser build');
       if (a === 'brand-section') {
         state.brandSection = d.kind;
         renderPanel();
@@ -2358,8 +2358,8 @@
       if (a === 'font') applyFont(d.font);
       if (a === 'upload-image') $('#imageUploadInput').click();
       if (a === 'upload-options') toast('Upload images, then click them to place on canvas');
-      if (a === 'record-yourself') toast('Recording is not stored in a static local design; upload an image instead');
-      if (a === 'connect-upload-app') toast(`${d.kind} import is represented locally by file upload`);
+      if (a === 'record-yourself') toast('Recording is not stored in a static design; upload an image instead');
+      if (a === 'connect-upload-app') toast(`${d.kind} import is represented by file upload`);
       if (a === 'apps-your' || a === 'apps-chip' || a === 'apps-collection') toast('Local app collection updated');
       if (a === 'app-present') startPresentation();
       if (a === 'app-graphics') { state.activePanel = 'elements'; state.elementCategory = 'graphics'; renderPanel(); }
@@ -2372,7 +2372,7 @@
       if (a === 'erase-drawings') eraseDrawings();
       if (a === 'create-folder') {
         const name = prompt('Folder name', 'New folder');
-        if (name) toast(`Folder “${name}” created locally`);
+        if (name) toast(`Folder “${name}” created`);
       }
       if (a === 'starred-folder') toast('Starred projects appear here after starring designs');
       if (a === 'open-project') openEditor(d.id);
@@ -2385,7 +2385,7 @@
       if (a === 'select-layer') selectLayerByIndex(+d.index);
       if (a === 'close-subpanel') { state.panelOpen = false; syncEditorChrome(); }
       if (a === 'position-tab') { state.positionTab = d.kind; renderPanel(); }
-      if (a === 'ratio-lock') toast('Aspect ratio locked locally');
+      if (a === 'ratio-lock') toast('Aspect ratio locked');
       if (a === 'arrange-front') arrangeSelection('front');
       if (a === 'arrange-back') arrangeSelection('back');
       if (a === 'arrange-forward') arrangeSelection('forward');
@@ -2930,12 +2930,12 @@
     toast('Link stored on selection');
   }
   function commentSelection() {
-    const text = prompt('Add a local comment');
+    const text = prompt('Add a comment');
     if (!text) return;
     state.project.comments = state.project.comments || [];
     state.project.comments.push({ id: uid(), text, page: state.currentPage, created: Date.now() });
     scheduleSave();
-    toast('Comment saved locally');
+    toast('Comment saved');
   }
 
   function openToolbarMoreMenu(anchor) {
@@ -2997,7 +2997,7 @@
     on('#tbPosition', 'onclick', () => { state.activePanel = 'position'; state.panelOpen = true; renderPanel(); });
     on('#tbAlign', 'onclick', () => { state.activePanel = 'position'; state.panelOpen = true; renderPanel(); });
     on('#tbAnimate', 'onclick', () => { state.activePanel = 'animate'; state.panelOpen = true; syncEditorChrome(); renderPanel(); });
-    on('#tbAsk', 'onclick', () => { state.activePanel = 'text'; state.panelOpen = true; renderPanel(); toast('Use Magic Write for local copy suggestions'); });
+    on('#tbAsk', 'onclick', () => { state.activePanel = 'text'; state.panelOpen = true; renderPanel(); toast('Use Magic Write for copy suggestions'); });
     on('#tbLink', 'onclick', linkSelection);
     on('#tbComment', 'onclick', commentSelection);
     on('#tbMore', 'onclick', e => openToolbarMoreMenu(e.currentTarget));
@@ -3328,7 +3328,7 @@
         ${shareAction('drive','Google Drive','uploads')}
         ${shareAction('all','See all','more')}
       </div>
-      <div class="panel-note share-local-note">Creative suite runs in this browser. Links open on this machine/browser; export project files to move or share editable designs.</div>`, '');
+      <div class="panel-note share-local-note">Links open in this browser; export project files to move or share editable designs.</div>`, '');
     $('#modalBackdrop').classList.add('share-backdrop');
     $('#copyShareLink').onclick = () => {
       navigator.clipboard && navigator.clipboard.writeText(localUrl);
@@ -3338,12 +3338,12 @@
     $$('#modalBackdrop [data-share-action]').forEach(btn => btn.onclick = () => {
       const a = btn.dataset.shareAction;
       if (a === 'download') exportImage('png');
-      if (a === 'present' || a === 'record') { closeModal(); startPresentation(); if (a === 'record') toast('Presentation started; use your system screen recorder for local recording'); }
-      if (a === 'public') { navigator.clipboard && navigator.clipboard.writeText(localUrl); toast('Public-view style local link copied'); }
+      if (a === 'present' || a === 'record') { closeModal(); startPresentation(); if (a === 'record') toast('Presentation started; use your system screen recorder'); }
+      if (a === 'public') { navigator.clipboard && navigator.clipboard.writeText(localUrl); toast('Link copied'); }
       if (a === 'website') exportSvg();
       if (a === 'powerpoint') exportPdfViaPrint();
       if (a === 'drive') exportProjectFile();
-      if (a === 'all') toast('All local export choices are shown in this panel');
+      if (a === 'all') toast('All export choices are shown in this panel');
     });
   }
   function shareAction(action,label,ic) {

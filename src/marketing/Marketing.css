@@ -364,15 +364,6 @@
   margin-top: 30px;
 }
 
-.hero-proof {
-  margin: 22px 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 20px;
-  color: var(--mk-faint);
-  font-size: 12px;
-}
 
 .marketing-hero__visual {
   width: min(1080px, 100%);
