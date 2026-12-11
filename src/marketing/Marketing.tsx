@@ -54,7 +54,7 @@ import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -68,6 +68,7 @@ function navigate(path: string) {
 }
 
 function internalClick(event: MouseEvent<HTMLAnchorElement>, path: string) {
+  if (!path.startsWith('/')) return
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
   navigate(path)
@@ -125,6 +126,14 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   blog: {
     title: 'Blog · Sheshat',
     description: 'Short product notes about the Sheshat worksheet loop, WebMCP, and Creative suite.',
+  },
+  contact: {
+    title: 'Contact · Sheshat',
+    description: 'Contact Sheshat about classroom pilots, product questions, and the worksheet workspace.',
+  },
+  support: {
+    title: 'Support · Sheshat',
+    description: 'Support paths for the Sheshat worksheet workspace, WebMCP tools, demo, and Creative suite.',
   },
 }
 
@@ -341,9 +350,9 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
           <nav aria-label="Contact">
             <strong>Contact</strong>
             <Link href="/blog">Blog</Link>
-            <a href="mailto:richerbran@gmail.com?subject=Sheshat%20contact">Contact</a>
+            <Link href="/contact">Contact</Link>
             <Link href="/demo">Demo</Link>
-            <a href="mailto:richerbran@gmail.com?subject=Sheshat%20support">Support</a>
+            <Link href="/support">Support</Link>
           </nav>
         </div>
         <div className="marketing-footer__word" aria-hidden="true"><img src="/marketing/sheshat-footer-mark.webp" alt="" /></div>
@@ -1250,7 +1259,7 @@ function PrivacyPage() {
   )
 }
 
-type InfoPageKind = 'about' | 'terms' | 'changelog' | 'blog'
+type InfoPageKind = 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support'
 
 const infoPages: Record<InfoPageKind, {
   title: string
@@ -1295,6 +1304,25 @@ const infoPages: Record<InfoPageKind, {
       { title: 'Creative suite covers the artifacts around class', body: 'Worksheets often become slides, covers, posters, and printable classroom material, so Sheshat includes a local editor for those outputs.', href: '/creative', linkLabel: 'Explore Creative' },
     ],
   },
+  contact: {
+    title: 'Contact Sheshat.',
+    lead: 'Reach out about classroom pilots, product questions, worksheet workflows, or the included Creative suite.',
+    cards: [
+      { title: 'Product questions', body: 'Ask about the worksheet board, fit checks, WebMCP tools, local-first model, or Creative suite scope.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20contact', linkLabel: 'Email Sheshat' },
+      { title: 'Classroom pilots', body: 'Share the grade, subject, and worksheet workflow you want to test so the product can be evaluated against real classroom constraints.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20classroom%20pilot', linkLabel: 'Ask about a pilot' },
+      { title: 'Try before writing', body: 'The seeded demo uses the real workspace and can be reset at any time, so you can inspect the product loop first.', href: '/demo', linkLabel: 'Open demo' },
+    ],
+  },
+  support: {
+    title: 'Support for the worksheet loop.',
+    lead: 'Use these paths when something in the workspace, demo, WebMCP surface, or Creative suite needs attention.',
+    cards: [
+      { title: 'Workspace support', body: 'Send a worksheet workspace issue with the visible board state, browser, and the action you expected Sheshat to take.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20support', linkLabel: 'Email support' },
+      { title: 'WebMCP troubleshooting', body: 'Check which tools are registered, what browser support is required, and how agent mutations stay visible.', href: '/webmcp', linkLabel: 'Read WebMCP' },
+      { title: 'Demo help', body: 'Reset the seeded workspace or open it full size when you want a clean deterministic starting board.', href: '/demo', linkLabel: 'Open demo' },
+      { title: 'Privacy questions', body: 'Review the local-first storage model and the exact boundary for configured model generation.', href: '/privacy', linkLabel: 'Read privacy' },
+    ],
+  },
 }
 
 function InfoPage({ kind }: { kind: InfoPageKind }) {
@@ -1329,7 +1357,7 @@ export function MarketingPage({ page }: { page: MarketingPageKind }) {
   else if (page === 'creative') content = <CreativePage />
   else if (page === 'demo') content = <DemoPage />
   else if (page === 'privacy') content = <PrivacyPage />
-  else if (page === 'about' || page === 'terms' || page === 'changelog' || page === 'blog') content = <InfoPage kind={page} />
+  else if (page === 'about' || page === 'terms' || page === 'changelog' || page === 'blog' || page === 'contact' || page === 'support') content = <InfoPage kind={page} />
   else content = <OverviewPage />
   return <MarketingShell page={page}>{content}</MarketingShell>
 }
