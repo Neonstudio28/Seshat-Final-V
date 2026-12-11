@@ -1,4 +1,4 @@
-/* Sheshat — a local-first visual design studio. */
+/* Sheshat — a browser-based visual design studio. */
 (function () {
   'use strict';
 
@@ -1182,7 +1182,7 @@
       </div>
       <input class="design-title-input" id="designTitle" value="${esc(state.project.title || 'Untitled design')}" aria-label="Design title">
       <div class="editor-top-actions">
-        <button class="topbar-pill" data-action="show-projects" title="Local-first Creative suite project">Creative suite</button>
+        <button class="topbar-pill" data-action="show-projects" title="Creative suite project">Creative suite</button>
         <span class="avatar topbar-avatar">S</span>
         <button class="editor-icon-btn" data-action="show-projects" title="Analytics" aria-label="Analytics">${icon('chart')}</button>
         <button class="editor-icon-btn" data-action="show-projects" title="Comments" aria-label="Comments">${icon('more')}</button>
@@ -3328,7 +3328,7 @@
         ${shareAction('drive','Google Drive','uploads')}
         ${shareAction('all','See all','more')}
       </div>
-      <div class="panel-note share-local-note">Creative suite is local-first. Links open on this machine/browser; export project files to move or share editable designs.</div>`, '');
+      <div class="panel-note share-local-note">Creative suite runs in this browser. Links open on this machine/browser; export project files to move or share editable designs.</div>`, '');
     $('#modalBackdrop').classList.add('share-backdrop');
     $('#copyShareLink').onclick = () => {
       navigator.clipboard && navigator.clipboard.writeText(localUrl);

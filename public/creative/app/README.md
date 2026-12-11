@@ -1,6 +1,6 @@
 # Sheshat.
 
-Sheshat. is a local-first visual design studio modeled closely on Canva's product surface. It runs entirely in the browser with no account, server database, cloud sync, or external network dependency after installation.
+Sheshat. is a browser-based visual design studio modeled closely on Canva's product surface. It runs entirely in the browser with no account, server database, cloud sync, or external network dependency after installation.
 
 ## Run locally
 
@@ -47,7 +47,7 @@ You can also run `./start.sh`, which starts the same local server.
 
 ## Notes
 
-Sheshat is local-first. Projects are stored in the browser's `localStorage`; clearing browser storage removes them. Export portable `.sheshat` files for backup or transfer.
+Projects are stored in the browser's `localStorage`; clearing browser storage removes them. Export portable `.sheshat` files for backup or transfer.
 
-It is not Canva's hosted service: realtime collaboration, accounts, cloud asset libraries, and server-side AI/media generation are outside the local-first scope.
+It is not Canva's hosted service: realtime collaboration, accounts, cloud asset libraries, and server-side AI/media generation are outside this browser-based scope.
 

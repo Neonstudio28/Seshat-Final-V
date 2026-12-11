@@ -101,7 +101,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   creative: {
     title: 'Creative suite · Included with Sheshat',
-    description: 'A local-first creative suite for presentations, classroom visuals, documents, exports, and editable design assets.',
+    description: 'A browser-based creative suite for presentations, classroom visuals, documents, exports, and editable design assets.',
   },
   demo: {
     title: 'Demo · Sheshat',
@@ -109,7 +109,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   privacy: {
     title: 'Privacy · Sheshat',
-    description: 'Sheshat is local-first: classroom source material stays in browser storage unless a teacher configures a server-side model key.',
+    description: 'Classroom source material stays in browser storage unless a teacher configures a server-side model key.',
   },
   about: {
     title: 'About · Sheshat',
@@ -465,7 +465,7 @@ function Hero({
   compact = false,
   primary = { href: '/home', label: 'Open workspace' },
   secondary = { href: '/demo', label: 'Try the interactive demo' },
-  proof = ['Local-first demo', 'No account required', 'Teacher-controlled source material'],
+  proof = ['Runs in your browser', 'No account required', 'Teacher-controlled source material'],
 }: {
   title: string
   lead: string
@@ -802,7 +802,7 @@ function OverviewPage() {
             <AuroraGround dark className="hpl-security__ground" />
             <div className="hpl-security__content">
               <h2>Bounded by default.</h2>
-              <p>Classroom material stays local-first, server keys stay server-side, and worksheet state never becomes a public index.</p>
+              <p>Classroom material stays in browser storage, server keys stay server-side, and worksheet state never becomes a public index.</p>
               <div className="hpl-security__grid">
                 <article><Database size={21} /><h3>Local by default</h3><p>Development state persists through the loopback API; browser-only deployments use browser storage.</p></article>
                 <article><LockKeyhole size={21} /><h3>Keys stay sealed</h3><p>A Gemini key remains in server configuration and is never written to browser storage or worksheet records.</p></article>
@@ -817,7 +817,7 @@ function OverviewPage() {
       <section className="hpl-closing">
         <div className="wrap" data-reveal>
           <h2>Start fitting worksheets to real classes today.</h2>
-          <p>Use the local-first worksheet board, then open the Creative suite for the material around the lesson.</p>
+          <p>Use the worksheet board, then open the Creative suite for the material around the lesson.</p>
           <div className="hpl-actions hpl-actions--center">
             <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
             <a href="/creative/app/" className="hpl-button hpl-button--light">Launch Creative suite</a>
@@ -977,10 +977,10 @@ function CreativePage() {
     <>
       <Hero
         title="Creative suite, included with Sheshat."
-        lead="A local-first design studio for class visuals, presentations, document covers, and export-ready creative assets — opened directly in the browser."
+        lead="A browser-based design studio for class visuals, presentations, document covers, and export-ready creative assets — opened directly in the browser."
         primary={{ href: '/creative/app/', label: 'Launch creative suite' }}
         secondary={{ href: '/demo', label: 'See the teaching workflow' }}
-        proof={['Local-first projects', 'No account required', 'PNG, SVG, and PDF export']}
+        proof={['Projects stay in your browser', 'No account required', 'PNG, SVG, and PDF export']}
         ground={(
           <div className="marketing-hero__ground creative-waves" aria-hidden="true">
             <SlicedWaves
@@ -1042,13 +1042,13 @@ function CreativePage() {
 
       <Section className="marketing-section--showcase">
         <SectionHeading title="Templates, stock assets, and original graphics in one start screen." align="center">
-          The home surface shown below is the actual Creative suite interface, including format search, template discovery, project history, and local-first status.
+          The home surface shown below is the actual Creative suite interface, including format search, template discovery, project history, and in-browser project storage.
         </SectionHeading>
         <div className="showcase-shot" data-reveal>
           <ProductShot
             src="/marketing/creative-home-real.webp"
             label="Creative suite / start"
-            alt="Actual Creative suite start screen with create formats, template categories, and local-first project storage"
+            alt="Actual Creative suite start screen with create formats, template categories, and in-browser project storage"
           />
         </div>
         <div className="spec-strip" data-ui="true">
@@ -1060,7 +1060,7 @@ function CreativePage() {
 
       <Section className="marketing-section--split">
         <div className="split-copy" data-reveal>
-          <h2>Built for the same local-first trust model as Sheshat.</h2>
+          <h2>Built for the same privacy model as Sheshat.</h2>
           <p>The Creative suite is included as a static browser application inside the Sheshat product family. It does not require a separate hosted design service, account wall, or cloud asset pipeline to begin.</p>
           <div className="prose-list">
             <article>
@@ -1272,7 +1272,7 @@ const infoPages: Record<InfoPageKind, {
     cards: [
       { title: 'Teacher-controlled input', body: 'Teachers provide the source material, class constraints, and final judgment. Sheshat structures the work instead of replacing professional review.' },
       { title: 'Fit before output', body: 'Completion time, reading level, question balance, and standards coverage stay visible while the worksheet changes.' },
-      { title: 'One product surface', body: 'Worksheets, agent tools, the interactive demo, and Creative suite are connected parts of the same local-first product.' },
+      { title: 'One product surface', body: 'Worksheets, agent tools, the interactive demo, and Creative suite are connected parts of the same product.' },
     ],
   },
   terms: {
@@ -1281,7 +1281,7 @@ const infoPages: Record<InfoPageKind, {
     cards: [
       { title: 'Teacher review is required', body: 'Sheshat assists with drafting and revision. A teacher or school reviewer remains responsible for accuracy, appropriateness, and final classroom use.' },
       { title: 'Use permitted material', body: 'Only upload or paste source material you are allowed to use in your classroom or organization.' },
-      { title: 'Model access is explicit', body: 'AI generation runs only through the configured deployment path. Local-first storage does not by itself send classroom material to a model provider.' },
+      { title: 'Model access is explicit', body: 'AI generation runs only through the configured deployment path. Browser storage does not by itself send classroom material to a model provider.' },
       { title: 'Provided as-is', body: 'The current product is supplied without a warranty. Schools should evaluate it before relying on it in production classroom workflows.' },
     ],
   },
@@ -1308,7 +1308,7 @@ const infoPages: Record<InfoPageKind, {
     title: 'Contact Sheshat.',
     lead: 'Reach out about classroom pilots, product questions, worksheet workflows, or the included Creative suite.',
     cards: [
-      { title: 'Product questions', body: 'Ask about the worksheet board, fit checks, WebMCP tools, local-first model, or Creative suite scope.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20contact', linkLabel: 'Email Sheshat' },
+      { title: 'Product questions', body: 'Ask about the worksheet board, fit checks, WebMCP tools, browser storage model, or Creative suite scope.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20contact', linkLabel: 'Email Sheshat' },
       { title: 'Classroom pilots', body: 'Share the grade, subject, and worksheet workflow you want to test so the product can be evaluated against real classroom constraints.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20classroom%20pilot', linkLabel: 'Ask about a pilot' },
       { title: 'Try before writing', body: 'The seeded demo uses the real workspace and can be reset at any time, so you can inspect the product loop first.', href: '/demo', linkLabel: 'Open demo' },
     ],
@@ -1320,7 +1320,7 @@ const infoPages: Record<InfoPageKind, {
       { title: 'Workspace support', body: 'Send a worksheet workspace issue with the visible board state, browser, and the action you expected Sheshat to take.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20support', linkLabel: 'Email support' },
       { title: 'WebMCP troubleshooting', body: 'Check which tools are registered, what browser support is required, and how agent mutations stay visible.', href: '/webmcp', linkLabel: 'Read WebMCP' },
       { title: 'Demo help', body: 'Reset the seeded workspace or open it full size when you want a clean deterministic starting board.', href: '/demo', linkLabel: 'Open demo' },
-      { title: 'Privacy questions', body: 'Review the local-first storage model and the exact boundary for configured model generation.', href: '/privacy', linkLabel: 'Read privacy' },
+      { title: 'Privacy questions', body: 'Review the browser storage model and the exact boundary for configured model generation.', href: '/privacy', linkLabel: 'Read privacy' },
     ],
   },
 }
