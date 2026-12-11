@@ -543,6 +543,31 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   }, [worksheetId, demoMode, demoContinue])
 
   useEffect(() => {
+    if (!demoMode) return
+    const handleDemoMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      const data = event.data as { source?: string; type?: string; action?: string; instruction?: string }
+      if (data?.source !== 'sheshat-marketing-demo') return
+      const notifyParent = (message: string) => {
+        window.parent?.postMessage({ source: 'sheshat-workspace-demo', type: 'complete', message }, window.location.origin)
+      }
+      if (data.type === 'reset') {
+        workspaceActions.loadRecordingCheckpoint()
+        notifyParent('Demo reset to the 2-of-4 starting board.')
+        return
+      }
+      if (data.type !== 'instruction' || typeof data.instruction !== 'string') return
+      void runAgentInstruction(data.instruction, { deterministic: true })
+        .then(() => notifyParent(data.action === 'swap'
+          ? 'Question swapped in the live board. The checks were rerun.'
+          : 'Revision complete. The board reran all four live checks.'))
+        .catch((error) => setAgentError(error instanceof Error ? error.message : 'The demo action could not be completed.'))
+    }
+    window.addEventListener('message', handleDemoMessage)
+    return () => window.removeEventListener('message', handleDemoMessage)
+  }, [demoMode])
+
+  useEffect(() => {
     const handleToolCall = (event: Event) => {
       const detail = (event as CustomEvent<RecordingToolCallDetail>).detail
       if (!detail?.id || !detail.name) return

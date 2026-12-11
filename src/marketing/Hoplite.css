@@ -1623,6 +1623,82 @@
   line-height: 1.48;
 }
 
+.real-demo__controls {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  padding: 6px;
+  border: 1px solid var(--hpl-soft-line);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: rgba(255,255,255,.72);
+  box-shadow: 0 12px 30px rgba(40,54,44,.08);
+}
+
+.real-demo__start {
+  min-height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--hpl-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.real-demo__start span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #c58a47;
+  box-shadow: 0 0 0 3px rgba(197,138,71,.14);
+}
+
+.real-demo__start strong {
+  color: var(--hpl-ink);
+  font-weight: 680;
+}
+
+.real-demo__controls button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  color: var(--hpl-ink);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.real-demo__controls button:hover:not(:disabled) {
+  border-color: var(--hpl-soft-line);
+  background: rgba(255,255,255,.86);
+  transform: translateY(-1px);
+}
+
+.real-demo__controls button:disabled {
+  opacity: .45;
+  cursor: wait;
+}
+
+.real-demo__feedback {
+  min-height: 20px;
+  margin: 0 0 14px;
+  color: var(--hpl-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+
 .real-demo__frame {
   height: clamp(720px, 82vh, 900px);
   border: 1px solid var(--hpl-soft-line);
@@ -1669,12 +1745,12 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 89.2857%;
-  height: 89.2857%;
+  width: 122%;
+  height: 122%;
   border: 0;
   display: block;
   background: var(--hpl-bg);
-  transform: scale(1.12);
+  transform: scale(.8197);
   transform-origin: 0 0;
 }
 
@@ -1699,6 +1775,20 @@
 
   .real-demo__intro p {
     margin: 0;
+  }
+
+  .real-demo__controls {
+    width: 100%;
+    border-radius: 22px;
+    justify-content: flex-start;
+  }
+
+  .real-demo__start {
+    width: 100%;
+  }
+
+  .real-demo__feedback {
+    text-align: left;
   }
 
   .real-demo__frame {

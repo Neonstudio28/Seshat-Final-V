@@ -10,6 +10,7 @@ import {
 import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import ArrowRight from 'reicon-react/icons/ArrowRight'
 import ArrowUpRight from 'reicon-react/icons/ArrowUpRight'
+import ArrowsRotate from 'reicon-react/icons/ArrowsRotate'
 import Cpu from 'reicon-react/icons/Cpu'
 import Check from 'reicon-react/icons/Check'
 import AlertCircle from 'reicon-react/icons/AlertCircle'
@@ -1090,14 +1091,57 @@ function CreativePage() {
 }
 
 function DemoPage() {
+  const demoFrame = useRef<HTMLIFrameElement>(null)
+  const [demoReady, setDemoReady] = useState(false)
+  const [demoFeedback, setDemoFeedback] = useState('Loading the seeded workspace…')
+
+  useEffect(() => {
+    const handleWorkspaceMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      const data = event.data as { source?: string; type?: string; message?: string }
+      if (data?.source !== 'sheshat-workspace-demo' || data.type !== 'complete' || !data.message) return
+      setDemoFeedback(data.message)
+    }
+    window.addEventListener('message', handleWorkspaceMessage)
+    return () => window.removeEventListener('message', handleWorkspaceMessage)
+  }, [])
+
+  const sendDemoCommand = (action: 'fit' | 'swap' | 'reset') => {
+    const frameWindow = demoFrame.current?.contentWindow
+    if (!frameWindow) return
+    if (action === 'reset') {
+      frameWindow.postMessage({ source: 'sheshat-marketing-demo', type: 'reset' }, window.location.origin)
+      setDemoFeedback('Resetting the live board…')
+      return
+    }
+    frameWindow.postMessage({
+      source: 'sheshat-marketing-demo',
+      type: 'instruction',
+      action,
+      instruction: action === 'fit'
+        ? 'Make the practice shorter'
+        : 'Swap the fractions question for a decimals question',
+    }, window.location.origin)
+    setDemoFeedback(action === 'fit'
+      ? 'Running the real revision agent against the visible board…'
+      : 'Swapping a question through the live workspace state…')
+  }
+
   return (
     <>
       <Section className="marketing-section--white marketing-section--demo">
         <div className="real-demo" data-reveal>
           <div className="real-demo__intro">
-            <h1>The real workspace. Ready to revise.</h1>
-            <AnimatedLead text="A seeded Grade 4 board opens with source material, six questions, live checks, and the revision agent already in place." />
+            <h1>Try the worksheet loop.</h1>
+            <AnimatedLead text="Start with a real Grade 4 board that fails two checks. Run a guided revision, watch the workspace mutate, then open the same board full size." />
           </div>
+          <div className="real-demo__controls" data-ui="true" aria-label="Guided demo actions">
+            <div className="real-demo__start"><span aria-hidden="true" />Start point <strong>2 of 4 checks</strong></div>
+            <button type="button" disabled={!demoReady} onClick={() => sendDemoCommand('fit')}><Clock3 size={14} /> Make it fit 15 minutes</button>
+            <button type="button" disabled={!demoReady} onClick={() => sendDemoCommand('swap')}><PenLine size={14} /> Swap a question</button>
+            <button type="button" disabled={!demoReady} onClick={() => sendDemoCommand('reset')}><ArrowsRotate size={14} /> Reset</button>
+          </div>
+          <p className="real-demo__feedback" aria-live="polite">{demoFeedback}</p>
           <motion.div
             className="real-demo__frame"
             data-ui="true"
@@ -1105,17 +1149,22 @@ function DemoPage() {
             transition={{ type: 'spring', duration: 0.45, bounce: 0 }}
           >
             <div className="real-demo__chrome">
-              <span>Seeded Sheshat workspace</span>
+              <span>Live Sheshat workspace</span>
               <Link href={`/workspace/${getDemoWorkspaceId()}?demo=1&continue=1`}>Open full size <ArrowUpRight size={14} /></Link>
             </div>
             <div className="real-demo__viewport">
               <iframe
+                ref={demoFrame}
                 title="Seeded Sheshat worksheet workspace"
                 src={`/workspace/${getDemoWorkspaceId()}?demo=1`}
+                onLoad={() => {
+                  setDemoReady(true)
+                  setDemoFeedback('Ready. Start with a guided revision or edit the board directly.')
+                }}
               />
             </div>
           </motion.div>
-          <TextType as="p" className="real-demo__note" text="The board starts at 2 of 4 checks. Use the workspace’s “Try a revision” action or edit a question directly." typingSpeed={14} initialDelay={250} loop={false} showCursor={false} startOnVisible />
+          <TextType as="p" className="real-demo__note" text="These controls send real instructions into the embedded workspace. Nothing is mocked: the same deterministic revision path, board state, and constraint checks used by Sheshat run in place." typingSpeed={14} initialDelay={250} loop={false} showCursor={false} startOnVisible />
         </div>
       </Section>
       <Section className="marketing-section--sage">
