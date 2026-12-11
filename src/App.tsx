@@ -1420,6 +1420,10 @@ function getRoute(): AppRoute {
   if (path === '/creative') return { kind: 'marketing', page: 'creative' }
   if (path === '/demo') return { kind: 'marketing', page: 'demo' }
   if (path === '/privacy') return { kind: 'marketing', page: 'privacy' }
+  if (path === '/about') return { kind: 'marketing', page: 'about' }
+  if (path === '/terms') return { kind: 'marketing', page: 'terms' }
+  if (path === '/changelog') return { kind: 'marketing', page: 'changelog' }
+  if (path === '/blog') return { kind: 'marketing', page: 'blog' }
   return { kind: 'marketing', page: 'overview' }
 }
 

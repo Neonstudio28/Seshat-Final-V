@@ -54,7 +54,7 @@ import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -109,6 +109,22 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   privacy: {
     title: 'Privacy · Sheshat',
     description: 'Sheshat is local-first: classroom source material stays in browser storage unless a teacher configures a server-side model key.',
+  },
+  about: {
+    title: 'About · Sheshat',
+    description: 'Sheshat is a teacher-controlled worksheet workspace with live fit checks, WebMCP tools, and an included Creative suite.',
+  },
+  terms: {
+    title: 'Terms · Sheshat',
+    description: 'The operating terms and classroom-use boundaries for Sheshat.',
+  },
+  changelog: {
+    title: 'Changelog · Sheshat',
+    description: 'Current product changes across the worksheet workspace, demo, WebMCP tools, and Creative suite.',
+  },
+  blog: {
+    title: 'Blog · Sheshat',
+    description: 'Short product notes about the Sheshat worksheet loop, WebMCP, and Creative suite.',
   },
 }
 
@@ -312,35 +328,22 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
         <div className="marketing-footer__grid">
           <nav aria-label="Product">
             <strong>Product</strong>
-            <Link href="/workflow">Workflow</Link>
-            <Link href="/checks">Fit checks</Link>
-            <Link href="/webmcp">WebMCP</Link>
-            <Link href="/demo">Demo</Link>
-          </nav>
-          <nav aria-label="Creative">
-            <strong>Creative</strong>
-            <Link href="/creative">Creative suite</Link>
-            <a href="/creative/app/">Launch studio</a>
-            <Link href="/creative">Templates</Link>
-            <Link href="/creative">Exports</Link>
-          </nav>
-          <nav aria-label="Application">
-            <strong>Application</strong>
-            <Link href="/home">Teacher dashboard</Link>
-            <Link href="/home">New worksheet</Link>
-            <Link href="/privacy">Privacy</Link>
-          </nav>
-          <nav aria-label="Technical">
-            <strong>Technical</strong>
-            <Link href="/webmcp">Agent tools</Link>
-            <Link href="/privacy">Local-first model</Link>
-            <a href="https://github.com/Neonstudio28/Seshat-Final-V" target="_blank" rel="noreferrer">Repository</a>
+            <Link href="/">Sheshat Worksheets</Link>
+            <Link href="/creative">Sheshat Creative</Link>
           </nav>
           <nav aria-label="Company">
-            <strong>Sheshat</strong>
-            <Link href="/">Overview</Link>
-            <Link href="/demo">Try demo</Link>
+            <strong>Company</strong>
+            <Link href="/about">About</Link>
+            <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>
+            <Link href="/changelog">Changelog</Link>
+          </nav>
+          <nav aria-label="Contact">
+            <strong>Contact</strong>
+            <Link href="/blog">Blog</Link>
+            <a href="mailto:richerbran@gmail.com?subject=Sheshat%20contact">Contact</a>
+            <Link href="/demo">Demo</Link>
+            <a href="mailto:richerbran@gmail.com?subject=Sheshat%20support">Support</a>
           </nav>
         </div>
         <div className="marketing-footer__word" aria-hidden="true"><img src="/marketing/sheshat-footer-mark.webp" alt="" /></div>
@@ -1247,12 +1250,86 @@ function PrivacyPage() {
   )
 }
 
+type InfoPageKind = 'about' | 'terms' | 'changelog' | 'blog'
+
+const infoPages: Record<InfoPageKind, {
+  title: string
+  lead: string
+  cards: Array<{ title: string; body: string; href?: string; linkLabel?: string }>
+}> = {
+  about: {
+    title: 'Sheshat keeps worksheet creation close to the lesson.',
+    lead: 'Sheshat combines a worksheet board, deterministic fit checks, inspectable WebMCP tools, and an included Creative suite for classroom material.',
+    cards: [
+      { title: 'Teacher-controlled input', body: 'Teachers provide the source material, class constraints, and final judgment. Sheshat structures the work instead of replacing professional review.' },
+      { title: 'Fit before output', body: 'Completion time, reading level, question balance, and standards coverage stay visible while the worksheet changes.' },
+      { title: 'One product surface', body: 'Worksheets, agent tools, the interactive demo, and Creative suite are connected parts of the same local-first product.' },
+    ],
+  },
+  terms: {
+    title: 'Simple terms for classroom use.',
+    lead: 'These terms describe the current operating boundaries of Sheshat. They are written to be readable rather than hidden behind product language.',
+    cards: [
+      { title: 'Teacher review is required', body: 'Sheshat assists with drafting and revision. A teacher or school reviewer remains responsible for accuracy, appropriateness, and final classroom use.' },
+      { title: 'Use permitted material', body: 'Only upload or paste source material you are allowed to use in your classroom or organization.' },
+      { title: 'Model access is explicit', body: 'AI generation runs only through the configured deployment path. Local-first storage does not by itself send classroom material to a model provider.' },
+      { title: 'Provided as-is', body: 'The current product is supplied without a warranty. Schools should evaluate it before relying on it in production classroom workflows.' },
+    ],
+  },
+  changelog: {
+    title: 'What changed in Sheshat.',
+    lead: 'A concise product changelog for the current worksheet workspace, demo, WebMCP surface, and Creative suite.',
+    cards: [
+      { title: 'Guided interactive demo', body: 'The demo now embeds the real seeded workspace with Make it fit, Swap a question, and Reset controls that mutate live board state.', href: '/demo', linkLabel: 'Try the demo' },
+      { title: 'Creative suite included', body: 'Creative now includes a local Fabric.js studio, templates, multi-page editing, and document export paths.', href: '/creative', linkLabel: 'See Creative' },
+      { title: 'Workspace display modes', body: 'The teacher dashboard supports rectangle cards, square-grid cards, compact list mode, and grouped sorting controls.', href: '/home', linkLabel: 'Open workspace' },
+      { title: 'WebMCP tool surface', body: 'Registered browser tools expose visible worksheet state, stable question mutations, print output, and verification loops to compatible agents.', href: '/webmcp', linkLabel: 'Read WebMCP' },
+    ],
+  },
+  blog: {
+    title: 'Notes from the worksheet loop.',
+    lead: 'Short product notes explaining the decisions behind Sheshat’s real demo, inspectable agent tools, and included Creative suite.',
+    cards: [
+      { title: 'Why the demo is a real workspace', body: 'A credible worksheet product demo should expose live state, real constraints, and reversible actions rather than a video or static mockup.', href: '/demo', linkLabel: 'Open the demo' },
+      { title: 'WebMCP makes agent work inspectable', body: 'Browser tools need stable identifiers and visible state so a teacher can see what changed instead of trusting a hidden automation layer.', href: '/webmcp', linkLabel: 'Read the model' },
+      { title: 'Creative suite covers the artifacts around class', body: 'Worksheets often become slides, covers, posters, and printable classroom material, so Sheshat includes a local editor for those outputs.', href: '/creative', linkLabel: 'Explore Creative' },
+    ],
+  },
+}
+
+function InfoPage({ kind }: { kind: InfoPageKind }) {
+  const content = infoPages[kind]
+  return (
+    <>
+      <Hero
+        compact
+        title={content.title}
+        lead={content.lead}
+        primary={{ href: '/demo', label: 'Try the demo' }}
+        secondary={{ href: '/', label: 'Product overview' }}
+      />
+      <Section className="marketing-section--white">
+        <div className="info-grid">
+          {content.cards.map((card) => (
+            <article className="info-card" key={card.title} data-reveal>
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+              {card.href ? <Link href={card.href} className="info-card__link">{card.linkLabel} <ArrowRight size={14} /></Link> : null}
+            </article>
+          ))}
+        </div>
+      </Section>
+    </>
+  )
+}
+
 export function MarketingPage({ page }: { page: MarketingPageKind }) {
   let content: ReactNode
   if (page === 'webmcp') content = <WebmcpPage />
   else if (page === 'creative') content = <CreativePage />
   else if (page === 'demo') content = <DemoPage />
   else if (page === 'privacy') content = <PrivacyPage />
+  else if (page === 'about' || page === 'terms' || page === 'changelog' || page === 'blog') content = <InfoPage kind={page} />
   else content = <OverviewPage />
   return <MarketingShell page={page}>{content}</MarketingShell>
 }
