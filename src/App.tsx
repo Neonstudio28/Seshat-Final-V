@@ -12,7 +12,6 @@ import {
   type ReactNode,
 } from 'react'
 import {
-  ArrowUpRight,
   Bot,
   Camera,
   Check,
@@ -33,8 +32,6 @@ import {
   Printer,
   RotateCcw,
   Save,
-  Search,
-  Settings,
   Send,
   ShieldCheck,
   Trash2,
@@ -42,7 +39,31 @@ import {
   WandSparkles,
   X,
 } from 'lucide-react'
+import {
+  Add as ReAdd,
+  Cpu as ReCpu,
+  DocumentText as ReDocumentText,
+  Grid as ReGrid,
+  List as ReList,
+  Lock as ReLock,
+  Palette as RePalette,
+  RowHorizontal as ReRowHorizontal,
+  SearchNormal as ReSearchNormal,
+  Setting2 as ReSetting2,
+  User as ReUser,
+} from 'reicon-react'
 import './App.css'
+import Heatwave from './reactbits/Heatwave/Heatwave'
+import { SearchBar } from './components/rareui/SearchBar'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { GlassLayer } from '@/components/liquid-glass/glass-layer'
+import { SoftPillButton } from './components/opensource/SoftPillButton'
+import { SpinLoader } from './components/opensource/SpinLoader'
+import Magnetic from './components/sona/Magnetic'
+import GlideSelect from './reactbits/GlideSelect/GlideSelect'
+import StatusMark from './reactbits/StatusMark/StatusMark'
+import { MarketingPage, type MarketingPageKind } from './marketing/Marketing'
 import {
   QUESTION_TYPE_LABELS,
   analyzeSourceMaterial,
@@ -58,7 +79,6 @@ import {
   DASHBOARD_VIEW_EVENT,
   registerClassworkTools,
   registerDashboardTools,
-  registerLandingTools,
   type DashboardViewDetail,
 } from './webmcp'
 import {
@@ -438,6 +458,13 @@ function QuestionCard({ question, index, total, dragging, onDragStart, onDragEnd
           />
         </label>
 
+        <p className="print-only question-print-prompt">{question.prompt}</p>
+        {question.type !== 'multiple-choice' && (
+          <div className="print-only question-print-lines" aria-hidden="true">
+            {Array.from({ length: question.type === 'extended-response' ? 5 : 3 }, (_, lineIndex) => <span key={lineIndex} />)}
+          </div>
+        )}
+
         {question.type === 'multiple-choice' && question.options && (
           <div className="choice-grid" role="group" aria-label={`Answer choices for question ${index + 1}`}>
             {question.options.map((option, optionIndex) => <span key={`${question.id}-${optionIndex}`}><b>{String.fromCharCode(65 + optionIndex)}</b>{option}</span>)}
@@ -476,6 +503,15 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     () => new URLSearchParams(window.location.search).get('recording') === '1',
     [],
   )
+  const demoMode = useMemo(
+    () => new URLSearchParams(window.location.search).get('demo') === '1',
+    [],
+  )
+  const demoContinue = useMemo(
+    () => new URLSearchParams(window.location.search).get('continue') === '1',
+    [],
+  )
+  const demoSeedRequested = useRef(false)
   const snapshot = useMemo(() => evaluateConstraints(state.worksheet, state.constraints), [state.constraints, state.worksheet])
 
   const nextAnnouncement = useMemo(() => {
@@ -497,8 +533,39 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   useEffect(() => registerClassworkTools(setToolStatus), [])
 
   useEffect(() => {
-    void workspaceActions.hydrate(worksheetId)
-  }, [worksheetId])
+    let cancelled = false
+    void workspaceActions.hydrate(worksheetId).then(() => {
+      if (cancelled || !demoMode || demoContinue || demoSeedRequested.current) return
+      demoSeedRequested.current = true
+      workspaceActions.loadRecordingCheckpoint()
+    })
+    return () => { cancelled = true }
+  }, [worksheetId, demoMode, demoContinue])
+
+  useEffect(() => {
+    if (!demoMode) return
+    const handleDemoMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      const data = event.data as { source?: string; type?: string; action?: string; instruction?: string }
+      if (data?.source !== 'sheshat-marketing-demo') return
+      const notifyParent = (message: string) => {
+        window.parent?.postMessage({ source: 'sheshat-workspace-demo', type: 'complete', message }, window.location.origin)
+      }
+      if (data.type === 'reset') {
+        workspaceActions.loadRecordingCheckpoint()
+        notifyParent('Demo reset to the 2-of-4 starting board.')
+        return
+      }
+      if (data.type !== 'instruction' || typeof data.instruction !== 'string') return
+      void runAgentInstruction(data.instruction, { deterministic: true })
+        .then(() => notifyParent(data.action === 'swap'
+          ? 'Question swapped in the live board. The checks were rerun.'
+          : 'Revision complete. The board reran all four live checks.'))
+        .catch((error) => setAgentError(error instanceof Error ? error.message : 'The demo action could not be completed.'))
+    }
+    window.addEventListener('message', handleDemoMessage)
+    return () => window.removeEventListener('message', handleDemoMessage)
+  }, [demoMode])
 
   useEffect(() => {
     const handleToolCall = (event: Event) => {
@@ -620,7 +687,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     setPendingOperation(target ? { kind: 'swap', questionId: target.id } : { kind: 'agent' })
     window.setTimeout(async () => {
       try {
-        await runAgentInstruction(cleaned, { deterministic: recordingMode })
+        await runAgentInstruction(cleaned, { deterministic: recordingMode || demoMode })
         setInstruction('')
       } catch (error) {
         setAgentError(error instanceof Error ? error.message : 'The instruction could not be completed.')
@@ -705,17 +772,20 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     <>
       <a className="skip-link" href="#worksheet-board">Skip to worksheet board</a>
       <div className="app-frame app-frame--entered">
-        <header className="topbar glass-base">
-          <a className="brand-lockup brand-lockup--link" href="/home">
-            <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+        <header data-glass-host="" className="topbar workspace-liquid-topbar rounded-full">
+          <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
+          <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+            <img className="brand-wordmark" src="/sheshat-logo-transparent.webp" alt="Sheshat home" />
             <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
           </a>
           <div className="topbar__actions">
-            {recordingMode && (
-              <button
-                type="button"
-                className="button button--recording"
+            {(recordingMode || demoMode) && (
+              <GlassButton
+                size="sm"
+                pull={false}
+                className="workspace-recording-button"
                 disabled={Boolean(pendingOperation)}
+                aria-label={demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}
                 onClick={() => {
                   setAgentError('')
                   setUploadError('')
@@ -724,16 +794,19 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                   setChangedQuestionEvents({})
                   workspaceActions.loadRecordingCheckpoint()
                 }}
+                icon={<Clapperboard size={15} />}
+                iconPosition="start"
               >
-                <Clapperboard size={15} /> Load 2/4 checkpoint
-              </button>
+                <span className="workspace-recording-label">{demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}</span>
+              </GlassButton>
             )}
             <span className="save-state"><Save size={14} /> Autosaved workspace</span>
-            <span className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
+            <span data-glass-host="" className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
+              <GlassLayer material="clear" tint={0.24} blur={2} swell={false} pull={false} />
               <i aria-hidden="true" />
               {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
             </span>
-            <button type="button" className="button button--secondary" onClick={() => window.print()}><Printer size={15} /> Print worksheet</button>
+            <GlassButton size="md" pull={false} className="workspace-print-button" aria-label="Print worksheet" onClick={() => window.print()} icon={<Printer size={15} />} iconPosition="start"><span className="workspace-print-label">Print worksheet</span></GlassButton>
           </div>
         </header>
 
@@ -823,7 +896,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                       </div>
                       {hasImages && (
                         <label className="field source-transcript-field">
-                          <span>Gemini vision extraction <small>optional review</small></span>
+                          <span>Image text extraction <small>optional review</small></span>
                           <textarea
                             value={state.source.extractedText ?? ''}
                             onChange={(event) => {
@@ -831,7 +904,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                               workspaceActions.updateSourceTranscript(event.target.value)
                             }}
                             rows={5}
-                            placeholder="Generated after Gemini reads the image(s); optionally add teacher notes here…"
+                            placeholder="Generated after image analysis; optionally add teacher notes here…"
                           />
                         </label>
                       )}
@@ -876,7 +949,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                   <button type="button" className="button button--secondary button--full" onClick={addTypedSource} disabled={!sourceText.trim()}><Plus size={15} /> Add notes</button>
                 </div>
               )}
-              <input ref={fileInput} className="sr-only" type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={uploadSource} aria-label="Upload source images" disabled={Boolean(pendingOperation)} />
+              <input ref={fileInput} className="sr-only" type="file" tabIndex={-1} multiple accept="image/png,image/jpeg,image/webp" onChange={uploadSource} aria-label="Upload source images" disabled={Boolean(pendingOperation)} />
               {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
             </section>
 
@@ -932,6 +1005,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                 <div className="worksheet-title-block">
                   <span>Independent practice</span>
                   <input value={state.worksheet.title} onChange={(event) => workspaceActions.setWorksheetTitle(event.target.value)} aria-label="Worksheet title" />
+                  <strong className="print-only worksheet-print-title">{state.worksheet.title}</strong>
                   <p>{state.worksheet.subtitle} · Name ____________________ · Date __________</p>
                 </div>
                 <div className="question-list">
@@ -1016,39 +1090,6 @@ function handleInternalLink(event: MouseEvent<HTMLAnchorElement>, path: string) 
   navigate(path)
 }
 
-function LandingPage() {
-  useEffect(() => registerLandingTools(), [])
-
-  return (
-    <div className="app-frame app-frame--entered landing-page">
-      <header className="landing-topbar glass-base">
-        <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
-          <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
-        </a>
-        <a className="button button--secondary" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>Open workspace <ArrowUpRight size={15} /></a>
-      </header>
-
-      <main className="landing-main">
-        <section className="landing-intro glass-raised">
-          <p className="eyebrow">Worksheet fit, made visible</p>
-          <h1>Build the worksheet your class can actually finish.</h1>
-          <p>Sheshat keeps your classroom material, draft, and four fit checks on one shared board — so a teacher and an agent can shape the same worksheet together.</p>
-          <div className="landing-intro__actions">
-            <a className="button button--primary" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>Get started <ArrowUpRight size={15} /></a>
-            <span className="landing-intro__note">No account required for this demo</span>
-          </div>
-        </section>
-
-        <section className="landing-principles" aria-label="How Sheshat works">
-          <article className="landing-principle glass-base"><span>01</span><FileText size={18} /><h2>Start with what students saw</h2><p>Paste notes or upload a classroom photo, then draft from that source.</p></article>
-          <article className="landing-principle glass-base"><span>02</span><Gauge size={18} /><h2>Watch the fit in real time</h2><p>Time, reading level, question balance, and standards stay visible as you edit.</p></article>
-          <article className="landing-principle glass-base"><span>03</span><ShieldCheck size={18} /><h2>Finish when the class fits</h2><p>Teacher edits and registered agent tools update the same worksheet state.</p></article>
-        </section>
-      </main>
-    </div>
-  )
-}
-
 function editedLabel(iso: string) {
   const date = new Date(iso)
   if (!Number.isFinite(date.getTime())) return 'Edited recently'
@@ -1061,6 +1102,7 @@ function worksheetTitle(record: WorksheetRecord) {
 
 type DashboardStatus = 'needs-attention' | 'ready'
 type DashboardSort = 'last-edited' | 'grade' | 'status'
+type DashboardViewMode = 'rectangles' | 'squares' | 'list'
 
 function worksheetDashboardStatus(record: WorksheetRecord): DashboardStatus {
   const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
@@ -1074,21 +1116,39 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
   const snapshot = evaluateConstraints(record.workspace.worksheet, record.workspace.constraints)
   const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
   const satisfied = hasDraft ? snapshot.satisfiedCount : 0
+  const questionCount = record.workspace.worksheet.questions.length
+  const coverageTotal = snapshot.coverage.total
   const open = () => {
     void workspaceActions.openWorksheet(record.id)
     navigate(`/workspace/${record.id}`)
   }
+  const status = !hasDraft ? 'pending' : satisfied === 4 ? 'done' : 'running'
   return (
     <button type="button" className="worksheet-card glass-raised" onClick={open}>
-      <div className="worksheet-card__topline"><span className="eyebrow">Worksheet</span><ArrowUpRight size={16} aria-hidden="true" /></div>
-      <h2>{worksheetTitle(record)}</h2>
-      <p className="worksheet-card__scope">Grade {record.workspace.profile.grade}{record.workspace.profile.subject.trim() ? ` · ${record.workspace.profile.subject}` : ''}</p>
-      <div className="worksheet-card__preview" aria-hidden="true">
-        {[0, 1, 2].map((index) => <span key={index} style={{ width: `${62 + ((index * 13) % 26)}%` }} />)}
+      <div className="worksheet-card__sheet" aria-hidden="true">
+        <img src="/marketing/worksheet-pdf-preview.webp" alt="" loading="lazy" />
       </div>
-      <div className="worksheet-card__footer">
-        <span>{editedLabel(record.workspace.modifiedAt)}</span>
-        <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : 'Draft not started'}</strong>
+      <div className="worksheet-card__content">
+        <div className="worksheet-card__topline">
+          <span className="worksheet-card__headingmeta"><span className="eyebrow">Worksheet</span></span>
+        </div>
+        <h2>{worksheetTitle(record)}</h2>
+        <div className="worksheet-card__meta">
+          <p><span>Grade</span> · {record.workspace.profile.grade}</p>
+          <p><span>Subject</span> · {record.workspace.profile.subject.trim() || 'General'}</p>
+        </div>
+        <div className="worksheet-card__metrics" aria-label="Worksheet metrics">
+          <span>{questionCount} {questionCount === 1 ? 'question' : 'questions'}</span>
+          <span>{hasDraft ? `${snapshot.time.estimate.toFixed(1)} min` : 'No timing yet'}</span>
+          <span>{coverageTotal ? `${snapshot.coverage.hit.length}/${coverageTotal} standards` : 'No standards'}</span>
+        </div>
+        <div className="worksheet-card__footer">
+          <span>{editedLabel(record.workspace.modifiedAt)}</span>
+          <span className="worksheet-card__status">
+            <StatusMark status={status} progress={satisfied / 4} size={15} strokeWidth={2.2} color="#b45309" doneColor="#15803d" strike={false} />
+            <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : 'Draft not started'}</strong>
+          </span>
+        </div>
       </div>
     </button>
   )
@@ -1099,21 +1159,22 @@ function HomeDashboard() {
   const [loading, setLoading] = useState(true)
   const [refreshError, setRefreshError] = useState('')
   const [accountOpen, setAccountOpen] = useState(false)
-  const [backgroundMotion, setBackgroundMotion] = useState(() => window.localStorage.getItem('sheshat.dashboard.background-motion') !== 'off')
   const [searchQuery, setSearchQuery] = useState('')
   const [gradeFilter, setGradeFilter] = useState('all')
   const [subjectFilter, setSubjectFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState<'all' | DashboardStatus>('all')
   const [sortBy, setSortBy] = useState<DashboardSort>('last-edited')
-  const [toolStatus, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
+  const [sortMenuOpen, setSortMenuOpen] = useState(false)
+  const [viewMode, setViewMode] = useState<DashboardViewMode>('rectangles')
+  const [productView, setProductView] = useState<'classroom' | 'creative'>('classroom')
+  const [, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
   const accountMenuRef = useRef<HTMLDivElement>(null)
+  const sortMenuRef = useRef<HTMLDivElement>(null)
 
   const dashboardRecords = useMemo(() => records.map((record) => ({
     record,
     status: worksheetDashboardStatus(record),
   })), [records])
-  const readyCount = dashboardRecords.filter((item) => item.status === 'ready').length
-  const needsAttentionCount = dashboardRecords.length - readyCount
   const gradeOptions = useMemo(() => Array.from(new Set(records.map((record) => record.workspace.profile.grade))).sort((left, right) => left - right), [records])
   const subjectOptions = useMemo(() => Array.from(new Set(records.map((record) => record.workspace.profile.subject.trim()).filter(Boolean))).sort((left, right) => left.localeCompare(right)), [records])
   const visibleRecords = useMemo(() => {
@@ -1171,9 +1232,22 @@ function HomeDashboard() {
     return () => window.removeEventListener(DASHBOARD_VIEW_EVENT, applyAgentView)
   }, [])
 
+
   useEffect(() => {
-    window.localStorage.setItem('sheshat.dashboard.background-motion', backgroundMotion ? 'on' : 'off')
-  }, [backgroundMotion])
+    if (!sortMenuOpen) return
+    const closeFromOutside = (event: PointerEvent) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(event.target as Node)) setSortMenuOpen(false)
+    }
+    const closeFromKeyboard = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setSortMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeFromOutside)
+    document.addEventListener('keydown', closeFromKeyboard)
+    return () => {
+      document.removeEventListener('pointerdown', closeFromOutside)
+      document.removeEventListener('keydown', closeFromKeyboard)
+    }
+  }, [sortMenuOpen])
 
   useEffect(() => {
     if (!accountOpen) return
@@ -1200,30 +1274,58 @@ function HomeDashboard() {
   }
 
   return (
-    <div className={`app-frame app-frame--entered home-page${backgroundMotion ? '' : ' home-page--motion-paused'}`}>
-      <header className="home-topbar glass-base">
+    <div className="app-frame app-frame--entered home-page">
+      <div className="home-heatwave" aria-hidden="true">
+        <Heatwave
+          colors={['#d9e6df', '#8faea2', '#56796f', '#365d54', '#d0a24c']}
+          source="bottom"
+          spacing={1}
+          spread={1}
+          heat={1.18}
+          speed={0.72}
+          sharpness={1.45}
+          fill={0.08}
+          haze={0.08}
+          grain={0.1}
+          fade={0}
+          opacity={0.72}
+          mouseInteraction={false}
+          clickWave={false}
+        />
+      </div>
+      <header data-glass-host="" className="home-topbar home-liquid-topbar rounded-full">
+        <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
         <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
-          <img className="brand-wordmark" src="/sheshat-logo.png" alt="Sheshat home" />
+          <img className="brand-wordmark" src="/sheshat-logo-transparent.webp" alt="Sheshat home" />
         </a>
+        <GlassTabs
+          aria-label="Sheshat products"
+          value={productView}
+          onValueChange={(value) => {
+            setProductView(value)
+            if (value === 'creative') window.setTimeout(() => { window.location.href = '/creative/app/' }, 260)
+          }}
+          options={[
+            { value: 'classroom', label: 'Classroom' },
+            { value: 'creative', label: 'Creative' },
+          ]}
+          size="md"
+          highlightClassName="bg-white/90"
+          className="home-product-switch-glass"
+        />
         <div className="home-topbar__actions">
-          <span className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
-            <i aria-hidden="true" />
-            {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
-          </span>
-          <button type="button" className="button button--primary home-topbar__create" onClick={createWorksheet} aria-label="New worksheet"><Plus size={16} /><span>New worksheet</span></button>
+          <GlassButton size="md" pull={false} className="home-topbar__create" onClick={createWorksheet} aria-label="New worksheet" icon={<ReAdd strokeWidth={2} />} iconPosition="start"><span>New worksheet</span></GlassButton>
           <div className="home-account" ref={accountMenuRef}>
-            <button type="button" className="home-account__identity" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}>
-              <span><strong>Teacher workspace</strong><small>teacher@example.com</small></span>
-              <ChevronDown size={14} aria-hidden="true" />
-            </button>
-            <button type="button" className="icon-button home-account__settings" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><Settings size={17} /></button>
+            <GlassButton size="md" pull={false} className="home-account__profile-button" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><ReUser size={18} weight="Outline" /></GlassButton>
             {accountOpen && (
               <section id="dashboard-account-menu" className="home-account-menu glass-floating" role="dialog" aria-label="Account and settings">
-                <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><UserRound size={18} /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
-                <button type="button" className="home-account-menu__preference" aria-pressed={backgroundMotion} onClick={() => setBackgroundMotion((enabled) => !enabled)}>
-                  <span><strong>Background movement</strong><small>Respects your reduced-motion setting</small></span>
-                  <span className={`home-account-menu__switch${backgroundMotion ? ' is-on' : ''}`} aria-hidden="true"><i /></span>
-                </button>
+                <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
+                <div className="home-account-menu__options" aria-label="Workspace options">
+                  <button type="button" onClick={() => { setAccountOpen(false); createWorksheet() }}><ReAdd size={16} weight="Outline" /><span>New worksheet<small>Start a blank workspace</small></span></button>
+                  <a href="/creative/app/" onClick={() => setAccountOpen(false)}><RePalette size={16} weight="Outline" /><span>Creative suite<small>Open the design studio</small></span></a>
+                  <a href="/webmcp" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/webmcp') }}><ReCpu size={16} weight="Outline" /><span>WebMCP tools<small>How agents edit worksheets</small></span></a>
+                  <a href="/privacy" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/privacy') }}><ReLock size={16} weight="Outline" /><span>Privacy and data<small>Data controls</small></span></a>
+                </div>
                 <button type="button" className="home-account-menu__signout" disabled><span>Sign out</span><small>Available when authentication is connected</small></button>
               </section>
             )}
@@ -1232,37 +1334,69 @@ function HomeDashboard() {
       </header>
 
       <main className="home-main">
-        <div className="home-heading"><div><p className="eyebrow">Workspace</p><h1>Your worksheets</h1><p className="home-stats" aria-live="polite">{records.length} {records.length === 1 ? 'worksheet' : 'worksheets'} · {needsAttentionCount} need attention · {readyCount} ready</p></div></div>
+        <div className="home-heading">
+          <div><h1>Your worksheets</h1></div>
+        </div>
         {refreshError && <p className="home-note" role="status">{refreshError}</p>}
-        {loading && records.length === 0 ? <div className="home-empty glass-raised"><LoaderCircle size={19} className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
-          <section className="home-empty glass-raised"><div className="home-empty__mark"><FileText size={20} /></div><h2>No worksheets yet</h2><p>Create your first worksheet from classroom material and it will appear here.</p><button type="button" className="button button--secondary" onClick={createWorksheet}><Plus size={15} /> Create first worksheet</button></section>
+        {loading && records.length === 0 ? <div className="home-empty glass-raised"><SpinLoader size="sm" label="Loading saved worksheets" className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
+          <section className="home-empty glass-raised"><div className="home-empty__mark"><ReDocumentText size={22} weight="Outline" /></div><h2>No worksheets yet</h2><p>Create your first worksheet from classroom material and it will appear here.</p><Magnetic magneticIntensity={0.18} magneticRange={56}><SoftPillButton variant="dark" size="lg" onClick={createWorksheet}><ReAdd size={16} strokeWidth={2} /> Create first worksheet</SoftPillButton></Magnetic></section>
         ) : (
           <>
             <section className="worksheet-controls glass-base" aria-label="Search, filter, and sort worksheets">
-              <label className="worksheet-search">
-                <Search size={16} aria-hidden="true" />
-                <span className="sr-only">Search worksheets</span>
-                <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search title or topic" />
-              </label>
+              <SearchBar
+                value={searchQuery}
+                onChange={setSearchQuery}
+                ariaLabel="Search worksheets"
+                placeholder="Search title or topic"
+                className="worksheet-search-shell"
+              />
               <div className="worksheet-filters">
-                <label><span>Grade</span><select value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value)}><option value="all">All grades</option>{gradeOptions.map((grade) => <option key={grade} value={grade}>Grade {grade}</option>)}</select></label>
-                <label><span>Subject</span><select value={subjectFilter} onChange={(event) => setSubjectFilter(event.target.value)}><option value="all">All subjects</option>{subjectOptions.map((subject) => <option key={subject} value={subject}>{subject}</option>)}</select></label>
-                <label><span>Status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | DashboardStatus)}><option value="all">All statuses</option><option value="needs-attention">Needs attention</option><option value="ready">Ready</option></select></label>
+                <label><span>Grade</span><GlideSelect value={gradeFilter} onChange={(value) => setGradeFilter(value)} options={[{ value: 'all', label: 'All grades' }, ...gradeOptions.map((grade) => ({ value: String(grade), label: `Grade ${grade}` }))]} ariaLabel="Filter by grade" size="lg" menuWidth={168} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
+                <label><span>Subject</span><GlideSelect value={subjectFilter} onChange={(value) => setSubjectFilter(value)} options={[{ value: 'all', label: 'All subjects' }, ...subjectOptions.map((subject) => ({ value: subject, label: subject }))]} ariaLabel="Filter by subject" size="lg" menuWidth={190} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
+                <label><span>Status</span><GlideSelect value={statusFilter} onChange={(value) => setStatusFilter(value as 'all' | DashboardStatus)} options={[{ value: 'all', label: 'All statuses' }, { value: 'needs-attention', label: 'Needs attention' }, { value: 'ready', label: 'Ready' }]} ariaLabel="Filter by status" size="lg" menuWidth={190} showTags={false} accentColor="#292524" surfaceColor="#f5f5f4" highlightColor="#e7e5e4" textColor="#1c1917" /></label>
               </div>
               <div className="worksheet-sort">
-                <span>{visibleRecords.length === records.length ? `${records.length} shown` : `${visibleRecords.length} of ${records.length}`}</span>
-                <label><span>Sort</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value as DashboardSort)}><option value="last-edited">Last edited</option><option value="grade">Grade</option><option value="status">Status</option></select></label>
+                <div className="worksheet-sort__control" ref={sortMenuRef}>
+                  <span>Display</span>
+                  <button type="button" className="worksheet-sort__button" aria-label="Worksheet display and sort options" aria-expanded={sortMenuOpen} aria-controls="worksheet-display-menu" onClick={() => setSortMenuOpen((open) => !open)}><ReSetting2 size={19} weight="Outline" /></button>
+                  {sortMenuOpen && (
+                    <div id="worksheet-display-menu" className="worksheet-sort-menu worksheet-display-menu" role="menu" aria-label="Worksheet display and sort options">
+                      <div className="worksheet-display-menu__section" role="group" aria-label="Display mode">
+                        <span>Display</span>
+                        {[
+                          { value: 'rectangles', label: 'Rectangle cards', icon: <ReRowHorizontal size={16} weight="Outline" /> },
+                          { value: 'squares', label: 'Square grid', icon: <ReGrid size={16} weight="Outline" /> },
+                          { value: 'list', label: 'List', icon: <ReList size={16} weight="Outline" /> },
+                        ].map((option) => (
+                          <button key={option.value} type="button" role="menuitemradio" aria-checked={viewMode === option.value} className={viewMode === option.value ? 'is-selected' : ''} onClick={() => { setViewMode(option.value as DashboardViewMode); setSortMenuOpen(false) }}>{option.icon}<span>{option.label}</span></button>
+                        ))}
+                      </div>
+                      <div className="worksheet-display-menu__section" role="group" aria-label="Sort worksheets">
+                        <span>Sort</span>
+                        {[
+                          { value: 'last-edited', label: 'Last edited' },
+                          { value: 'grade', label: 'Grade' },
+                          { value: 'status', label: 'Status' },
+                        ].map((option) => (
+                          <button key={option.value} type="button" role="menuitemradio" aria-checked={sortBy === option.value} className={sortBy === option.value ? 'is-selected' : ''} onClick={() => { setSortBy(option.value as DashboardSort); setSortMenuOpen(false) }}><span>{option.label}</span></button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
             {visibleRecords.length === 0 ? (
-              <section className="home-empty home-empty--filtered glass-raised"><div className="home-empty__mark"><Search size={20} /></div><h2>No matching worksheets</h2><p>Adjust the search or filters to see more of your saved work.</p><button type="button" className="button button--secondary" onClick={() => { setSearchQuery(''); setGradeFilter('all'); setSubjectFilter('all'); setStatusFilter('all') }}>Clear filters</button></section>
+              <section className="home-empty home-empty--filtered glass-raised"><div className="home-empty__mark"><ReSearchNormal size={20} weight="Outline" /></div><h2>No matching worksheets</h2><p>Adjust the search or filters to see more of your saved work.</p><SoftPillButton variant="light" size="md" onClick={() => { setSearchQuery(''); setGradeFilter('all'); setSubjectFilter('all'); setStatusFilter('all') }}>Clear filters</SoftPillButton></section>
             ) : showGroupedSections ? (
               <div className="worksheet-groups">
-                <section className="worksheet-group" aria-labelledby="needs-attention-heading"><div className="worksheet-group__heading"><h2 id="needs-attention-heading">Needs attention</h2><span>{visibleNeedsAttention.length}</span></div><div className="worksheet-grid">{visibleNeedsAttention.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
-                <section className="worksheet-group" aria-labelledby="ready-heading"><div className="worksheet-group__heading"><h2 id="ready-heading">Ready to print</h2><span>{visibleReady.length}</span></div><div className="worksheet-grid">{visibleReady.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
+                <section className="worksheet-group" aria-labelledby="needs-attention-heading"><div className="worksheet-group__heading"><h2 id="needs-attention-heading">Needs attention</h2><span>{visibleNeedsAttention.length}</span></div><div className={`worksheet-grid worksheet-grid--${viewMode}`}>{visibleNeedsAttention.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
+                <section className="worksheet-group" aria-labelledby="ready-heading"><div className="worksheet-group__heading"><h2 id="ready-heading">Ready to print</h2><span>{visibleReady.length}</span></div><div className={`worksheet-grid worksheet-grid--${viewMode}`}>{visibleReady.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</div></section>
               </div>
             ) : (
-              <section className="worksheet-grid" aria-label="Saved worksheets">{visibleRecords.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}</section>
+              <section className={`worksheet-grid worksheet-grid--${viewMode}`} aria-label="Saved worksheets">
+                {visibleRecords.map(({ record }) => <WorksheetCard key={record.id} record={record} />)}
+              </section>
             )}
           </>
         )}
@@ -1271,18 +1405,28 @@ function HomeDashboard() {
   )
 }
 
-type AppRoute = { kind: 'landing' } | { kind: 'home' } | { kind: 'workspace'; id: string }
+type AppRoute = { kind: 'marketing'; page: MarketingPageKind } | { kind: 'home' } | { kind: 'workspace'; id: string }
 
 function getRoute(): AppRoute {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const recordingMode = new URLSearchParams(window.location.search).get('recording') === '1'
   if (path === '/' && recordingMode) return { kind: 'workspace', id: workspaceStore.getActiveWorksheetId() }
-  if (path === '/landing') return { kind: 'landing' }
-  if (path === '/') return { kind: 'landing' }
   if (path === '/home') return { kind: 'home' }
   const match = path.match(/^\/workspace\/([0-9a-f-]{20,64})$/i)
   if (match) return { kind: 'workspace', id: match[1] }
-  return { kind: 'landing' }
+  if (path === '/' || path === '/landing') return { kind: 'marketing', page: 'overview' }
+  if (path === '/workflow' || path === '/checks') return { kind: 'marketing', page: 'overview' }
+  if (path === '/webmcp') return { kind: 'marketing', page: 'webmcp' }
+  if (path === '/creative') return { kind: 'marketing', page: 'creative' }
+  if (path === '/demo') return { kind: 'marketing', page: 'demo' }
+  if (path === '/privacy') return { kind: 'marketing', page: 'privacy' }
+  if (path === '/about') return { kind: 'marketing', page: 'about' }
+  if (path === '/terms') return { kind: 'marketing', page: 'terms' }
+  if (path === '/changelog') return { kind: 'marketing', page: 'changelog' }
+  if (path === '/blog') return { kind: 'marketing', page: 'blog' }
+  if (path === '/contact') return { kind: 'marketing', page: 'contact' }
+  if (path === '/support') return { kind: 'marketing', page: 'support' }
+  return { kind: 'marketing', page: 'overview' }
 }
 
 function App() {
@@ -1296,7 +1440,7 @@ function App() {
 
   if (route.kind === 'home') return <HomeDashboard />
   if (route.kind === 'workspace') return <WorkspaceEditor key={route.id} worksheetId={route.id} />
-  return <LandingPage />
+  return <MarketingPage page={route.page} />
 }
 
 export default App

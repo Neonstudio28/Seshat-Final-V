@@ -796,7 +796,7 @@ const workspaceTools: WebMcpTool[] = [
           type: 'string',
           maxLength: 12000,
           description:
-            'Optional transcription when image_or_text is an image. Supplying it grounds draft examples without requiring local OCR.',
+            'Optional transcription when image_or_text is an image. Supplying it grounds draft examples without requiring OCR.',
         },
       },
       required: ['image_or_text', 'grade', 'subject', 'topic'],
@@ -809,7 +809,7 @@ const workspaceTools: WebMcpTool[] = [
     name: 'generate_draft',
     title: 'Generate worksheet draft',
     description:
-      'Create and display a source-grounded worksheet using explicit time, reading, mix, and standards constraints. For an uploaded image source, Gemini reads the image bytes directly and extracts visible content before generating.',
+      'Create and display a source-grounded worksheet using explicit time, reading, mix, and standards constraints. For an uploaded image source, the configured vision model reads the image directly and extracts visible content before generating.',
     inputSchema: {
       type: 'object',
       properties: {

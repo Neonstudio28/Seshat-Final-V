@@ -253,7 +253,7 @@ function parseInlineImage(value) {
   }
   const data = match[2].replace(/\s/g, '')
   if (Math.ceil(data.length * 0.75) > 10_000_000) {
-    throw new Error('The uploaded image is too large for inline Gemini analysis.')
+    throw new Error('The uploaded image is too large for image analysis.')
   }
   return { mimeType: match[1].toLowerCase(), data }
 }
@@ -288,7 +288,7 @@ async function geminiGenerateOnce({ apiKey, model, instructions, input, image, i
   )
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) {
-    const error = new Error(payload?.error?.message || `Gemini returned HTTP ${response.status}.`)
+    const error = new Error(payload?.error?.message || `AI generation returned HTTP ${response.status}.`)
     error.status = response.status
     error.code = response.status === 429
       ? 'MODEL_RATE_LIMITED'
@@ -296,17 +296,17 @@ async function geminiGenerateOnce({ apiKey, model, instructions, input, image, i
         ? 'MODEL_REQUEST_FAILED'
         : 'MODEL_GENERATION_FAILED'
     error.clientMessage = response.status === 429
-      ? 'Gemini quota is temporarily unavailable.'
+      ? 'AI generation quota is temporarily unavailable.'
       : response.status >= 500
-        ? 'Gemini is temporarily unavailable.'
-        : 'Gemini rejected the generation request.'
+        ? 'AI generation is temporarily unavailable.'
+        : 'AI generation rejected the request.'
     throw error
   }
   const text = payload?.candidates?.[0]?.content?.parts
     ?.map((part) => part?.text || '')
     .join('')
     .trim()
-  if (!text) throw new Error('Gemini did not return a complete response.')
+  if (!text) throw new Error('The model did not return a complete response.')
   return { text, model }
 }
 
@@ -359,7 +359,7 @@ function validateGeneratedQuestion(question, index, inputInstruction, allowedSta
     (/^\s*(create|generate|make|swap|replace)\b.*\bquestion\b/i.test(prompt)) ||
     (type === 'multiple-choice' && options.length < 2)
   if (malformed) {
-    throw new Error(`Gemini returned invalid content for Question ${index + 1}; no changes were committed.`)
+    throw new Error(`The model returned invalid content for Question ${index + 1}; no changes were committed.`)
   }
   return {
     id,
@@ -372,10 +372,10 @@ function validateGeneratedQuestion(question, index, inputInstruction, allowedSta
 
 function validateGeneratedWorksheet(candidate, inputInstruction = '', allowedStandards = [], requireEvidence = false) {
   if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.questions)) {
-    throw new Error('Gemini returned a malformed worksheet.')
+    throw new Error('The model returned a malformed worksheet.')
   }
   if (candidate.questions.length !== 6) {
-    throw new Error('Gemini did not return exactly six questions.')
+    throw new Error('The model did not return exactly six questions.')
   }
   const generatedAt = Date.now().toString(36)
   const sourceEvidence = Array.isArray(candidate.sourceEvidence)
@@ -385,7 +385,7 @@ function validateGeneratedWorksheet(candidate, inputInstruction = '', allowedSta
         .slice(0, 12)
     : []
   if (requireEvidence && sourceEvidence.length === 0) {
-    throw new Error('Gemini did not extract visible evidence from the uploaded image.')
+    throw new Error('The model did not extract visible evidence from the uploaded image.')
   }
   const questions = candidate.questions.map((question, index) =>
     validateGeneratedQuestion(
@@ -399,7 +399,7 @@ function validateGeneratedWorksheet(candidate, inputInstruction = '', allowedSta
   return {
     worksheet: {
       title: cleanString(candidate.title, 100) || 'Source-Based Practice',
-      subtitle: cleanString(candidate.subtitle, 180) || 'Gemini-generated source-grounded worksheet',
+      subtitle: cleanString(candidate.subtitle, 180) || 'Source-grounded worksheet',
       questions,
       updatedAt: new Date().toISOString(),
     },
@@ -421,7 +421,7 @@ async function handleGenerate(request, response) {
   if (!configuration.configured) {
     sendJson(response, 503, {
       code: 'MODEL_NOT_CONFIGURED',
-      error: 'Gemini generation is not configured on this server.',
+      error: 'AI generation is not configured on this server.',
     })
     return
   }
@@ -522,7 +522,7 @@ async function handleGenerate(request, response) {
       model: modelResponse.model,
     })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Gemini generation failed.'
+    const message = error instanceof Error ? error.message : 'AI generation failed.'
     console.error('Gemini worksheet generation failed:', message)
     const requestFailed =
       error instanceof TypeError ||
@@ -553,7 +553,7 @@ async function handleSwap(request, response) {
   if (!configuration.configured) {
     sendJson(response, 503, {
       code: 'MODEL_NOT_CONFIGURED',
-      error: 'Gemini generation is not configured on this server.',
+      error: 'AI generation is not configured on this server.',
     })
     return
   }
@@ -658,7 +658,7 @@ async function handleSwap(request, response) {
       cleanString(currentQuestion.id, 120),
     )
     if (question.type !== currentQuestion.type) {
-      throw new Error('Gemini changed the question type; no changes were committed.')
+      throw new Error('The model changed the question type; no changes were committed.')
     }
     sendJson(response, 200, {
       question,
@@ -666,7 +666,7 @@ async function handleSwap(request, response) {
       model: modelResponse.model,
     })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Gemini replacement generation failed.'
+    const message = error instanceof Error ? error.message : 'AI replacement generation failed.'
     console.error('Gemini question replacement failed:', message)
     const requestFailed =
       error instanceof TypeError ||
@@ -721,7 +721,7 @@ async function handleWorkspace(request, response, id) {
   if (!database) {
     sendJson(response, 503, {
       code: 'PERSISTENCE_UNAVAILABLE',
-      error: 'Server persistence is unavailable in this deployment; browser storage remains active.',
+      error: 'Server persistence is unavailable in this deployment.',
     })
     return
   }

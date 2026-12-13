@@ -29,3 +29,6 @@ data/*.sqlite-*
 .vercel
 .env*
 !.env.example
+
+# Local design-skill checker state
+.taste-skill/
