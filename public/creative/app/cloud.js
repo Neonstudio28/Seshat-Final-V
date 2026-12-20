@@ -14,7 +14,11 @@
   ]);
 
   const api = {};
+  const AUTH_PROVIDER_KEY = 'sheshat.authProvider.v1';
+  let supabaseClient = null;
+  let auth0Client = null;
   let client = null;
+  let activeProvider = '';
   let S = null;
   let session = null;
   let user = null;
@@ -163,29 +167,98 @@
     });
   }
 
-  function makeClient() {
-    if (client || !window.supabase) return client;
-    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  function storedProvider() {
+    try { return localStorage.getItem(AUTH_PROVIDER_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function rememberProvider(provider) {
+    activeProvider = provider || '';
+    try {
+      if (provider) localStorage.setItem(AUTH_PROVIDER_KEY, provider);
+      else localStorage.removeItem(AUTH_PROVIDER_KEY);
+    } catch (e) {}
+  }
+
+  function makeSupabaseClient() {
+    if (supabaseClient || !window.supabase) return supabaseClient;
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true
       }
     });
+    return supabaseClient;
+  }
+
+  function makeAuth0Client() {
+    if (auth0Client || !window.supabase) return auth0Client;
+    auth0Client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      accessToken: async () => window.SheshatAuth0.getIdToken()
+    });
+    return auth0Client;
+  }
+
+  function makeClient() {
+    if (activeProvider === 'auth0' && window.SheshatAuth0 && window.SheshatAuth0.isConfigured()) {
+      client = makeAuth0Client();
+    } else {
+      client = makeSupabaseClient();
+    }
     return client;
   }
 
+  async function getAuth0UserSafely() {
+    if (!window.SheshatAuth0 || !window.SheshatAuth0.isConfigured()) return null;
+    try {
+      return await window.SheshatAuth0.getUser();
+    } catch (error) {
+      console.warn('Auth0 session unavailable', error);
+      setStatus('error', error.message || 'Auth0 sign-in could not be restored.');
+      return null;
+    }
+  }
+
+  function activateSupabase(nextSession) {
+    rememberProvider('supabase');
+    session = nextSession || null;
+    user = session && session.user || null;
+    client = makeClient();
+    setStatus(user ? 'online' : 'offline');
+    return session;
+  }
+
+  async function activateAuth0() {
+    const auth0User = await getAuth0UserSafely();
+    if (!auth0User) return null;
+    rememberProvider('auth0');
+    session = null;
+    user = auth0User;
+    client = makeClient();
+    setStatus('online');
+    return user;
+  }
+
   async function refreshSession(next) {
-    session = next === undefined ? (await makeClient().auth.getSession()).data.session : next;
+    if (activeProvider === 'auth0') {
+      user = await getAuth0UserSafely();
+      session = null;
+      setStatus(user ? 'online' : 'offline');
+      return null;
+    }
+    const supabase = makeSupabaseClient();
+    session = next === undefined ? (await supabase.auth.getSession()).data.session : next;
     user = session && session.user || null;
     setStatus(user ? 'online' : 'offline');
     return session;
   }
 
   api.getAccessToken = async () => {
-    if (!makeClient()) return '';
+    if (activeProvider === 'auth0') return window.SheshatAuth0 && window.SheshatAuth0.isConfigured() ? window.SheshatAuth0.getIdToken() : '';
+    const supabase = makeSupabaseClient();
+    if (!supabase) return '';
     if (session && session.access_token) return session.access_token;
-    const { data } = await client.auth.getSession();
+    const { data } = await supabase.auth.getSession();
     session = data.session || null;
     user = session && session.user || null;
     return session && session.access_token || '';
@@ -210,27 +283,44 @@
     accountOpen = true;
     const done = () => { accountOpen = false; };
     if (!user) {
+      const auth0Available = !!(window.SheshatAuth0 && window.SheshatAuth0.isConfigured());
       S.showModal('Sign in to Sheshat Cloud', `
         <div class="cloud-auth">
-          <p>Use a magic email link. Your designs stay local-first, then sync privately to your Sheshat account.</p>
+          <p>Use Auth0 or a magic email link. Your designs stay local-first, then sync privately to your Sheshat account.</p>
+          ${auth0Available ? '<button class="btn primary wide" id="cloudAuth0Signin">Continue with Auth0</button><div class="cloud-auth-divider"><span>or</span></div>' : ''}
           <label class="ask-field"><span>Email address</span><input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
           <div class="ask-actions"><button class="btn secondary" data-close-modal>Not now</button><button class="btn primary" id="cloudSendLink">Email sign-in link</button></div>
           <div class="cloud-form-status" id="cloudFormStatus"></div>
         </div>`, '');
       const input = document.getElementById('cloudEmail');
       if (input) input.focus();
+      const auth0Button = document.getElementById('cloudAuth0Signin');
+      if (auth0Button) auth0Button.onclick = async () => {
+        const out = document.getElementById('cloudFormStatus');
+        out.textContent = 'Opening Auth0…';
+        rememberProvider('auth0');
+        try {
+          await window.SheshatAuth0.login();
+        } catch (error) {
+          rememberProvider('');
+          out.textContent = error.message || 'Auth0 sign-in could not be started.';
+        }
+      };
       document.getElementById('cloudSendLink').onclick = async () => {
         const out = document.getElementById('cloudFormStatus');
         const email = input.value.trim();
         if (!/^\S+@\S+\.\S+$/.test(email)) { out.textContent = 'Enter a valid email address'; return; }
         out.textContent = 'Sending sign-in link…';
         const redirectTo = `${location.origin}${location.pathname}${location.search}`;
-        const { error } = await makeClient().auth.signInWithOtp({
+        const { error } = await makeSupabaseClient().auth.signInWithOtp({
           email,
           options: { emailRedirectTo: redirectTo, shouldCreateUser: true }
         });
         out.textContent = error ? error.message : 'Check your email for the sign-in link.';
-        if (!error) S.toast('Sign-in email sent');
+        if (!error) {
+          rememberProvider('supabase');
+          S.toast('Sign-in email sent');
+        }
       };
       const observer = new MutationObserver(() => {
         if (!document.getElementById('modalBackdrop')) { observer.disconnect(); done(); }
@@ -248,7 +338,19 @@
         <div class="ask-actions"><button class="btn secondary" id="cloudSignOut">Sign out</button><button class="btn primary" id="cloudSyncNow">Sync now</button></div>
       </div>`, '');
     document.getElementById('cloudSignOut').onclick = async () => {
-      await makeClient().auth.signOut();
+      if (activeProvider === 'auth0') {
+        rememberProvider('');
+        user = null;
+        session = null;
+        setStatus('offline');
+        await window.SheshatAuth0.logout();
+        return;
+      }
+      rememberProvider('');
+      await makeSupabaseClient().auth.signOut();
+      user = null;
+      session = null;
+      setStatus('offline');
       S.closeModal();
       S.toast('Signed out. Local copies remain on this device.');
     };
@@ -980,22 +1082,51 @@
   }
 
   async function initAuth() {
-    makeClient();
-    if (!client) {
+    const supabase = makeSupabaseClient();
+    if (!supabase) {
       setStatus('error', 'The Supabase client could not be loaded.');
       return;
     }
-    await refreshSession();
-    client.auth.onAuthStateChange((_event, nextSession) => {
-      refreshSession(nextSession).then(() => {
-        if (user) {
-          subscribeRealtime();
-          syncNow().catch(showSyncError);
-        } else if (realtimeChannel) {
-          client.removeChannel(realtimeChannel);
-          realtimeChannel = null;
-        }
-      });
+
+    const { data } = await supabase.auth.getSession();
+    const supabaseSession = data.session || null;
+    const preferred = storedProvider();
+    let activated = false;
+
+    if (preferred === 'auth0') activated = !!(await activateAuth0());
+    if (!activated && preferred === 'supabase' && supabaseSession) {
+      activateSupabase(supabaseSession);
+      activated = !!user;
+    }
+    if (!activated && supabaseSession) {
+      activateSupabase(supabaseSession);
+      activated = !!user;
+    }
+    if (!activated) activated = !!(await activateAuth0());
+    if (!activated) {
+      session = null;
+      user = null;
+      rememberProvider('');
+      client = supabase;
+      setStatus('offline');
+    }
+
+    supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (activeProvider === 'auth0') return;
+      if (nextSession) activateSupabase(nextSession);
+      else {
+        session = null;
+        user = null;
+        rememberProvider('');
+        setStatus('offline');
+      }
+      if (user) {
+        subscribeRealtime();
+        syncNow().catch(showSyncError);
+      } else if (realtimeChannel) {
+        makeClient().removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
     });
     if (user) {
       subscribeRealtime();

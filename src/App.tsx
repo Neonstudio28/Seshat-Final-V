@@ -88,7 +88,9 @@ import {
 import {
   getSheshatAuthState,
   initializeSheshatAuth,
+  isSheshatAuth0Configured,
   sendSheshatMagicLink,
+  signInWithAuth0,
   signOutSheshat,
   subscribeSheshatAuth,
 } from './sheshatCloud'
@@ -1334,6 +1336,14 @@ function HomeDashboard() {
     }
   }
 
+  const signInAuth0 = () => {
+    setCloudBusy(true)
+    setCloudMessage('Opening Auth0…')
+    void signInWithAuth0()
+      .catch((error) => setCloudMessage(error instanceof Error ? error.message : 'Auth0 sign-in could not be started.'))
+      .finally(() => setCloudBusy(false))
+  }
+
   const syncNow = () => {
     setCloudBusy(true)
     void workspaceActions.syncCloudNow()
@@ -1408,11 +1418,15 @@ function HomeDashboard() {
                     <div className="home-account-menu__cloud-actions"><button type="button" disabled={cloudBusy} onClick={syncNow}><span>Sync now</span><small>Upload browser worksheets and refresh cloud copies</small></button><button type="button" disabled={cloudBusy} onClick={signOut}><span>Sign out</span><small>Local browser copies remain available</small></button></div>
                   </div>
                 ) : (
-                  <form className="home-cloud-signin" onSubmit={sendCloudLink}>
-                    <label><span>Email address</span><input type="email" value={cloudEmail} onChange={(event) => setCloudEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
-                    <button type="submit" disabled={cloudBusy}><span>{cloudBusy ? 'Working…' : 'Email sign-in link'}</span><small>Uses the same Sheshat account as Creative</small></button>
-                    {(cloudMessage || cloudAuth.error) && <p role="status">{cloudMessage || cloudAuth.error}</p>}
-                  </form>
+                  <div className="home-cloud-signin-wrap">
+                    {isSheshatAuth0Configured() && <button type="button" className="home-cloud-auth0" disabled={cloudBusy} onClick={signInAuth0}><span>{cloudBusy ? 'Working…' : 'Continue with Auth0'}</span><small>Shared Sheshat cloud sign-in</small></button>}
+                    {isSheshatAuth0Configured() && <div className="home-cloud-divider" aria-hidden="true"><span>or</span></div>}
+                    <form className="home-cloud-signin" onSubmit={sendCloudLink}>
+                      <label><span>Email address</span><input type="email" value={cloudEmail} onChange={(event) => setCloudEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
+                      <button type="submit" disabled={cloudBusy}><span>{cloudBusy ? 'Working…' : 'Email sign-in link'}</span><small>Uses the same Sheshat account as Creative</small></button>
+                      {(cloudMessage || cloudAuth.error) && <p role="status">{cloudMessage || cloudAuth.error}</p>}
+                    </form>
+                  </div>
                 )}
               </section>
             )}

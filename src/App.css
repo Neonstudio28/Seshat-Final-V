@@ -2124,6 +2124,39 @@ textarea::placeholder {
   background: rgba(32, 62, 54, 0.055);
 }
 
+.home-cloud-signin-wrap {
+  margin-top: 12px;
+  padding: 11px;
+  border-radius: var(--radius-small);
+  display: grid;
+  gap: 10px;
+  background: rgba(32, 62, 54, 0.055);
+}
+
+.home-cloud-signin {
+  display: grid;
+  gap: 10px;
+}
+
+.home-cloud-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-cloud-divider::before,
+.home-cloud-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(32, 62, 54, 0.13);
+}
+
 .home-cloud-signin label {
   display: grid;
   gap: 6px;
@@ -2148,6 +2181,7 @@ textarea::placeholder {
 }
 
 .home-cloud-signin button,
+.home-cloud-auth0,
 .home-account-menu__cloud-actions button {
   border: 0;
   border-radius: 10px;
@@ -2163,18 +2197,21 @@ textarea::placeholder {
 }
 
 .home-cloud-signin button:disabled,
+.home-cloud-auth0:disabled,
 .home-account-menu__cloud-actions button:disabled {
   opacity: 0.58;
   cursor: wait;
 }
 
 .home-cloud-signin button span,
+.home-cloud-auth0 span,
 .home-account-menu__cloud-actions button span {
   font-size: 12px;
   font-weight: 650;
 }
 
 .home-cloud-signin button small,
+.home-cloud-auth0 small,
 .home-account-menu__cloud-actions button small,
 .home-cloud-signin p,
 .home-account-menu__cloud p {

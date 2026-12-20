@@ -17,6 +17,7 @@
     "build:creative-glass": "vite build --config vite.creative-glass.config.mjs"
   },
   "dependencies": {
+    "@auth0/auth0-spa-js": "2.32.0",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@ui-sdk/core": "^0.1.0-beta.13",

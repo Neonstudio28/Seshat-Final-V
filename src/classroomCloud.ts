@@ -86,7 +86,7 @@ function extensionFor(mimeType: string) {
 async function uploadDataUrl(dataUrl: string, worksheetId: string, userId: string, assets: Record<string, AssetInfo>) {
   const { blob, bytes, mime } = dataUrlToBlob(dataUrl)
   const hash = await sha256Hex(bytes)
-  const cacheKey = `${worksheetId}:${hash}`
+  const cacheKey = `${userId}:${worksheetId}:${hash}`
   const existing = uploadedAssets.get(cacheKey)
   if (existing) {
     assets[existing.token] = existing
