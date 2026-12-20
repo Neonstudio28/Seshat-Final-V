@@ -558,6 +558,52 @@ a { color: inherit; text-decoration: none; }
 .panel-item.text-item { min-height: 54px; padding: 9px; text-align: center; }
 .panel-item.template-item { height: 150px; }
 .panel-item.image-item { height: 112px; }
+.upload-media-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #111827;
+}
+.upload-media-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.upload-media-preview > span {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(17, 24, 39, .68);
+  backdrop-filter: blur(6px);
+}
+.upload-media-preview > span .icon,
+.upload-media-preview > span svg {
+  width: 20px;
+  height: 20px;
+}
+.upload-media-preview-audio {
+  color: #fff;
+  background: linear-gradient(135deg, #e73462, #7630d7);
+}
+.upload-media-preview-audio > span {
+  position: static;
+  background: rgba(255, 255, 255, .17);
+}
+.upload-media-preview-audio small {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: rgba(255, 255, 255, .82);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
 .panel-item.element-item { height: 74px; }
 .panel-item .item-caption {
   position: absolute;
