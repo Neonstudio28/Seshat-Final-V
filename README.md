@@ -148,6 +148,16 @@ server/
 
 `workspaceStore.ts` is the single state transition layer for direct edits and WebMCP actions. Every committed update is cached locally and persisted through the same-origin API to `data/classwork.sqlite` when the local backend is running.
 
+## Creative suite cloud backend
+
+The embedded Creative suite at `/creative/app/` can sign in with Supabase email magic links and sync designs privately to the existing `Sheshat` Supabase project. Cloud sync is local-first: designs remain available from IndexedDB/local storage, then project metadata, document JSON, uploads, generated media, previews, deletion, and realtime refresh synchronize through Supabase Postgres, Storage, and Realtime. Media data URLs are externalized into the private `sheshat-assets` bucket; public share links publish rendered PNG snapshots in `sheshat-public-shares` instead of exposing editable project JSON or private source assets.
+
+The schema, row-level-security policies, storage policies, and RPC functions live in [`supabase/migrations`](./supabase/migrations). They are already applied to the current Supabase project. The browser uses only the project URL and publishable key in `public/creative/app/cloud.js`; never add a service-role or secret key to frontend code.
+
+For production authentication, configure Supabase Auth redirect URLs for the deployed Creative URL, including `https://seshatwebmcp.vercel.app/creative/app/` plus any preview or local origins used for testing. Configure custom SMTP or a Send Email hook before inviting real users; Supabase's built-in email sender is only suitable for initial testing. Supabase security advisors currently report only the existing account-level leaked-password-protection warning; enable that Auth setting in the Supabase dashboard as well.
+
+This backend currently covers Creative suite designs. Classroom worksheet persistence intentionally remains browser-local on Vercel, as described below.
+
 ## Netlify deployment
 
 The included `netlify.toml` can still publish the standalone frontend, which falls back to browser storage when `/api` is unavailable. A production database deployment requires an explicitly selected and authorized server/database destination; classroom source material is not silently uploaded to a third party.

@@ -270,6 +270,7 @@
   }
   function persistProjects() {
     try { localStorage.setItem('sheshat.projects', JSON.stringify(state.projects)); } catch (e) { console.warn(e); }
+    if (window.SheshatCloud && window.SheshatCloud.cacheProjects) window.SheshatCloud.cacheProjects(state.projects);
   }
 
   function toast(message) {
@@ -318,7 +319,7 @@
     return JSON.stringify(state.canvas.toJSON(['id', 'name', 'locked', 'selectable', 'isBackground']));
   }
 
-  function captureHistory() {
+  function captureHistory(skipSave) {
     if (!state.canvas || state.suppressHistory) return;
     const data = serializeCanvas();
     if (!data) return;
@@ -328,7 +329,7 @@
       if (state.undoStack.length > 60) state.undoStack.shift();
       state.redoStack = [];
     }
-    scheduleSave();
+    if (!skipSave) scheduleSave();
     scheduleThumbUpdate();
     syncHistoryButtons();
   }
@@ -386,6 +387,7 @@
     persistProjects();
     const saveState = $('#saveState');
     if (saveState) saveState.innerHTML = '<span class="dot"></span> Saved';
+    if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(state.project);
   }
 
 
@@ -840,7 +842,7 @@
     cleanupHomeWaves();
     state.screen = 'home';
     document.title = 'Creative suite — Design anything';
-    const meaningfulProjects = state.projects.filter(p => (p.pages || []).some(pg => {
+    const meaningfulProjects = state.projects.filter(p => p._cloudNeedsHydration || p._cloudRevision || (p.pages || []).some(pg => {
       try { const data = typeof (pg.data || pg.json) === 'string' ? JSON.parse(pg.data || pg.json) : (pg.data || pg.json); return data && Array.isArray(data.objects) && data.objects.length; } catch { return false; }
     }));
     const recent = meaningfulProjects.slice(0, 8);
@@ -881,7 +883,7 @@
           ${homeRailItem('more', 'More', false)}
           <div class="rail-spacer"></div>
           <button class="home-rail-item" data-action="nav-bell">${icon('bell')}<span>Alerts</span></button>
-          <button class="home-rail-item avatar-rail" data-action="nav-account"><span class="avatar">S</span><span>Profile</span></button>
+          <button class="home-rail-item avatar-rail" data-action="cloud-account"><span class="avatar cloud-avatar">S</span><span>Profile</span></button>
         </aside>
         <main class="home-canvas-shell">
           <div class="home-canvas-card">
@@ -1143,8 +1145,10 @@
         p.id = uid();
         p.title = (p.title || 'Imported design') + ' copy';
         p.modified = Date.now();
+        Object.keys(p).forEach(key => { if (key.startsWith('_cloud') || key === 'preview_path') delete p[key]; });
         state.projects.unshift(p);
         persistProjects();
+        if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(p);
         toast('Project imported');
         if (state.screen === 'home') renderHome();
       } catch (err) { toast('Could not import this project'); }
@@ -1157,6 +1161,11 @@
   function openEditor(projectId) {
     const project = state.projects.find(p => p.id === projectId) || state.project;
     if (!project) return;
+    if (window.SheshatCloud && window.SheshatCloud.prepareProject && project._cloudNeedsHydration) {
+      toast('Opening cloud design…');
+      window.SheshatCloud.prepareProject(project).then(() => openEditor(projectId)).catch(err => { console.error(err); toast('Could not open this cloud design'); });
+      return;
+    }
     state.project = project;
     state.screen = 'editor';
     state.currentPage = 0;
@@ -1182,8 +1191,8 @@
       </div>
       <input class="design-title-input" id="designTitle" value="${esc(state.project.title || 'Untitled design')}" aria-label="Design title">
       <div class="editor-top-actions">
-        <button class="topbar-pill" data-action="show-projects" title="Creative suite project">Creative suite</button>
-        <span class="avatar topbar-avatar">S</span>
+        <button class="topbar-pill cloud-sync-pill" data-action="cloud-account" title="Cloud sync">Local</button>
+        <button class="avatar topbar-avatar cloud-avatar" data-action="cloud-account" title="Cloud account" aria-label="Cloud account">S</button>
         <button class="editor-icon-btn" data-action="show-projects" title="Analytics" aria-label="Analytics">${icon('chart')}</button>
         <button class="editor-icon-btn" data-action="show-projects" title="Comments" aria-label="Comments">${icon('more')}</button>
         <button class="editor-present" data-action="present">Present</button>
@@ -1319,7 +1328,7 @@
       applyTemplateById(id);
     } else {
       state.undoStack = [];
-      captureHistory();
+      captureHistory(true);
     }
     fitCanvasToViewport();
     updatePageThumbs();
@@ -1706,15 +1715,20 @@
     copy.title += ' copy';
     copy.modified = Date.now();
     copy.pages.forEach(p => p.id = uid());
+    Object.keys(copy).forEach(k => { if (k.startsWith('_cloud') || k === 'preview_path') delete copy[k]; });
     state.projects.unshift(copy);
     persistProjects();
+    if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(copy);
     toast('Copy created');
   }
 
   function deleteProject() {
-    if (!confirm('Delete this design?')) return;
-    state.projects = state.projects.filter(p => p.id !== state.project.id);
+    if (!confirm('Delete this design locally and from Sheshat Cloud?')) return;
+    const id = state.project.id;
+    closeModal();
+    state.projects = state.projects.filter(p => p.id !== id);
     persistProjects();
+    if (window.SheshatCloud && window.SheshatCloud.deleteProject) window.SheshatCloud.deleteProject(id).catch(() => toast('Deleted locally; cloud delete failed'));
     renderHome();
   }
 
@@ -3129,7 +3143,7 @@
     state.undoStack = [];
     state.redoStack = [];
     restoreCanvas(state.project.pages[index].json, () => {
-      captureHistory();
+      captureHistory(true);
       updatePageThumbs();
     });
   }
@@ -3267,7 +3281,9 @@
 
   function exportProjectFile() {
     saveProject(true);
-    const blob = new Blob([JSON.stringify(state.project, null, 2)], { type: 'application/json' });
+    const portable = JSON.parse(JSON.stringify(state.project));
+    Object.keys(portable).forEach(key => { if (key.startsWith('_cloud') || key === 'preview_path') delete portable[key]; });
+    const blob = new Blob([JSON.stringify(portable, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     download(`${safeName()}.sheshat`, url);
     setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -3328,18 +3344,29 @@
         ${shareAction('drive','Google Drive','uploads')}
         ${shareAction('all','See all','more')}
       </div>
-      <div class="panel-note share-local-note">Links open in this browser; export project files to move or share editable designs.</div>`, '');
+      <div class="panel-note share-local-note">Sign in to create a cloud link anyone can open. Without cloud sync, links open only in this browser.</div>`, '');
     $('#modalBackdrop').classList.add('share-backdrop');
     $('#copyShareLink').onclick = () => {
+      if (window.SheshatCloud && window.SheshatCloud.copyShareLink) {
+        window.SheshatCloud.copyShareLink(state.project).catch(err => { console.error(err); toast(err.message || 'Could not create a public link'); });
+        return;
+      }
       navigator.clipboard && navigator.clipboard.writeText(localUrl);
       toast('Link copied');
     };
-    $('#personalizeLink').onclick = () => toast('Local links already use the project URL');
+    $('#personalizeLink').onclick = () => toast('Cloud links can be copied after signing in');
     $$('#modalBackdrop [data-share-action]').forEach(btn => btn.onclick = () => {
       const a = btn.dataset.shareAction;
       if (a === 'download') exportImage('png');
       if (a === 'present' || a === 'record') { closeModal(); startPresentation(); if (a === 'record') toast('Presentation started; use your system screen recorder'); }
-      if (a === 'public') { navigator.clipboard && navigator.clipboard.writeText(localUrl); toast('Link copied'); }
+      if (a === 'public') {
+        if (window.SheshatCloud && window.SheshatCloud.copyShareLink) {
+          window.SheshatCloud.copyShareLink(state.project).catch(err => { console.error(err); toast(err.message || 'Could not create a public link'); });
+        } else {
+          navigator.clipboard && navigator.clipboard.writeText(localUrl);
+          toast('Link copied');
+        }
+      }
       if (a === 'website') exportSvg();
       if (a === 'powerpoint') exportPdfViaPrint();
       if (a === 'drive') exportProjectFile();
@@ -3472,12 +3499,24 @@
 
   /* ---------- Boot ---------- */
   function boot() {
-    loadStoredProjects();
-    const match = location.hash.match(/#project\/([^/]+)/);
-    if (match && state.projects.some(p => p.id === match[1])) openEditor(match[1]);
-    else renderHome();
+    const start = () => {
+      loadStoredProjects();
+      if (window.SheshatCloud && window.SheshatCloud.mergeCachedProjects) window.SheshatCloud.mergeCachedProjects(state);
+      const share = location.hash.match(/^#\/?share\/([^/]+)/);
+      if (share && window.SheshatCloud && window.SheshatCloud.renderShare) {
+        window.SheshatCloud.renderShare(share[1]);
+        return;
+      }
+      const match = location.hash.match(/#project\/([^/]+)/);
+      if (match && state.projects.some(p => p.id === match[1])) openEditor(match[1]);
+      else renderHome();
+    };
+    if (window.SheshatCloud && window.SheshatCloud.ready) window.SheshatCloud.ready.then(start, start);
+    else start();
   }
 
+  window.Sheshat = { state, toast, esc, showModal, closeModal, saveCurrentPageJson, renderHome };
   window.addEventListener('hashchange', boot);
+  document.dispatchEvent(new Event('sheshat:ready'));
   boot();
 })();
