@@ -2,7 +2,7 @@ export const SHESHAT_SUPABASE_URL = 'https://mtimqkxoowlawnhdyvmc.supabase.co'
 export const SHESHAT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_D6nitkBkUJIoKt3ioWPUwA__eB8zzHT'
 export const SHESHAT_ASSET_BUCKET = 'sheshat-assets'
 
-type AuthProvider = 'supabase' | 'auth0'
+type AuthProvider = 'auth0'
 
 export interface SheshatAuthState {
   status: 'loading' | 'signed-out' | 'signed-in'
@@ -13,10 +13,6 @@ export interface SheshatAuthState {
 }
 
 type SupabaseClient = any
-type SupabaseSession = any
-
-const AUTH_PROVIDER_KEY = 'sheshat.authProvider.v1'
-
 const initialAuthState: SheshatAuthState = {
   status: 'loading',
   userId: '',
@@ -25,14 +21,8 @@ const initialAuthState: SheshatAuthState = {
   error: '',
 }
 
-let supabaseClient: SupabaseClient = null
 let auth0Client: SupabaseClient = null
-let activeClient: SupabaseClient = null
-let supabaseClientPromise: Promise<SupabaseClient> | null = null
 let initializePromise: Promise<SheshatAuthState> | null = null
-let activeProvider: '' | AuthProvider = ''
-let currentUser: any = null
-let auth0Error = ''
 let authState = { ...initialAuthState }
 const authListeners = new Set<(state: SheshatAuthState) => void>()
 
@@ -51,25 +41,6 @@ function authStateFromUser(user: any, provider: AuthProvider, error = ''): Shesh
         error,
       }
     : { status: 'signed-out', userId: '', email: '', provider: '', error }
-}
-
-function storedProvider(): '' | AuthProvider {
-  try {
-    const value = window.localStorage.getItem(AUTH_PROVIDER_KEY)
-    return value === 'auth0' || value === 'supabase' ? value : ''
-  } catch {
-    return ''
-  }
-}
-
-function rememberProvider(provider: '' | AuthProvider) {
-  activeProvider = provider
-  try {
-    if (provider) window.localStorage.setItem(AUTH_PROVIDER_KEY, provider)
-    else window.localStorage.removeItem(AUTH_PROVIDER_KEY)
-  } catch {
-    // Local storage can be unavailable in restrictive browser modes.
-  }
 }
 
 function loadScriptOnce(src: string, attribute: string, isReady: () => boolean, failure: string) {
@@ -118,24 +89,6 @@ async function loadAuth0Bundle() {
   )
 }
 
-async function getNativeSupabaseClient(): Promise<SupabaseClient> {
-  if (supabaseClient) return supabaseClient
-  if (!supabaseClientPromise) {
-    supabaseClientPromise = loadSupabaseBundle().then(() => {
-      if (supabaseClient) return supabaseClient
-      supabaseClient = (window as any).supabase.createClient(SHESHAT_SUPABASE_URL, SHESHAT_SUPABASE_PUBLISHABLE_KEY, {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: window.location.pathname !== '/auth0/callback',
-        },
-      })
-      return supabaseClient
-    })
-  }
-  return supabaseClientPromise
-}
-
 function auth0Configured() {
   return Boolean((window as any).SheshatAuth0?.isConfigured?.())
 }
@@ -151,79 +104,23 @@ async function getAuth0DataClient() {
 }
 
 export async function getSheshatSupabaseClient(): Promise<SupabaseClient> {
-  if (activeProvider === 'auth0' && auth0Configured()) {
-    activeClient = await getAuth0DataClient()
-    return activeClient
-  }
-  activeClient = await getNativeSupabaseClient()
-  return activeClient
+  if (!authState.userId) throw new Error('Sign in to access worksheets.')
+  return getAuth0DataClient()
 }
 
-async function getAuth0User() {
-  await loadAuth0Bundle()
-  if (!auth0Configured()) return null
+async function restoreSession() {
   try {
-    const auth0User = await (window as any).SheshatAuth0.getUser()
-    if (auth0User) auth0Error = ''
-    return auth0User
+    const user = await getSheshatUser()
+    if (user) await getAuth0DataClient()
+    emitAuthState(authStateFromUser(user, 'auth0'))
   } catch (error) {
-    console.warn('Auth0 session unavailable', error)
-    auth0Error = error instanceof Error ? error.message : 'Auth0 sign-in could not be restored.'
-    return null
+    emitAuthState(authStateFromUser(null, 'auth0', error instanceof Error ? error.message : 'Could not restore sign-in.'))
   }
+  return authState
 }
 
-async function activateAuth0() {
-  const auth0User = await getAuth0User()
-  if (!auth0User) return false
-  rememberProvider('auth0')
-  currentUser = auth0User
-  activeClient = await getAuth0DataClient()
-  emitAuthState(authStateFromUser(auth0User, 'auth0'))
-  return true
-}
-
-function activateSupabase(session: SupabaseSession) {
-  rememberProvider('supabase')
-  currentUser = session?.user || null
-  activeClient = supabaseClient
-  emitAuthState(authStateFromUser(currentUser, 'supabase'))
-  return Boolean(currentUser)
-}
-
-function clearSignedInState(error = '') {
-  rememberProvider('')
-  currentUser = null
-  activeClient = supabaseClient
-  emitAuthState({ status: 'signed-out', userId: '', email: '', provider: '', error })
-}
-
-export async function initializeSheshatAuth() {
-  if (initializePromise) return initializePromise
-  initializePromise = (async () => {
-    try {
-      const supabase = await getNativeSupabaseClient()
-      const { data, error } = await supabase.auth.getSession()
-      const supabaseSession = data.session || null
-      const preferred = storedProvider()
-      let activated = false
-
-      if (preferred === 'auth0') activated = await activateAuth0()
-      if (!activated && preferred === 'supabase' && supabaseSession) activated = activateSupabase(supabaseSession)
-      if (!activated && supabaseSession) activated = activateSupabase(supabaseSession)
-      if (!activated) activated = await activateAuth0()
-      if (!activated) clearSignedInState(error?.message || auth0Error)
-
-      supabase.auth.onAuthStateChange((_event: string, session: SupabaseSession) => {
-        if (activeProvider === 'auth0') return
-        if (session) activateSupabase(session)
-        else clearSignedInState()
-      })
-    } catch (error) {
-      clearSignedInState(error instanceof Error ? error.message : 'Cloud authentication could not be initialized.')
-    }
-    return authState
-  })()
+export function initializeSheshatAuth() {
+  initializePromise ??= restoreSession()
   return initializePromise
 }
 
@@ -237,47 +134,26 @@ export function subscribeSheshatAuth(listener: (state: SheshatAuthState) => void
   return () => { authListeners.delete(listener) }
 }
 
-export async function sendSheshatMagicLink(email: string) {
-  const supabase = await getNativeSupabaseClient()
-  const result = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      emailRedirectTo: `${window.location.origin}/home`,
-      shouldCreateUser: true,
-    },
-  })
-  if (!result.error) rememberProvider('supabase')
-  return result
-}
-
 export async function signInWithAuth0() {
   await loadAuth0Bundle()
   if (!auth0Configured()) throw new Error('Auth0 is not configured for Sheshat yet.')
-  rememberProvider('auth0')
   return (window as any).SheshatAuth0.login()
 }
 
-export function isSheshatAuth0Configured() {
-  return auth0Configured()
-}
-
 export async function signOutSheshat() {
-  if (activeProvider === 'auth0') {
-    await loadAuth0Bundle()
-    clearSignedInState()
-    return (window as any).SheshatAuth0.logout()
+  await loadAuth0Bundle()
+  // Auth0 returns to the allowlisted /home URL. Avoid immediately logging back in.
+  sessionStorage.setItem('sheshat.logout', '1')
+  try {
+    await (window as any).SheshatAuth0.logout()
+  } catch (error) {
+    sessionStorage.removeItem('sheshat.logout')
+    throw error
   }
-  const supabase = await getNativeSupabaseClient()
-  const result = await supabase.auth.signOut()
-  clearSignedInState()
-  return result
 }
 
 export async function getSheshatUser() {
-  if (activeProvider === 'auth0') return getAuth0User()
-  if (currentUser) return currentUser
-  const supabase = await getNativeSupabaseClient()
-  const { data } = await supabase.auth.getSession()
-  currentUser = data.session?.user || null
-  return currentUser
+  await loadAuth0Bundle()
+  if (!auth0Configured()) throw new Error('Auth0 is not configured for Sheshat.')
+  return (window as any).SheshatAuth0.getUser()
 }

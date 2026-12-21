@@ -14,13 +14,10 @@
   ]);
 
   const api = {};
-  const AUTH_PROVIDER_KEY = 'sheshat.authProvider.v1';
   let supabaseClient = null;
   let auth0Client = null;
   let client = null;
-  let activeProvider = '';
   let S = null;
-  let session = null;
   let user = null;
   let db = null;
   let dbReady = false;
@@ -167,26 +164,10 @@
     });
   }
 
-  function storedProvider() {
-    try { return localStorage.getItem(AUTH_PROVIDER_KEY) || ''; } catch (e) { return ''; }
-  }
-
-  function rememberProvider(provider) {
-    activeProvider = provider || '';
-    try {
-      if (provider) localStorage.setItem(AUTH_PROVIDER_KEY, provider);
-      else localStorage.removeItem(AUTH_PROVIDER_KEY);
-    } catch (e) {}
-  }
-
   function makeSupabaseClient() {
     if (supabaseClient || !window.supabase) return supabaseClient;
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: window.location.pathname !== '/auth0/callback'
-      }
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     });
     return supabaseClient;
   }
@@ -200,7 +181,7 @@
   }
 
   function makeClient() {
-    if (activeProvider === 'auth0' && window.SheshatAuth0 && window.SheshatAuth0.isConfigured()) {
+    if (user && window.SheshatAuth0 && window.SheshatAuth0.isConfigured()) {
       client = makeAuth0Client();
     } else {
       client = makeSupabaseClient();
@@ -219,50 +200,16 @@
     }
   }
 
-  function activateSupabase(nextSession) {
-    rememberProvider('supabase');
-    session = nextSession || null;
-    user = session && session.user || null;
-    client = makeClient();
-    setStatus(user ? 'online' : 'offline');
-    return session;
-  }
-
   async function activateAuth0() {
     const auth0User = await getAuth0UserSafely();
     if (!auth0User) return null;
-    rememberProvider('auth0');
-    session = null;
     user = auth0User;
     client = makeClient();
     setStatus('online');
     return user;
   }
 
-  async function refreshSession(next) {
-    if (activeProvider === 'auth0') {
-      user = await getAuth0UserSafely();
-      session = null;
-      setStatus(user ? 'online' : 'offline');
-      return null;
-    }
-    const supabase = makeSupabaseClient();
-    session = next === undefined ? (await supabase.auth.getSession()).data.session : next;
-    user = session && session.user || null;
-    setStatus(user ? 'online' : 'offline');
-    return session;
-  }
-
-  api.getAccessToken = async () => {
-    if (activeProvider === 'auth0') return window.SheshatAuth0 && window.SheshatAuth0.isConfigured() ? window.SheshatAuth0.getIdToken() : '';
-    const supabase = makeSupabaseClient();
-    if (!supabase) return '';
-    if (session && session.access_token) return session.access_token;
-    const { data } = await supabase.auth.getSession();
-    session = data.session || null;
-    user = session && session.user || null;
-    return session && session.access_token || '';
-  };
+  api.getAccessToken = async () => user ? window.SheshatAuth0.getIdToken() : '';
 
   function shareTokens() {
     try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch (e) { return {}; }
@@ -283,49 +230,10 @@
     accountOpen = true;
     const done = () => { accountOpen = false; };
     if (!user) {
-      const auth0Available = !!(window.SheshatAuth0 && window.SheshatAuth0.isConfigured());
-      S.showModal('Sign in to Sheshat Cloud', `
-        <div class="cloud-auth">
-          <p>Use Auth0 or a magic email link. Your designs stay local-first, then sync privately to your Sheshat account.</p>
-          ${auth0Available ? '<button class="btn primary wide" id="cloudAuth0Signin">Continue with Auth0</button><div class="cloud-auth-divider"><span>or</span></div>' : ''}
-          <label class="ask-field"><span>Email address</span><input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
-          <div class="ask-actions"><button class="btn secondary" data-close-modal>Not now</button><button class="btn primary" id="cloudSendLink">Email sign-in link</button></div>
-          <div class="cloud-form-status" id="cloudFormStatus"></div>
-        </div>`, '');
-      const input = document.getElementById('cloudEmail');
-      if (input) input.focus();
-      const auth0Button = document.getElementById('cloudAuth0Signin');
-      if (auth0Button) auth0Button.onclick = async () => {
-        const out = document.getElementById('cloudFormStatus');
-        out.textContent = 'Opening Auth0…';
-        rememberProvider('auth0');
-        try {
-          await window.SheshatAuth0.login();
-        } catch (error) {
-          rememberProvider('');
-          out.textContent = error.message || 'Auth0 sign-in could not be started.';
-        }
-      };
-      document.getElementById('cloudSendLink').onclick = async () => {
-        const out = document.getElementById('cloudFormStatus');
-        const email = input.value.trim();
-        if (!/^\S+@\S+\.\S+$/.test(email)) { out.textContent = 'Enter a valid email address'; return; }
-        out.textContent = 'Sending sign-in link…';
-        const redirectTo = `${location.origin}${location.pathname}${location.search}`;
-        const { error } = await makeSupabaseClient().auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: redirectTo, shouldCreateUser: true }
-        });
-        out.textContent = error ? error.message : 'Check your email for the sign-in link.';
-        if (!error) {
-          rememberProvider('supabase');
-          S.toast('Sign-in email sent');
-        }
-      };
-      const observer = new MutationObserver(() => {
-        if (!document.getElementById('modalBackdrop')) { observer.disconnect(); done(); }
+      window.SheshatAuth0.login().catch(error => {
+        done();
+        S.toast(error.message || 'Could not open Sheshat sign-in.');
       });
-      observer.observe(document.body, { childList: true });
       return;
     }
 
@@ -338,21 +246,7 @@
         <div class="ask-actions"><button class="btn secondary" id="cloudSignOut">Sign out</button><button class="btn primary" id="cloudSyncNow">Sync now</button></div>
       </div>`, '');
     document.getElementById('cloudSignOut').onclick = async () => {
-      if (activeProvider === 'auth0') {
-        rememberProvider('');
-        user = null;
-        session = null;
-        setStatus('offline');
-        await window.SheshatAuth0.logout();
-        return;
-      }
-      rememberProvider('');
-      await makeSupabaseClient().auth.signOut();
-      user = null;
-      session = null;
-      setStatus('offline');
-      S.closeModal();
-      S.toast('Signed out. Local copies remain on this device.');
+      await window.SheshatAuth0.logout();
     };
     document.getElementById('cloudSyncNow').onclick = () => {
       S.closeModal();
@@ -1088,46 +982,8 @@
       return;
     }
 
-    const { data } = await supabase.auth.getSession();
-    const supabaseSession = data.session || null;
-    const preferred = storedProvider();
-    let activated = false;
-
-    if (preferred === 'auth0') activated = !!(await activateAuth0());
-    if (!activated && preferred === 'supabase' && supabaseSession) {
-      activateSupabase(supabaseSession);
-      activated = !!user;
-    }
-    if (!activated && supabaseSession) {
-      activateSupabase(supabaseSession);
-      activated = !!user;
-    }
-    if (!activated) activated = !!(await activateAuth0());
-    if (!activated) {
-      session = null;
-      user = null;
-      rememberProvider('');
-      client = supabase;
-      setStatus('offline');
-    }
-
-    supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (activeProvider === 'auth0') return;
-      if (nextSession) activateSupabase(nextSession);
-      else {
-        session = null;
-        user = null;
-        rememberProvider('');
-        setStatus('offline');
-      }
-      if (user) {
-        subscribeRealtime();
-        syncNow().catch(showSyncError);
-      } else if (realtimeChannel) {
-        makeClient().removeChannel(realtimeChannel);
-        realtimeChannel = null;
-      }
-    });
+    client = supabase;
+    await activateAuth0();
     if (user) {
       subscribeRealtime();
       syncNow().catch(showSyncError);

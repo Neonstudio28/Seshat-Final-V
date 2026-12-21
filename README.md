@@ -29,7 +29,7 @@ Closing line for the demo video:
 - `/home` is the teacher dashboard with the empty state, new-worksheet action, and saved worksheet cards.
 - `/workspace/:id` opens one addressable worksheet in the existing editor. `/?recording=1` remains a backwards-compatible recording shortcut for the active worksheet.
 
-Open workspace requires Auth0 or a Supabase email link. The dashboard and editor read only Supabase worksheets owned by the signed-in account. Older browser and SQLite files are neither displayed nor imported. The public demo runs in memory and never saves its sample worksheet to the account.
+Open workspace requires Auth0 Universal Login. The dashboard and editor read only Supabase worksheets owned by the signed-in account. Older browser and SQLite files are neither displayed nor imported. The public demo runs in memory and never saves its sample worksheet to the account.
 
 ## Why WebMCP specifically
 
@@ -150,17 +150,15 @@ server/
 
 ## Unified Sheshat cloud backend
 
-Classroom and the embedded Creative suite at `/creative/app/` share one cloud account session on the same origin. They support Supabase email magic links and Auth0 sign-in side by side; whichever provider starts the session supplies the owner identity used by both products. Classroom worksheet metadata, document JSON, source images, deletion, and dashboard discovery synchronize through Supabase Postgres and private Storage. Classroom media data URLs are externalized into user-scoped paths in the private `sheshat-assets` bucket and hydrated back only for the owner.
+Classroom and the embedded Creative suite at `/creative/app/` share one cloud account session on the same origin. Auth0 Universal Login handles email and Google sign-in. Both products use the Auth0 ID token for authenticated Supabase requests. Classroom worksheet metadata, document JSON, source images, deletion, and dashboard discovery synchronize through Supabase Postgres and private Storage. Classroom media data URLs are externalized into user-scoped paths in the private `sheshat-assets` bucket and hydrated back only for the owner.
 
 Creative cloud sync is local-first: designs remain available from IndexedDB/local storage, then project metadata, document JSON, uploads, generated media, previews, deletion, and realtime refresh synchronize through Supabase Postgres, Storage, and Realtime. Creative accepts image, video, and audio uploads; uploaded media bytes are stored privately in `sheshat-assets` and hydrated back only for the owner. Creative public share links publish rendered PNG snapshots in `sheshat-public-shares` instead of exposing editable project JSON or private source assets.
 
-The schema, row-level-security policies, storage policies, and RPC functions live in [`supabase/migrations`](./supabase/migrations). They are already applied to the current Supabase project. The browser uses only the project URL and publishable key in `src/sheshatCloud.ts` and `public/creative/app/cloud.js`; never add a service-role or secret key to frontend code.
-
-For production authentication, configure Supabase Auth redirect URLs for the deployed Classroom and Creative URLs, including `https://seshatwebmcp.vercel.app/home` and `https://seshatwebmcp.vercel.app/creative/app/` plus any preview or local origins used for testing. Configure custom SMTP or a Send Email hook before inviting real users; Supabase's built-in email sender is only suitable for initial testing. Supabase security advisors currently report only the existing account-level leaked-password-protection warning; enable that Auth setting in the Supabase dashboard as well.
+The schema, row-level-security policies, storage policies, and RPC functions live in [`supabase/migrations`](./supabase/migrations). Verify the migrations and Auth0 integration on the target project before relying on cloud persistence. The browser uses only the project URL and publishable key in `src/sheshatCloud.ts` and `public/creative/app/cloud.js`; never add a service-role or secret key to frontend code.
 
 ### Auth0 third-party authentication
 
-Auth0 is additive: existing magic-link users keep their UUID `sub` ownership, while Auth0 users receive a deterministic UUID owner claim through the post-login Action template in [`auth0/actions/sheshat-post-login.cjs`](./auth0/actions/sheshat-post-login.cjs). The shared browser integration lives in `public/creative/app/sheshat-auth0.js`; `src/sheshatCloud.ts` dynamically loads the same session helper for Classroom so both products share the Auth0 session on one origin. Sheshat uses the official lower-level Auth0 SPA SDK rather than the React-only provider because Creative is a static non-React application and both products must share one browser session.
+Auth0 users receive a deterministic UUID owner claim through the post-login Action template in [`auth0/actions/sheshat-post-login.cjs`](./auth0/actions/sheshat-post-login.cjs). The shared browser integration lives in `public/creative/app/sheshat-auth0.js`; `src/sheshatCloud.ts` dynamically loads the same session helper for Classroom so both products share the Auth0 session on one origin. Sheshat uses the official lower-level Auth0 SPA SDK rather than the React-only provider because Creative is a static non-React application and both products must share one browser session.
 
 Setup requirements for an Auth0 single-page application:
 
