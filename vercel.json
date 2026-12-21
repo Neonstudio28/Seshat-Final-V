@@ -42,6 +42,15 @@
       ]
     },
     {
+      "source": "/auth0-login-background-animated.webp",
+      "headers": [
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "cross-origin"
+        }
+      ]
+    },
+    {
       "source": "/auth0-login-background.jpg",
       "headers": [
         {
