@@ -181,3 +181,11 @@ The included `netlify.toml` can still publish the standalone frontend, which nee
 ## License
 
 [MIT](./LICENSE)
+
+## Ma'at in Creative
+
+Add `NVIDIA_API_KEY` to the Vercel project serving Creative under Settings → Environment Variables. Select Production and redeploy. For local testing use the ignored `.env.local` file and `npm run dev:full`. Never use a VITE-prefixed key. No Gemini setting is needed for Ma'at.
+
+Sign in through Auth0 and open Ma'at. Generate editable text, select a text box to rewrite it, or choose Vector illustration to create grouped rectangles, ellipses and triangles for SVG export. The prompt and any selected text for a rewrite go to NVIDIA. The canvas, uploads and Auth0 token are excluded from the inference request.
+
+`POST /api/maat` validates the Sheshat Auth0 ID token using the tenant's JWKS and calls NVIDIA NIM's hosted `qwen/qwen4-35b-a3b` endpoint. There is no sample response fallback. Requests time out after 48 seconds upstream. The per-user guard allows ten requests per minute per running instance. Configure provider spending limits or a shared rate limiter for a deployment-wide cap.

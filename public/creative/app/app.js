@@ -2002,8 +2002,12 @@
       panel.querySelectorAll('.panel-item').forEach(item => { item.style.display = !q || item.textContent.toLowerCase().includes(q) ? '' : 'none'; });
     };
     const magicPrompt = panel.querySelector('#magicPrompt');
+    if (magicPrompt) {
+      $('#maatMode').onchange = updateMaatContext;
+      updateMaatContext();
+    }
     if (magicPrompt) magicPrompt.onkeydown = e => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         runMagicPrompt();
       }
@@ -2030,42 +2034,107 @@
   }
 
   function magicAiPanel() {
-    const selected = selectedObjects()[0];
-    const chip = selected && typeof selected.text === 'string' ? `<div class="ai-context-chip"><span>T</span>${esc(selected.text.slice(0, 28))}<button data-panel-action="ai-remove-context">${icon('close')}</button></div>` : '';
-    return `<div class="ai-panel-stage">
-      <div class="ai-question">What shall we do<br>with this design?</div>
-      <div class="ai-composer-wrap">${chip}<div class="ai-composer"><textarea id="magicPrompt" placeholder="Describe your idea" rows="3" aria-label="Describe your idea"></textarea><button class="ai-plus" data-panel-action="ai-plus">${icon('plus')}</button><button class="ai-mic" data-panel-action="ai-mic">◉</button></div></div>
+    return `<div class="maat-panel">
+      ${maatMark()}
+      <h3>What shall we create?</h3>
+      <label>Generate<select id="maatMode">
+        <option value="copy">Editable text</option>
+        <option value="vector">Vector illustration</option>
+      </select></label>
+      <label>Describe your idea<textarea id="magicPrompt" maxlength="2000" rows="5" placeholder="Write a headline for a school science fair"></textarea></label>
+      <p id="maatContext"></p>
+      <button class="btn primary wide" data-panel-action="maat-generate">Generate</button>
+      <p id="maatStatus" role="status"></p>
+      <button class="btn secondary wide" id="maatLogin" data-action="cloud-account" hidden>Sign in with Auth0</button>
     </div>`;
   }
 
-  function runMagicPrompt() {
+  function maatSelection() {
+    const objects = selectedObjects();
+    return objects.length === 1 && typeof objects[0].text === 'string' ? objects[0] : null;
+  }
+
+  function updateMaatContext() {
+    const context = $('#maatContext');
+    if (!context) return;
+    const vector = $('#maatMode').value === 'vector';
+    const target = !vector && maatSelection();
+    $('#magicPrompt').placeholder = vector ? 'A mountain sunrise in violet and peach' :
+      target ? 'Make this shorter and more playful' : 'Write a headline for a school science fair';
+    context.textContent = target
+      ? 'Your prompt and selected text will be sent to NVIDIA. The result replaces the selection.'
+      : 'Only your prompt is sent to NVIDIA. The result is added to this page.';
+  }
+
+  function maatGraphic(shapes) {
+    const objects = shapes.map(({ type, x, y, w, h, fill }) => {
+      const options = { left: x, top: y, width: w, height: h, fill, strokeWidth: 0 };
+      if (type === 'ellipse') return new fabric.Ellipse({ ...options, rx: w / 2, ry: h / 2 });
+      if (type === 'triangle') return new fabric.Triangle(options);
+      return new fabric.Rect(options);
+    });
+    return new fabric.Group(objects);
+  }
+
+  async function runMagicPrompt() {
     const input = $('#magicPrompt');
-    const promptText = (input?.value || '').trim();
-    if (!promptText) { toast('Describe your idea first'); return; }
-    const obj = selectedObjects()[0];
-    const lower = promptText.toLowerCase();
-    if (obj && typeof obj.text === 'string') {
-      if (lower.includes('shorter') || lower.includes('concise')) {
-        mutateSelection(o => o.set('text', o.text.split(/[.!?\n]/)[0] || o.text));
+    if (!input || input.disabled || !state.canvas) return;
+    const prompt = input.value.trim();
+    const status = $('#maatStatus');
+    if (!prompt) { status.textContent = 'Describe your idea first.'; input.focus(); return; }
+    const picker = $('#maatMode');
+    const button = $('[data-panel-action="maat-generate"]');
+    const login = $('#maatLogin');
+    const mode = picker.value;
+    const canvas = state.canvas;
+    const page = state.project.pages[state.currentPage];
+    const target = mode === 'copy' ? maatSelection() : null;
+    const selection = target?.text || '';
+    button.disabled = input.disabled = picker.disabled = true;
+    login.hidden = true;
+    status.textContent = 'Generating…';
+    try {
+      const token = await window.SheshatCloud?.getAccessToken();
+      if (!token) {
+        login.hidden = false;
+        status.textContent = "Sign in to use Ma'at.";
         return;
       }
-      if (lower.includes('uppercase')) { toggleUppercaseSelection(); return; }
-      if (lower.includes('bold')) { mutateSelection(o => o.set('fontWeight', 800)); return; }
-      const color = lower.match(/(?:color|colour|make it|make text)\s+([a-z]+)/)?.[1];
-      if (color && {red:'#e03131',blue:'#1971c2',green:'#2f9e44',purple:'#7630d7',black:'#111111',white:'#ffffff',orange:'#f76707',pink:'#d6336c'}[color]) {
-        mutateSelection(o => o.set('fill', {red:'#e03131',blue:'#1971c2',green:'#2f9e44',purple:'#7630d7',black:'#111111',white:'#ffffff',orange:'#f76707',pink:'#d6336c'}[color]));
+      const response = await fetch('/api/maat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ mode, prompt, selection }),
+        signal: AbortSignal.timeout(55000),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        login.hidden = response.status !== 401;
+        status.textContent = result.error || 'Generation failed. Please retry.';
         return;
       }
+      if (!input.isConnected || canvas !== state.canvas || page !== state.project?.pages[state.currentPage] ||
+          (target && (target !== maatSelection() || target.text !== selection))) {
+        toast('The page or selection changed. No changes applied.');
+        status.textContent = 'Selection changed. Please retry.';
+        return;
+      }
+      if (target) {
+        mutateSelection(object => object.set('text', result.text));
+        target.setCoords();
+      } else {
+        const { width, height } = state.project;
+        const object = mode === 'vector' ? maatGraphic(result.shapes) :
+          fitText(result.text, 0, 0, width * .72, Math.min(width, height) * .065, '#241b36', 700, 'center');
+        object.scale(Math.min(width * .8 / object.width, height * .72 / object.height, mode === 'copy' ? 1 : Infinity));
+        addObject(object, true);
+      }
+      input.value = '';
+      status.textContent = target ? 'Text updated.' : 'Added to the page.';
+    } catch {
+      status.textContent = 'Could not complete generation. Check your connection and sign-in, then retry.';
+    } finally {
+      button.disabled = input.disabled = picker.disabled = false;
     }
-    const topic = promptText.replace(/^(write|create|generate|make)\s*/i, '').slice(0, 90) || 'your next big idea';
-    const x = state.project.width / 2 - 300, y = state.project.height / 2 - 110;
-    const group = new fabric.Group([
-      fitText(topic.charAt(0).toUpperCase() + topic.slice(1), x, y, 600, 58, '#111111', 800, 'center'),
-      fitText(`A clear, polished design direction for ${topic}.`, x + 50, y + 96, 500, 25, '#555555', 500, 'center', { lineHeight: 1.35 })
-    ], { left: x, top: y });
-    addObject(group);
-    if (input) input.value = '';
-    toast("Ma'at added editable copy");
   }
 
   function templatesPanel() {
@@ -2584,9 +2653,7 @@
       if (a === 'text-app') applyTextAppEffect(d.kind);
       if (a === 'text-apps') toast('Text apps are represented by editable effects');
       if (a === 'magic-write') magicWrite();
-      if (a === 'ai-remove-context') state.canvas.discardActiveObject();
-      if (a === 'ai-plus') { state.activePanel = 'elements'; state.elementCategory = null; renderPanel(); }
-      if (a === 'ai-mic') toast('Voice input is unavailable in this browser build');
+      if (a === 'maat-generate') void runMagicPrompt();
       if (a === 'brand-section') {
         state.brandSection = d.kind;
         renderPanel();
@@ -2744,21 +2811,11 @@
   }
 
   function magicWrite() {
-    const input = $('#magicTopic');
-    const topic = (input && input.value.trim()) || 'your next big idea';
-    const lines = [
-      `Introducing ${topic}`,
-      `A fresh way to experience ${topic}.`,
-      'Designed with care. Built for the moments that matter.',
-      'Join us and be part of what comes next.'
-    ];
-    const x = state.project.width / 2 - 310, y = state.project.height / 2 - 130;
-    const group = new fabric.Group([
-      fitText(lines[0], x, y, 620, 58, '#111827', 850, 'center'),
-      fitText(lines.slice(1).join('\n'), x + 50, y + 100, 520, 24, '#5f6875', 500, 'center', { lineHeight: 1.45 })
-    ], { left: x, top: y });
-    addObject(group);
-    toast('Copy added');
+    state.activePanel = 'magic';
+    state.panelOpen = true;
+    syncEditorChrome();
+    renderPanel();
+    $('#magicPrompt')?.focus();
   }
 
   function selectLayerByIndex(index) {
@@ -2922,7 +2979,7 @@
     if (key === 'table') addTable();
     if (key === 'pages') { state.activePanel = 'pages'; syncEditorChrome(); renderPanel(); return; }
     if (key === 'image') smartCropSelectedImage();
-    if (key === 'magic') { state.activePanel = 'text'; syncEditorChrome(); renderPanel(); return; }
+    if (key === 'magic') { magicWrite(); return; }
     if (key === 'settings') toast('Canvas helpers are enabled automatically');
   }
 
@@ -2989,6 +3046,7 @@
 
   /* ---------- Selection toolbar ---------- */
   function updateSelectionAndPanel() {
+    updateMaatContext();
     updateSelectionToolbar();
     if (state.activePanel === 'position' || state.activePanel === 'effects') renderPanel();
   }
@@ -3244,7 +3302,7 @@
     on('#tbPosition', 'onclick', () => { state.activePanel = 'position'; state.panelOpen = true; renderPanel(); });
     on('#tbAlign', 'onclick', () => { state.activePanel = 'position'; state.panelOpen = true; renderPanel(); });
     on('#tbAnimate', 'onclick', () => { state.activePanel = 'animate'; state.panelOpen = true; syncEditorChrome(); renderPanel(); });
-    on('#tbAsk', 'onclick', () => { state.activePanel = 'text'; state.panelOpen = true; renderPanel(); toast('Use Magic Write for copy suggestions'); });
+    on('#tbAsk', 'onclick', magicWrite);
     on('#tbLink', 'onclick', linkSelection);
     on('#tbComment', 'onclick', commentSelection);
     on('#tbMore', 'onclick', e => openToolbarMoreMenu(e.currentTarget));

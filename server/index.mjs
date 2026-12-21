@@ -1,3 +1,4 @@
+import { generateMaat } from './maat.mjs'
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
@@ -787,7 +788,7 @@ export async function handleRequest(request, response) {
       ? rawPath
       : `/api${rawPath.startsWith('/') ? '' : '/'}${rawPath}`
     const isApiRequest = rawPath.startsWith('/api/') || (process.env.VERCEL === '1' && (
-      ['/api/generate', '/api/swap', '/api/health'].includes(normalizedApiPath) ||
+      ['/api/maat', '/api/generate', '/api/swap', '/api/health'].includes(normalizedApiPath) ||
       /^\/api\/workspaces\/[a-f0-9-]{20,64}$/i.test(normalizedApiPath)
     ))
 
@@ -796,6 +797,12 @@ export async function handleRequest(request, response) {
       const workspaceMatch = normalizedApiPath.match(/^\/api\/workspaces\/([a-f0-9-]{20,64})$/i)
       if (workspaceMatch) {
         await handleWorkspace(request, response, workspaceMatch[1])
+        return
+      }
+      if (normalizedApiPath === '/api/maat') {
+        if (request.method !== 'POST') throw new HttpError(405, 'METHOD_NOT_ALLOWED', 'Use POST.')
+        const result = await generateMaat(request.headers.authorization, await readJson(request))
+        sendJson(response, result.status, result.body)
         return
       }
       if (normalizedApiPath === '/api/generate') {
