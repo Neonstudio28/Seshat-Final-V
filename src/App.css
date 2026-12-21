@@ -4648,3 +4648,29 @@ textarea::placeholder {
   background: transparent;
   font: inherit;
 }
+
+.workspace-access {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #faf9f6 url('/auth0-login-background-animated.webp') center / cover;
+}
+
+.workspace-access > section {
+  width: min(100%, 420px);
+  padding: clamp(20px, 5vw, 36px);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 16px 60px rgb(35 42 40 / 10%);
+}
+
+.workspace-access h1 {
+  margin: 24px 0 18px;
+  font-size: 1.65rem;
+  line-height: 1.15;
+}
+
+.workspace-access .home-cloud-auth0 {
+  width: 100%;
+}

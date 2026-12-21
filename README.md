@@ -29,7 +29,7 @@ Closing line for the demo video:
 - `/home` is the teacher dashboard with the empty state, new-worksheet action, and saved worksheet cards.
 - `/workspace/:id` opens one addressable worksheet in the existing editor. `/?recording=1` remains a backwards-compatible recording shortcut for the active worksheet.
 
-The SQLite `workspaces` table already uses a UUID primary key, so it can store multiple worksheets without changing the schema. The client now keeps a small `classwork.worksheets.v1` index of those UUIDs in localStorage, while each full state continues to autosave to its own `/api/workspaces/:id` row. Dashboard refreshes rehydrate each known ID from SQLite when the local API is available; Vercel/browser-only runs use the same local index. The app deliberately avoids an unauthenticated “list every worksheet” API because classroom source material and answers must not be enumerable.
+Open workspace requires Auth0 or a Supabase email link. The dashboard and editor read only Supabase worksheets owned by the signed-in account. Older browser and SQLite files are neither displayed nor imported. The public demo runs in memory and never saves its sample worksheet to the account.
 
 ## Why WebMCP specifically
 
@@ -117,7 +117,7 @@ npm install
 npm run dev:full
 ```
 
-This starts the SQLite and generation API on `127.0.0.1:8787` and Vite on `127.0.0.1:5173`. Workspace state remains in the local SQLite database; when Gemini is enabled, only a generation request containing the reviewed source text and constraints leaves the machine. `npm start` builds and serves the production app and API together on port 8787.
+This starts the SQLite and generation API on `127.0.0.1:8787` and Vite on `127.0.0.1:5173`. The Classroom UI requires Supabase for worksheet storage; when Gemini is enabled, only a generation request containing the reviewed source text and constraints leaves the machine. `npm start` builds and serves the production app and API together on port 8787.
 
 Production verification:
 
@@ -146,13 +146,13 @@ server/
 └── index.mjs           local HTTP API, server-only Gemini generation, static frontend, and SQLite storage
 ```
 
-`workspaceStore.ts` is the single state transition layer for direct edits and WebMCP actions. Every committed update is cached locally. Signed-in users also sync Classroom worksheets through Supabase; signed-out or offline use continues to use browser storage, with local SQLite remaining available during local development.
+`workspaceStore.ts` is the single state transition layer for direct edits and WebMCP actions. Classroom saves changes to Supabase. The local SQLite API is independent of this workflow.
 
 ## Unified Sheshat cloud backend
 
-Classroom and the embedded Creative suite at `/creative/app/` share one cloud account session on the same origin. They support Supabase email magic links and Auth0 sign-in side by side; whichever provider starts the session supplies the owner identity used by both products. Classroom sync is local-first: worksheets remain available in browser storage, then worksheet metadata, document JSON, source images, deletion, and dashboard discovery synchronize through Supabase Postgres and private Storage. Classroom media data URLs are externalized into user-scoped paths in the private `sheshat-assets` bucket and hydrated back only for the owner.
+Classroom and the embedded Creative suite at `/creative/app/` share one cloud account session on the same origin. They support Supabase email magic links and Auth0 sign-in side by side; whichever provider starts the session supplies the owner identity used by both products. Classroom worksheet metadata, document JSON, source images, deletion, and dashboard discovery synchronize through Supabase Postgres and private Storage. Classroom media data URLs are externalized into user-scoped paths in the private `sheshat-assets` bucket and hydrated back only for the owner.
 
-Creative cloud sync is also local-first: designs remain available from IndexedDB/local storage, then project metadata, document JSON, uploads, generated media, previews, deletion, and realtime refresh synchronize through Supabase Postgres, Storage, and Realtime. Creative accepts image, video, and audio uploads; uploaded media bytes are stored privately in `sheshat-assets` and hydrated back only for the owner. Creative public share links publish rendered PNG snapshots in `sheshat-public-shares` instead of exposing editable project JSON or private source assets.
+Creative cloud sync is local-first: designs remain available from IndexedDB/local storage, then project metadata, document JSON, uploads, generated media, previews, deletion, and realtime refresh synchronize through Supabase Postgres, Storage, and Realtime. Creative accepts image, video, and audio uploads; uploaded media bytes are stored privately in `sheshat-assets` and hydrated back only for the owner. Creative public share links publish rendered PNG snapshots in `sheshat-public-shares` instead of exposing editable project JSON or private source assets.
 
 The schema, row-level-security policies, storage policies, and RPC functions live in [`supabase/migrations`](./supabase/migrations). They are already applied to the current Supabase project. The browser uses only the project URL and publishable key in `src/sheshatCloud.ts` and `public/creative/app/cloud.js`; never add a service-role or secret key to frontend code.
 
@@ -174,11 +174,11 @@ Auth0 and Supabase accounts are separate identities by default. An administrator
 
 ## Netlify deployment
 
-The included `netlify.toml` can still publish the standalone frontend, which falls back to browser storage when `/api` is unavailable. A production database deployment requires an explicitly selected and authorized server/database destination; classroom source material is not silently uploaded to a third party.
+The included `netlify.toml` can still publish the standalone frontend, which needs Supabase for Classroom files. A production database deployment requires an explicitly selected and authorized server/database destination; classroom source material is not silently uploaded to a third party.
 
 ## Vercel deployment
 
-`vercel.json` deploys the Vite frontend and the shared Node API handler. Vercel Functions do not provide durable SQLite storage, so hosted worksheet persistence uses Supabase when signed in and browser storage when signed out, while `/api/generate` and `/api/swap` use the server-only Gemini configuration. Local development continues to use SQLite as a fallback. Configure `CLASSWORK_AI_ENABLED`, `GEMINI_API_KEY`, and `GEMINI_MODEL` as encrypted Vercel environment variables before the production deployment.
+`vercel.json` deploys the Vite frontend and the shared Node API handler. Vercel Functions do not provide durable SQLite storage, so hosted worksheet persistence uses Supabase, while `/api/generate` and `/api/swap` use the server-only Gemini configuration. Local Classroom development uses the same sign-in flow. Configure `CLASSWORK_AI_ENABLED`, `GEMINI_API_KEY`, and `GEMINI_MODEL` as encrypted Vercel environment variables before the production deployment.
 
 ## License
 

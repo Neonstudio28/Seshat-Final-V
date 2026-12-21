@@ -1,9 +1,3 @@
-import {
-  deleteWorkspaceFromCloud,
-  listWorkspacesFromCloud,
-  loadWorkspaceFromCloud,
-  saveWorkspaceToCloud,
-} from './classroomCloud'
 import type {
   ClassProfile,
   SourceMaterial,
@@ -11,23 +5,6 @@ import type {
   WorksheetConstraints,
   WorkspaceState,
 } from './worksheet'
-
-const WORKSPACE_ID_KEY = 'classwork.workspace.id'
-const WORKSPACE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-let inMemoryWorkspaceId = ''
-
-export function workspaceId() {
-  try {
-    const existing = window.localStorage.getItem(WORKSPACE_ID_KEY)
-    if (existing && WORKSPACE_ID_PATTERN.test(existing)) return existing
-    const created = crypto.randomUUID()
-    window.localStorage.setItem(WORKSPACE_ID_KEY, created)
-    return created
-  } catch {
-    if (!inMemoryWorkspaceId) inMemoryWorkspaceId = crypto.randomUUID()
-    return inMemoryWorkspaceId
-  }
-}
 
 export function createWorkspaceId() {
   return crypto.randomUUID()
@@ -127,61 +104,5 @@ export async function generateReplacementFromModel(input: {
     question: WorkspaceState['worksheet']['questions'][number]
     mode: 'gemini'
     model: string
-  }
-}
-
-export async function loadWorkspaceFromDatabase(id = workspaceId()) {
-  try {
-    const cloudWorkspace = await loadWorkspaceFromCloud(id)
-    if (cloudWorkspace) return cloudWorkspace
-  } catch (error) {
-    console.warn('Classroom cloud load failed.', error)
-  }
-  try {
-    const response = await request(`/api/workspaces/${id}`)
-    const payload = await response.json() as { workspace?: WorkspaceState | null }
-    return payload.workspace ?? null
-  } catch {
-    return null
-  }
-}
-
-export async function saveWorkspaceToDatabase(workspace: WorkspaceState, id = workspaceId()) {
-  try {
-    if (await saveWorkspaceToCloud(workspace, id)) return true
-  } catch (error) {
-    console.warn('Classroom cloud save failed.', error)
-  }
-  try {
-    await request(`/api/workspaces/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify({ workspace }),
-    })
-    return true
-  } catch {
-    return false
-  }
-}
-
-export async function deleteWorkspaceFromDatabase(id = workspaceId()) {
-  try {
-    if (await deleteWorkspaceFromCloud(id)) return true
-  } catch (error) {
-    console.warn('Classroom cloud delete failed.', error)
-  }
-  try {
-    await request(`/api/workspaces/${id}`, { method: 'DELETE' })
-    return true
-  } catch {
-    return false
-  }
-}
-
-export async function listWorkspacesFromDatabase() {
-  try {
-    return await listWorkspacesFromCloud()
-  } catch (error) {
-    console.warn('Classroom cloud worksheet list failed.', error)
-    return []
   }
 }
