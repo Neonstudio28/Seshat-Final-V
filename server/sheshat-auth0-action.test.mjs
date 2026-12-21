@@ -28,7 +28,7 @@ test('Auth0 action injects the authenticated role and a stable UUID owner', asyn
   assert.equal(first.get('role'), 'authenticated')
   assert.match(first.get('sheshat_user_id'), UUID_RE)
   assert.equal(first.get('sheshat_user_id'), second.get('sheshat_user_id'))
-  assert.equal(first.get('https://sheshat.app/user_id'), first.get('sheshat_user_id'))
+  assert.equal(first.get('https://sheshat.eu.auth0.com/user_id'), first.get('sheshat_user_id'))
 })
 
 test('Auth0 action derives different owners and honors server metadata linking', async () => {

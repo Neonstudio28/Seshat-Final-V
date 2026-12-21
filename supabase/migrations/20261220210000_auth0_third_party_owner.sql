@@ -11,7 +11,7 @@ as $$
   with input as (
     select coalesce(
       nullif((select auth.jwt()) ->> 'sheshat_user_id', ''),
-      nullif((select auth.jwt()) ->> 'https://sheshat.app/user_id', ''),
+      nullif((select auth.jwt()) ->> 'https://sheshat.eu.auth0.com/user_id', ''),
       nullif((select auth.jwt()) ->> 'sub', ''),
       ''
     ) as value

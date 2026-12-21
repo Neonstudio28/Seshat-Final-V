@@ -4,7 +4,7 @@
 
   const AUTH0_DOMAIN = 'sheshat.eu.auth0.com';
   const AUTH0_CLIENT_ID = 'Zu1mt9Esj0A1pjQaN9FGfaHdTP58wK04';
-  const OWNER_CLAIMS = ['sheshat_user_id', 'https://sheshat.app/user_id'];
+  const OWNER_CLAIMS = ['sheshat_user_id', 'https://sheshat.eu.auth0.com/user_id'];
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   let client = null;

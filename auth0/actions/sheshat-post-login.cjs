@@ -33,5 +33,5 @@ exports.onExecutePostLogin = async (event, api) => {
   // this non-namespaced claim from access tokens, so clients must send the ID token.
   api.idToken.setCustomClaim('role', 'authenticated');
   api.idToken.setCustomClaim('sheshat_user_id', ownerId);
-  api.idToken.setCustomClaim('https://sheshat.app/user_id', ownerId);
+  api.idToken.setCustomClaim('https://sheshat.eu.auth0.com/user_id', ownerId);
 };
