@@ -42,7 +42,7 @@
       ]
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!sheshat-logo\\.png|sheshat-mark\\.png|auth0-login-background\\.jpg).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
