@@ -1110,8 +1110,17 @@
               </nav>
               <label class="hero-search" aria-label="Search anything">${icon('search')}<input id="homeSearch" type="search" placeholder="Search anything" value="${esc(state.search)}"></label>
             </section>
-            <section class="quick-strip" aria-label="Quick Create">
-              ${quick.map(([type,label,action],i)=>`<button class="quick-item" data-action="${action}" data-type="${type==='website'?'doc':type}" title="${esc(label)}"><span class="quick-icon qi-${i}">${quickIcon(label)}</span><em>${esc(label)}</em></button>`).join('')}
+            <section class="home-section quick-create" aria-label="Quick Create">
+              <div class="home-section-head">
+                <h2>Start creating</h2>
+                <div class="quick-pager">
+                  <button aria-label="Previous formats" disabled>${icon('chev')}</button>
+                  <button aria-label="Next formats">${icon('chev')}</button>
+                </div>
+              </div>
+              <div class="quick-strip">
+                ${quick.map(([type,label,action])=>`<button class="quick-item" data-action="${action}" data-type="${type==='website'?'doc':type}" title="${esc(label)}"><span class="quick-icon">${quickIcon(label)}</span><em>${esc(label)}</em></button>`).join('')}
+              </div>
             </section>
             <section class="home-section continue-section">
               <div class="home-section-head"><h2>Continue designing</h2><button data-action="show-projects">See all</button></div>
@@ -1297,6 +1306,24 @@
         else toast(`${key[0].toUpperCase() + key.slice(1)} is available inside the editor`);
       }
     };
+    const formats = $('.quick-strip');
+    const [prev, next] = document.querySelectorAll('.quick-pager button');
+    const syncPager = () => {
+      prev.disabled = formats.scrollLeft <= 1;
+      next.disabled = formats.scrollLeft + formats.clientWidth >= formats.scrollWidth - 1;
+    };
+    formats.addEventListener('scroll', syncPager, { passive: true });
+    const resize = new ResizeObserver(syncPager);
+    resize.observe(formats);
+    [prev, next].forEach((button, index) => {
+      button.onclick = () => {
+        const item = formats.children[1].offsetLeft - formats.children[0].offsetLeft;
+        formats.scrollBy({
+          left: (index ? 1 : -1) * item * Math.max(1, Math.round((formats.clientWidth + 8) / item)),
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
+      };
+    });
     const search = $('#homeSearch');
     if (search) search.oninput = e => {
       state.search = e.target.value;
