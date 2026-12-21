@@ -1102,30 +1102,31 @@
             <section class="home-hero">
               <div class="home-hero-waves" aria-hidden="true"></div>
               <h1>Hi there, nice to see ya!</h1>
-              <nav class="hero-tabs" data-glass-skip aria-label="Home sections">
+              <nav class="hero-tabs" data-glass-host data-glass-skip aria-label="Home sections">
                 <span id="tabGlass" data-glass-host aria-hidden="true"></span>
                 <button class="active" data-action="nav-home">${icon('home')} Home</button>
                 <button data-action="show-templates">${icon('templates')} Templates</button>
               </nav>
               <label class="hero-search" data-glass-host aria-label="Search anything">${icon('search')}<input id="homeSearch" type="search" spellcheck="false" placeholder="Search anything" value="${esc(state.search)}"></label>
             </section>
-            <section class="home-section quick-create" aria-label="Quick Create">
-              <div class="home-section-head">
-                <h2>Start creating</h2>
-                <div class="quick-pager">
-                  <button aria-label="Previous formats" disabled>${icon('chev')}</button>
-                  <button aria-label="Next formats">${icon('chev')}</button>
+            <div id="creativePage">
+              <section class="home-section quick-create" aria-label="Quick Create">
+                <div class="home-section-head">
+                  <h2>Start creating</h2>
+                  <div class="quick-pager">
+                    <button aria-label="Previous formats" disabled>${icon('chev')}</button>
+                    <button aria-label="Next formats">${icon('chev')}</button>
+                  </div>
                 </div>
-              </div>
-              <div class="quick-strip">
-                ${quick.map(([type,label,action])=>`<button class="quick-item" data-action="${action}" data-type="${type==='website'?'doc':type}" title="${esc(label)}"><span class="quick-icon">${quickIcon(label)}</span><em>${esc(label)}</em></button>`).join('')}
-              </div>
-            </section>
-            <section class="home-section continue-section">
-              <div class="home-section-head"><h2>Continue designing</h2><button data-action="show-projects">See all</button></div>
-              ${recent.length ? `<div class="recent-strip" id="homeRecentRow">${recent.map(projectCard).join('')}</div>` : `<div class="empty-inline">Create a design and it will appear here.</div>`}
-            </section>
-            <div id="templateView"></div>
+                <div class="quick-strip">
+                  ${quick.map(([type,label,action])=>`<button class="quick-item" data-action="${action}" data-type="${type==='website'?'doc':type}" title="${esc(label)}"><span class="quick-icon">${quickIcon(label)}</span><em>${esc(label)}</em></button>`).join('')}
+                </div>
+              </section>
+              <section class="home-section continue-section">
+                <div class="home-section-head"><h2>Continue designing</h2><button data-action="show-projects">See all</button></div>
+                ${recent.length ? `<div class="recent-strip" id="homeRecentRow">${recent.map(projectCard).join('')}</div>` : `<div class="empty-inline">Create a design and it will appear here.</div>`}
+              </section>
+            </div>
           </div>
         </main>
         </div>
@@ -1262,10 +1263,11 @@
     });
     const search = $('#homeSearch');
     const tabs = $('.hero-tabs');
-    const browser = $('#templateView');
+    const page = $('#creativePage');
+    const homeSections = Array.from(page.children);
     const categories = ['All', ...new Set(templates.map(t => t.cat))];
     let category = 'All';
-    let browsing = false;
+    let browsing;
     let query = '';
 
     function updateResults() {
@@ -1285,7 +1287,10 @@
     }
 
     function changeView() {
-      browsing = location.hash === '#templates';
+      const next = location.hash === '#templates';
+      if (browsing === next) return;
+      const switching = browsing !== undefined;
+      browsing = next;
       document.title = browsing ? 'Browse templates — Creative' : 'Creative suite — Design anything';
       tabs.classList.toggle('browsing', browsing);
       for (const button of tabs.querySelectorAll('button')) {
@@ -1293,16 +1298,24 @@
         button.classList.toggle('active', active);
         button.setAttribute('aria-pressed', String(active));
       }
-      $('.quick-create').hidden = browsing;
-      $('.continue-section').hidden = browsing;
-      browser.innerHTML = browsing ? `
+      if (!browsing) {
+        page.replaceChildren(...homeSections);
+      } else {
+        page.innerHTML = `
         <section class="home-section template-library">
           <div class="home-section-head"><h2>Browse templates</h2></div>
           <div class="template-filters" role="group" aria-label="Template categories">
             ${categories.map(cat => `<button data-action="filter-cat" data-cat="${esc(cat)}" aria-pressed="${cat === category}">${esc(cat)}</button>`).join('')}
           </div>
           <div id="templateResults" class="template-carousel"></div>
-        </section>` : '';
+        </section>`;
+      }
+      if (switching && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        page.animate([
+          { opacity: 0, transform: `translateX(${browsing ? 14 : -14}px)` },
+          { opacity: 1, transform: 'translateX(0)' }
+        ], { duration: 300, easing: 'cubic-bezier(.2,.8,.25,1)' });
+      }
       search.placeholder = browsing ? 'Search templates' : 'Search your designs';
       search.parentElement.setAttribute('aria-label', search.placeholder);
       search.value = browsing ? query : state.search;
