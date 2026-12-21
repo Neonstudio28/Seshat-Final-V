@@ -36,7 +36,7 @@
       ]
     },
     {
-      "source": "/(sheshat-logo|sheshat-mark).png",
+      "source": "/(sheshat-logo|sheshat-mark).png|/auth0-login-background.jpg",
       "headers": [
         {
           "key": "Cross-Origin-Resource-Policy",
