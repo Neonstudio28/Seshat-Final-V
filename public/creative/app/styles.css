@@ -2163,3 +2163,73 @@ button.cloud-avatar {
 .rail-create, .btn.primary, .btn-primary, .canva-home .btn.primary {
   background: var(--sheshat-green);
 }
+
+/* Keep each lens stationary while its controls scroll. */
+.creative-product-nav--real-glass {
+  background: rgba(255,255,255,.38);
+  border: 1px solid rgba(255,255,255,.68);
+  border-radius: 28px;
+  backdrop-filter: blur(30px) saturate(142%);
+  -webkit-backdrop-filter: blur(30px) saturate(142%);
+}
+.account-magnet { display: flex; }
+.rail-shell {
+  position: relative;
+  flex: none;
+  margin: 86px 0 10px;
+  isolation: isolate;
+}
+#railGlass {
+  position: absolute;
+  inset: 0 2px;
+  border-radius: 30px;
+  background: rgba(255,255,255,.6);
+  border: 1px solid white;
+  box-shadow: 0 5px 22px #1e423914;
+  pointer-events: none;
+}
+.canva-home .rail-shell .home-rail {
+  gap: clamp(3px, calc(10vh - 74px), 14px);
+  position: relative;
+  height: 100%;
+  padding: 0 4px 12px;
+  border: none;
+  border-radius: 30px;
+  background: transparent;
+}
+#railIndicator {
+  position: absolute;
+  inset: 0 5px auto;
+  pointer-events: none;
+  z-index: -1;
+}
+.rail-lens {
+  border-radius: 20px;
+  background: #dfebe5;
+  box-shadow: inset 0 1px 1px white, inset 0 -1px 2px #1e42391a, 0 3px 8px #1e42390c;
+}
+.rail-shell .rail-create-label { margin: 0 0 4px; }
+.rail-shell .home-rail-item.ai { margin-bottom: 4px; }
+.rail-shell .home-rail-item { position: relative; color: var(--sheshat-green); }
+.rail-shell .home-rail-item.active::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  width: 3px;
+  height: 20px;
+  background: var(--sheshat-gold);
+  border-radius: 4px;
+}
+.rail-shell:has(.rail-lens) .home-rail-item { background: transparent; box-shadow: none; }
+@media (max-width: 760px) {
+  .rail-shell { margin: 72px 0 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail-shell button > :first-child, .quick-icon {
+    transition: transform .32s cubic-bezier(.2,.85,.25,1.4);
+  }
+  .rail-shell button:hover > :first-child { transform: scale(1.09); }
+  .rail-shell button:active > :first-child { transform: scale(.92); }
+  .quick-item:hover .quick-icon { transform: translateY(-3px) scale(1.08); }
+  .quick-item:active .quick-icon { transform: scale(.96); }
+}
