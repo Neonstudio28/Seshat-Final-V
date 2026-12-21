@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#00c4cc"/><stop offset=".5" stop-color="#7d2ae8"/><stop offset="1" stop-color="#ff5c8a"/></linearGradient><filter id="s"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-opacity=".18"/></filter></defs>
+<rect width="640" height="480" rx="38" fill="#f6f7fb"/>
+<circle cx="320" cy="240" r="130" fill="url(#g)" opacity=".94" filter="url(#s)"/>
+<path d="M320 240L320 110a130 130 0 0 1 112 64z" fill="#ffd166"/><path d="M320 240l112 64a130 130 0 0 1-112 66z" fill="#ff5c8a"/><path d="M320 240L208 304a130 130 0 0 1 0-128z" fill="#00c4cc"/>
+<circle cx="320" cy="240" r="62" fill="white"/><circle cx="320" cy="240" r="42" fill="#161c2d"/>
+<rect x="95" y="102" width="108" height="18" rx="9" fill="#dce1eb"/><rect x="95" y="136" width="72" height="12" rx="6" fill="#e8ecf3"/><rect x="430" y="328" width="114" height="18" rx="9" fill="#dce1eb"/><rect x="460" y="361" width="84" height="12" rx="6" fill="#e8ecf3"/>
+<path d="M150 350c35-46 75-47 103-13 24 29 55 23 78-11 24-35 59-42 94-18" fill="none" stroke="#161c2d" stroke-width="10" stroke-linecap="round" opacity=".12"/>
+</svg>
