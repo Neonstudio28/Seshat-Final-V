@@ -1113,7 +1113,7 @@
                 <button class="active" data-action="nav-home">${icon('home')} Home</button>
                 <button data-action="show-templates">${icon('templates')} Templates</button>
               </nav>
-              <label class="hero-search" aria-label="Search anything">${icon('search')}<input id="homeSearch" type="search" placeholder="Search anything" value="${esc(state.search)}"></label>
+              <label class="hero-search" data-glass-host aria-label="Search anything">${icon('search')}<input id="homeSearch" type="search" spellcheck="false" placeholder="Search anything" value="${esc(state.search)}"></label>
             </section>
             <section class="home-section quick-create" aria-label="Quick Create">
               <div class="home-section-head">

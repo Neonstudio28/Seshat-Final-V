@@ -123,6 +123,7 @@ function mountCreativeGlassNav() {
   const mount = document.getElementById('creativeProductGlassNav')
   if (!mount || mount.dataset.mounted === 'true') return
   mount.dataset.mounted = 'true'
+  const search = document.querySelector('.hero-search')
   const glass = document.getElementById('railGlass')
   const indicator = document.getElementById('railIndicator')
   const rail = indicator?.parentElement
@@ -133,6 +134,10 @@ function mountCreativeGlassNav() {
   }
   root.render(<>
     <CreativeProductNav />
+    {search && createPortal(
+      <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />,
+      search
+    )}
     {glass && createPortal(
       <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />,
       glass
