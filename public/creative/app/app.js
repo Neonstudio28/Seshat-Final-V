@@ -4626,12 +4626,12 @@
 
   function movePage(delta) {
     const pages = state.project.pages;
-    const from = state.currentPageIndex;
+    const from = state.currentPage;
     const to = from + delta;
     if (to < 0 || to >= pages.length) return;
     saveCurrentPageJson();
     [pages[from], pages[to]] = [pages[to], pages[from]];
-    state.currentPageIndex = to;
+    state.currentPage = to;
     restoreCanvas(pages[to].json, () => {
       fitCanvasToViewport();
       updatePageThumbs();
