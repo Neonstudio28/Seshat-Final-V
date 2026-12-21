@@ -144,6 +144,22 @@ const navigation: Array<{ href: string; label: string; page: MarketingPageKind }
   { href: '/demo', label: 'Demo', page: 'demo' },
 ]
 
+const sheshatEmails = {
+  contact: 'contact@sheshat.tech',
+  sales: 'sales@sheshat.tech',
+  support: 'support@sheshat.tech',
+} as const
+
+const publicContactEmails = [
+  { address: sheshatEmails.contact, subject: 'Sheshat inquiry', label: 'General questions' },
+  { address: sheshatEmails.sales, subject: 'Sheshat classroom pilot', label: 'Classroom pilots and sales' },
+  { address: sheshatEmails.support, subject: 'Sheshat support', label: 'Workspace support' },
+] as const
+
+function mailto(address: string, subject: string) {
+  return `mailto:${address}?subject=${encodeURIComponent(subject)}`
+}
+
 
 function AnimatedLead({ text, className = '' }: { text: string; className?: string }) {
   return <p className={className}>{text}</p>
@@ -326,6 +342,8 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             <strong>Product</strong>
             <Link href="/">Sheshat Worksheets</Link>
             <Link href="/creative">Sheshat Creative</Link>
+            <Link href="/demo">Demo</Link>
+            <Link href="/support">Support</Link>
           </nav>
           <nav aria-label="Company">
             <strong>Company</strong>
@@ -333,13 +351,14 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/changelog">Changelog</Link>
+            <Link href="/blog">Blog</Link>
+            <Link href="/contact">Contact</Link>
           </nav>
           <nav aria-label="Contact">
             <strong>Contact</strong>
-            <Link href="/blog">Blog</Link>
-            <Link href="/contact">Contact</Link>
-            <Link href="/demo">Demo</Link>
-            <Link href="/support">Support</Link>
+            {publicContactEmails.map((item) => (
+              <a key={item.address} href={mailto(item.address, item.subject)} title={item.label}>{item.address}</a>
+            ))}
           </nav>
         </div>
         <div className="marketing-footer__word" aria-hidden="true"><img src="/marketing/sheshat-footer-mark.webp" alt="" /></div>
@@ -1291,8 +1310,8 @@ const infoPages: Record<InfoPageKind, {
     title: 'Contact Sheshat.',
     lead: 'Reach out about classroom pilots, product questions, worksheet workflows, or the included Creative suite.',
     cards: [
-      { title: 'Product questions', body: 'Ask about the worksheet board, fit checks, WebMCP tools, privacy model, or Creative suite scope.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20contact', linkLabel: 'Email Sheshat' },
-      { title: 'Classroom pilots', body: 'Share the grade, subject, and worksheet workflow you want to test so the product can be evaluated against real classroom constraints.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20classroom%20pilot', linkLabel: 'Ask about a pilot' },
+      { title: 'Product questions', body: 'Ask about the worksheet board, fit checks, WebMCP tools, privacy model, or Creative suite scope.', href: mailto(sheshatEmails.contact, 'Sheshat inquiry'), linkLabel: `Email ${sheshatEmails.contact}` },
+      { title: 'Classroom pilots', body: 'Share the grade, subject, and worksheet workflow you want to test so the product can be evaluated against real classroom constraints.', href: mailto(sheshatEmails.sales, 'Sheshat classroom pilot'), linkLabel: `Email ${sheshatEmails.sales}` },
       { title: 'Try before writing', body: 'The seeded demo uses the real workspace and can be reset at any time, so you can inspect the product loop first.', href: '/demo', linkLabel: 'Open demo' },
     ],
   },
@@ -1300,7 +1319,7 @@ const infoPages: Record<InfoPageKind, {
     title: 'Support for the worksheet loop.',
     lead: 'Use these paths when something in the workspace, demo, WebMCP surface, or Creative suite needs attention.',
     cards: [
-      { title: 'Workspace support', body: 'Send a worksheet workspace issue with the visible board state, browser, and the action you expected Sheshat to take.', href: 'mailto:richerbran@gmail.com?subject=Sheshat%20support', linkLabel: 'Email support' },
+      { title: 'Workspace support', body: 'Send a worksheet workspace issue with the visible board state, browser, and the action you expected Sheshat to take.', href: mailto(sheshatEmails.support, 'Sheshat support'), linkLabel: `Email ${sheshatEmails.support}` },
       { title: 'WebMCP troubleshooting', body: 'Check which tools are registered, what browser support is required, and how agent mutations stay visible.', href: '/webmcp', linkLabel: 'Read WebMCP' },
       { title: 'Demo help', body: 'Reset the seeded workspace or open it full size when you want a clean deterministic starting board.', href: '/demo', linkLabel: 'Open demo' },
       { title: 'Privacy questions', body: 'Review the privacy model and the exact boundary for configured generation.', href: '/privacy', linkLabel: 'Read privacy' },
