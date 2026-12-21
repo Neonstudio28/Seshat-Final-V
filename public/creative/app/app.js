@@ -1395,7 +1395,7 @@
   }
 
   function editorTopbar() {
-    return `<header class="editor-topbar">
+    return `<header class="editor-topbar" data-glass-host>
       <div class="editor-left-cluster">
         <button class="editor-home-btn" data-action="go-home" title="Home" aria-label="Home">${icon('home')}</button>
         <div class="dropdown-wrap"><button class="editor-menu-btn" data-menu="file">File</button></div>
@@ -1403,12 +1403,11 @@
         <div class="dropdown-wrap"><button class="editor-menu-btn editing-btn" data-menu="view">${icon('draw')} Editing ${icon('chev')}</button></div>
         <button class="editor-icon-btn history-btn" id="undoTop" data-action="undo" title="Undo" aria-label="Undo">${icon('undo')}</button>
         <button class="editor-icon-btn history-btn" id="redoTop" data-action="redo" title="Redo" aria-label="Redo">${icon('redo')}</button>
-        <button class="editor-save-cloud" title="All changes saved" aria-label="All changes saved">${icon('save')}</button>
       </div>
       <input class="design-title-input" id="designTitle" value="${esc(state.project.title || 'Untitled design')}" aria-label="Design title">
       <div class="editor-top-actions">
-        <button class="topbar-pill cloud-sync-pill" data-action="cloud-account" title="Cloud sync">Local</button>
-        <button class="avatar topbar-avatar cloud-avatar" data-action="cloud-account" title="Cloud account" aria-label="Cloud account">S</button>
+        <button class="editor-sync" data-status="offline" data-action="cloud-account" aria-label="Checking cloud sync" title="Checking cloud sync"></button>
+        <button id="editorAccount" class="creative-product-profile" data-glass-host data-action="cloud-account" title="Account" aria-label="Account"></button>
         <button class="editor-icon-btn" data-action="show-projects" title="Analytics" aria-label="Analytics">${icon('chart')}</button>
         <button class="editor-icon-btn" data-action="show-projects" title="Comments" aria-label="Comments">${icon('more')}</button>
         <button class="editor-present" data-action="present">Present</button>
@@ -1485,6 +1484,7 @@
         </main>
       </div>
     </div>`;
+    window.mountCreativeGlassNav?.();
     bindEditor();
     renderPanel();
   }
