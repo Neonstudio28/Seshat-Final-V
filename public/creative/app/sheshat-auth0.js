@@ -126,6 +126,7 @@
       email: claims.email || name,
       auth0_sub: claims.sub,
       user_metadata: {
+        given_name: claims.given_name || "",
         full_name: claims.name || '',
         name,
         avatar_url: claims.picture || '',

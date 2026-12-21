@@ -148,6 +148,15 @@
     if (!document.body) return;
     const signed = !!user;
     const name = user && (user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'Account');
+    const heading = document.querySelector('.home-hero h1');
+    if (heading) {
+      const profile = user?.user_metadata;
+      const firstName = [profile?.given_name, profile?.full_name, profile?.name]
+        .find(value => typeof value === 'string' && value.trim() && !value.includes('@'))
+        ?.trim().split(/\s+/)[0];
+      const greeting = `Hi ${firstName || 'there'}, nice to see ya!`;
+      if (heading.textContent !== greeting) heading.textContent = greeting;
+    }
     const label = signed ? initials(name) : 'Sign in';
     document.querySelectorAll('.cloud-avatar').forEach(el => {
       if (el.textContent !== label) el.textContent = label;

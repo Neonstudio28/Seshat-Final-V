@@ -1333,12 +1333,12 @@ button{font-family:inherit}
 .home-hero h1{margin:24px 0 18px;text-align:center;font-size:clamp(25px,3vw,38px);line-height:1.18;letter-spacing:-.035em;font-weight:650;color:#0f1015}
 .home-hero h1 span{font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.32em;font-weight:500;color:#111;letter-spacing:-.05em}
 .hero-tabs{display:flex;align-items:center;gap:8px;margin-bottom:26px}
-.hero-tabs button{height:32px;padding:0 14px;border-radius:999px;border:1px solid #e7dbff;background:#fff;color:rgba(16,18,25,.7);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.hero-tabs button{height:44px;padding:0 clamp(12px,2vw,22px);border-radius:999px;border:1px solid #e7dbff;background:#fff;color:rgba(16,18,25,.7);font-size:clamp(14px,1.25vw,16px);font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .hero-tabs button.active{border-color:var(--canva-purple);background:linear-gradient(rgba(163,112,252,.2),rgba(163,112,252,.2)),#fff;color:var(--canva-text)}
-.hero-tabs .icon{width:15px;height:15px}
-.hero-search{width:min(732px,72vw);height:56px;padding:0 20px;border-radius:14px;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.65);box-shadow:0 1px 2px rgba(15,16,21,.05),0 8px 24px rgba(88,28,135,.08);display:flex;align-items:center;gap:12px;backdrop-filter:blur(14px)}
-.hero-search .icon{width:18px;height:18px;color:#555d6d}
-.hero-search input{flex:1;border:0;outline:0;background:transparent;font-size:14px;color:#0f1015}
+.hero-tabs .icon{width:18px;height:18px}
+.hero-search{width:min(860px,100%);height:56px;padding:0 20px;border-radius:14px;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.65);box-shadow:0 1px 2px rgba(15,16,21,.05),0 8px 24px rgba(88,28,135,.08);display:flex;align-items:center;gap:12px;backdrop-filter:blur(14px)}
+.hero-search .icon{width:22px;height:22px;color:#555d6d}
+.hero-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;font-size:14px;color:#0f1015}
 .hero-search input::placeholder{color:rgba(15,16,21,.52)}
 .quick-strip{height:138px;padding:10px 24px 12px;display:flex;justify-content:center;gap:17px;overflow-x:auto;overflow-y:hidden;background:#fff;scrollbar-width:none}
 .quick-item{width:104px;min-width:88px;height:114px;padding:8px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border-radius:10px;color:#0f1015}
@@ -1495,11 +1495,25 @@ button{font-family:inherit}
 .menu-file-head{padding:10px 12px 12px;border-bottom:1px solid #edf0f4;margin-bottom:6px}.menu-file-head strong{display:block;font-size:13px}.menu-file-head span,.menu-file-head small{display:block;color:rgba(15,16,21,.58);font-size:11px;margin-top:2px}
 .mode-item{align-items:flex-start!important;flex-direction:column;gap:2px!important}.mode-item strong{font-size:13px}.mode-item span{font-size:11px;color:rgba(15,16,21,.58)}.mode-item.active{background:#f3ebff;box-shadow:inset 3px 0 0 var(--canva-purple)}
 .empty-inline{padding:20px;color:rgba(15,16,21,.55);font-size:13px}
-.home-hero h1{font-size:32px;color:#1146d8;letter-spacing:-.025em}.home-hero h1 span{font-style:italic;color:#1146d8}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('vendor/bricolage-grotesque.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+.home-hero h1 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 700;
+  color: #1146d8;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
 .print-product-row{display:grid;grid-template-columns:repeat(8,minmax(150px,1fr));gap:14px;overflow-x:auto;padding-bottom:14px}.print-product{min-width:150px;text-align:left;border:0;background:transparent;padding:0}.print-art{height:96px;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:8px}.print-art>*{transform:scale(1.45)}.print-product strong{display:block;font-size:13px}.print-product small{display:block;color:rgba(15,16,21,.58);font-size:11px;margin-top:2px}.pp-0 .print-art{background:#ffe8d9}.pp-1 .print-art{background:#dff5ff}.pp-2 .print-art{background:#eadcff}.pp-3 .print-art{background:#fff3c9}.pp-4 .print-art{background:#e4ffe8}.pp-5 .print-art{background:#ffe6ef}
 .compact-row{grid-template-columns:repeat(12,minmax(112px,1fr))}
-.hero-search{height:40px;border-radius:8px;font-size:14px}
-.hero-search input{font-size:14px}
+.hero-search{height:58px;border-radius:14px}
+.hero-search input{font-size:17px}
 .recent-strip .recent-card{flex-basis:160px}
 .recent-strip .recent-thumb{height:96px}
 .recent-strip .card-meta{font-size:10px}
@@ -1564,7 +1578,7 @@ button{font-family:inherit}
 
   .home-hero h1 {
     margin: 0 0 12px;
-    font-size: 28px;
+    font-size: clamp(30px, 7.8vw, 38px);
   }
 
   .hero-tabs {
@@ -1572,8 +1586,8 @@ button{font-family:inherit}
   }
 
   .hero-search {
-    width: calc(100% - 28px);
-    height: 46px;
+    width: 100%;
+    height: 52px;
   }
 
   .editor-topbar {
@@ -1775,8 +1789,9 @@ button{font-family:inherit}
 .canva-home .home-rail { padding-top: 88px; }
 .canva-home .home-canvas-card { height: calc(100% - 8px); }
 .canva-home .home-hero {
-  height: 365px;
-  padding-top: 94px;
+  height: auto;
+  min-height: 365px;
+  padding: 94px clamp(12px, 3vw, 32px) 36px;
 }
 @media (max-width: 760px) {
   .creative-product-nav { top: 8px; left: 8px; right: 8px; }
