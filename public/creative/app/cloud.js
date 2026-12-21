@@ -967,10 +967,17 @@
 
   function bindAccountButtons() {
     document.addEventListener('click', event => {
-      const button = event.target.closest('[data-action="cloud-account"], [data-action="nav-account"]');
+      const button = event.target.closest('[data-action="cloud-account"], [data-action="nav-account"], [data-action="cloud-alerts"]');
       if (!button) return;
       event.preventDefault();
       event.stopPropagation();
+      button.closest('[popover]')?.hidePopover();
+      if (button.dataset.action === 'cloud-alerts') {
+        const message = !navigator.onLine ? 'You’re offline. Sync will resume when you reconnect.'
+          : statusDetail || (status === 'error' ? 'Cloud sync needs attention.' : 'No new alerts.');
+        S.showModal('Alerts', `<p role="status">${S.esc(message)}</p>`, '');
+        return;
+      }
       openAccount();
     }, true);
   }

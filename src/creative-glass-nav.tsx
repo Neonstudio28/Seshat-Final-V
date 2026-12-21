@@ -52,11 +52,19 @@ function CreativeProductNav() {
       />
       <div className="creative-product-actions">
         <Magnetic magneticIntensity={0.22} magneticRange={48} className="account-magnet">
-        <button className="creative-product-profile" data-glass-host="" type="button" data-action="nav-account" aria-label="Account" title="Account">
+        <button className="creative-product-profile" data-glass-host="" type="button" popoverTarget="creative-account-menu" aria-label="Account" title="Account">
           <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
           {userIcon}
         </button>
         </Magnetic>
+        <div id="creative-account-menu" popover="auto">
+          <button data-action="cloud-account">{userIcon} Account settings</button>
+          <button data-action="cloud-alerts">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM9 20q3 4 6 0" />
+            </svg> Alerts
+          </button>
+        </div>
       </div>
     </header>
   )
@@ -123,6 +131,7 @@ function mountCreativeGlassNav() {
   const mount = document.getElementById('creativeProductGlassNav')
   if (!mount || mount.dataset.mounted === 'true') return
   mount.dataset.mounted = 'true'
+  const tab = document.getElementById('tabGlass')
   const search = document.querySelector('.hero-search')
   const glass = document.getElementById('railGlass')
   const indicator = document.getElementById('railIndicator')
@@ -134,6 +143,10 @@ function mountCreativeGlassNav() {
   }
   root.render(<>
     <CreativeProductNav />
+    {tab && createPortal(
+      <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />,
+      tab
+    )}
     {search && createPortal(
       <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />,
       search
