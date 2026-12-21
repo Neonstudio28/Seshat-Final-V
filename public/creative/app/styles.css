@@ -1508,16 +1508,19 @@ button{font-family:inherit}
 .mode-item{align-items:flex-start!important;flex-direction:column;gap:2px!important}.mode-item strong{font-size:13px}.mode-item span{font-size:11px;color:rgba(15,16,21,.58)}.mode-item.active{background:#f3ebff;box-shadow:inset 3px 0 0 var(--canva-purple)}
 .empty-inline{padding:20px;color:rgba(15,16,21,.55);font-size:13px}
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('vendor/bricolage-grotesque.woff2') format('woff2');
-  font-weight: 200 800;
+  font-family: 'Imbue';
+  src: url('vendor/imbue.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
 }
 .home-hero h1 {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: clamp(36px, 4vw, 60px);
-  font-weight: 700;
-  color: var(--canva-purple);
+  font-family: 'Imbue', Georgia, serif;
+  font-size: clamp(42.48px, 4.72vw, 70.8px);
+  line-height: 1;
+  font-weight: 680;
+  letter-spacing: .005em;
+  color: #291637;
+  text-shadow: 0 1px 2px #fff, 0 0 8px #ffffffad;
   padding: 0 .06em;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -1603,7 +1606,7 @@ button{font-family:inherit}
 
   .home-hero h1 {
     margin: 0 0 12px;
-    font-size: clamp(30px, 7.8vw, 38px);
+    font-size: clamp(35.4px, 9.204vw, 44.84px);
   }
 
   .hero-tabs {
@@ -2154,16 +2157,6 @@ button.cloud-avatar {
   min-height: 100vh;
   color: #4b5563;
   text-align: center;
-}
-
-@supports (background-clip: text) {
-  @media (forced-colors: none) {
-    .home-hero h1 {
-      background: var(--wave-gradient);
-      background-clip: text;
-      color: transparent;
-    }
-  }
 }
 
 .home-section-head h2,
