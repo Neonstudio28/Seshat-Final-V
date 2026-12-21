@@ -150,13 +150,27 @@ server/
 
 ## Unified Sheshat cloud backend
 
-Classroom and the embedded Creative suite at `/creative/app/` share one Supabase account session on the same origin. Both use email magic links against the existing `Sheshat` Supabase project. Classroom sync is local-first: worksheets remain available in browser storage, then worksheet metadata, document JSON, source images, deletion, and dashboard discovery synchronize through Supabase Postgres and private Storage. Classroom media data URLs are externalized into user-scoped paths in the private `sheshat-assets` bucket and hydrated back only for the owner.
+Classroom and the embedded Creative suite at `/creative/app/` share one cloud account session on the same origin. They support Supabase email magic links and Auth0 sign-in side by side; whichever provider starts the session supplies the owner identity used by both products. Classroom sync is local-first: worksheets remain available in browser storage, then worksheet metadata, document JSON, source images, deletion, and dashboard discovery synchronize through Supabase Postgres and private Storage. Classroom media data URLs are externalized into user-scoped paths in the private `sheshat-assets` bucket and hydrated back only for the owner.
 
 Creative cloud sync is also local-first: designs remain available from IndexedDB/local storage, then project metadata, document JSON, uploads, generated media, previews, deletion, and realtime refresh synchronize through Supabase Postgres, Storage, and Realtime. Creative accepts image, video, and audio uploads; uploaded media bytes are stored privately in `sheshat-assets` and hydrated back only for the owner. Creative public share links publish rendered PNG snapshots in `sheshat-public-shares` instead of exposing editable project JSON or private source assets.
 
 The schema, row-level-security policies, storage policies, and RPC functions live in [`supabase/migrations`](./supabase/migrations). They are already applied to the current Supabase project. The browser uses only the project URL and publishable key in `src/sheshatCloud.ts` and `public/creative/app/cloud.js`; never add a service-role or secret key to frontend code.
 
 For production authentication, configure Supabase Auth redirect URLs for the deployed Classroom and Creative URLs, including `https://seshatwebmcp.vercel.app/home` and `https://seshatwebmcp.vercel.app/creative/app/` plus any preview or local origins used for testing. Configure custom SMTP or a Send Email hook before inviting real users; Supabase's built-in email sender is only suitable for initial testing. Supabase security advisors currently report only the existing account-level leaked-password-protection warning; enable that Auth setting in the Supabase dashboard as well.
+
+### Auth0 third-party authentication
+
+Auth0 is additive: existing magic-link users keep their UUID `sub` ownership, while Auth0 users receive a deterministic UUID owner claim through the post-login Action template in [`auth0/actions/sheshat-post-login.cjs`](./auth0/actions/sheshat-post-login.cjs). The shared browser integration lives in `public/creative/app/sheshat-auth0.js`; `src/sheshatCloud.ts` dynamically loads the same session helper for Classroom so both products share the Auth0 session on one origin. Sheshat uses the official lower-level Auth0 SPA SDK rather than the React-only provider because Creative is a static non-React application and both products must share one browser session.
+
+Setup requirements for an Auth0 single-page application:
+
+1. Use RS256 JWT signing. Supabase does not support Auth0 tenants using HS256 or PS256 tenant signing keys.
+2. Allow each environment's fixed callback URL, ending in `/auth0/callback`, and the corresponding product logout return URLs `/home` and `/creative/app/`. For the production tenant use `https://seshatwebmcp.vercel.app/auth0/callback` as a callback; `https://seshatwebmcp.vercel.app/home` and `https://seshatwebmcp.vercel.app/creative/app/` as logout URLs; and `https://seshatwebmcp.vercel.app` as a web origin. Add the equivalent local-origin values for the exact local port used in development. Do not use wildcard callback URLs in production.
+3. Deploy the post-login Action and add it to the Login flow. In Auth0, use **Actions → Library → Create Action → Create Custom Action**, trigger **Login / Post Login**, runtime Node 22, paste [`auth0/actions/sheshat-post-login.cjs`](./auth0/actions/sheshat-post-login.cjs), deploy it, then attach it in **Actions → Triggers → post-login** between Start and Complete. It injects the literal `role: authenticated` claim and a stable UUID owner claim into the ID token.
+4. Add the Auth0 tenant as a Supabase Third-Party Auth integration (`Authentication` → `Sign In / Providers` → `Third-Party Auth`). For this tenant use tenant `sheshat` and region `eu`. Supabase verifies the tenant issuer/JWKS; the application sends the Auth0 ID token, not the access token, because Auth0 strips non-namespaced custom claims from access tokens.
+5. Copy the tenant domain and SPA client ID into `AUTH0_DOMAIN` and `AUTH0_CLIENT_ID` in `public/creative/app/sheshat-auth0.js`. These are public client identifiers, not secrets.
+
+Auth0 and Supabase accounts are separate identities by default. An administrator can deliberately link one Auth0 user to an existing Supabase-owned dataset by setting that user's server-side `app_metadata.sheshat_user_id` to the existing UUID owner; never use editable `user_metadata` for this authorization mapping.
 
 ## Netlify deployment
 
