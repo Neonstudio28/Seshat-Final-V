@@ -176,6 +176,15 @@ The included `netlify.toml` can still publish the standalone frontend, which nee
 
 ## Vercel deployment
 
+### Checking a blocked deployment
+
+Check the pull request head and the merged commit separately. A squash merge creates a new commit on `main`, so preview and production can have different authors and deployment results.
+
+- If Vercel cannot identify the author, compare `git var GIT_AUTHOR_IDENT` with the verified email or GitHub-provided no-reply address in your GitHub email settings. Use `git config --local user.email` with that address before your next commit.
+- If production reports a deployment rate limit, wait for the indicated reset and redeploy the latest `main` revision once for each affected project. Earlier merged changes are included.
+
+### Project configuration
+
 `vercel.json` deploys the Vite frontend and the shared Node API handler. Vercel Functions do not provide durable SQLite storage, so hosted worksheet persistence uses Supabase, while `/api/generate` and `/api/swap` use the server-only Gemini configuration. Local Classroom development uses the same sign-in flow. Configure `CLASSWORK_AI_ENABLED`, `GEMINI_API_KEY`, and `GEMINI_MODEL` as encrypted Vercel environment variables before the production deployment.
 
 ## License
