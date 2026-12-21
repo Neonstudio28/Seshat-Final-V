@@ -162,15 +162,22 @@
       if (el.textContent !== label) el.textContent = label;
       el.title = signed ? `${name} — cloud account` : 'Sign in to sync designs';
     });
-    const statusText = signed
-      ? status === 'syncing' ? 'Syncing…' : status === 'error' ? 'Sync error' : 'Cloud'
-      : 'Local';
-    document.querySelectorAll('.cloud-sync-pill').forEach(el => {
-      if (el.textContent !== statusText) el.textContent = statusText;
-      el.title = signed ? (statusDetail || 'Supabase cloud sync') : 'Designs are saved only in this browser until you sign in';
-      el.classList.toggle('cloud-error', status === 'error');
-      el.classList.toggle('cloud-online', signed && status !== 'error');
+    const connection = cloudIndicator();
+    const summary = document.querySelector('[data-connection-label]');
+    if (summary && summary.textContent !== connection.label) summary.textContent = connection.label;
+    document.querySelectorAll('.editor-sync').forEach(el => {
+      el.dataset.status = connection.state;
+      el.title = connection.label;
+      el.setAttribute('aria-label', connection.label);
     });
+  }
+
+  function cloudIndicator() {
+    if (!navigator.onLine) return { state: 'offline', label: 'Offline — sync resumes when you reconnect' };
+    if (status === 'error') return { state: 'error', label: 'Cloud sync needs attention' };
+    if (!user || status === 'offline') return { state: 'offline', label: 'Cloud disconnected' };
+    if (status === 'syncing') return { state: 'syncing', label: 'Syncing changes' };
+    return { state: 'online', label: 'Cloud connected' };
   }
 
   function makeSupabaseClient() {
@@ -249,7 +256,7 @@
     const email = user.email || 'Signed in';
     S.showModal('Sheshat Cloud', `
       <div class="cloud-auth">
-        <div class="cloud-account-summary"><span class="avatar cloud-avatar">${initials(email)}</span><div><strong>${S.esc(email)}</strong><small>${status === 'syncing' ? 'Syncing now…' : status === 'error' ? 'Sync needs attention' : 'Cloud sync is connected'}</small></div></div>
+        <div class="cloud-account-summary"><span class="avatar cloud-avatar">${initials(email)}</span><div><strong>${S.esc(email)}</strong><small><span data-connection-label>${cloudIndicator().label}</span></small></div></div>
         <p>Projects, uploads and generated media sync privately. Local offline copies remain available in IndexedDB.</p>
         ${statusDetail ? `<p class="cloud-error-text">${S.esc(statusDetail)}</p>` : ''}
         <div class="ask-actions"><button class="btn secondary" id="cloudSignOut">Sign out</button><button class="btn primary" id="cloudSyncNow">Sync now</button></div>
@@ -986,7 +993,9 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && user) syncNow().catch(showSyncError);
     });
+    window.addEventListener('offline', updateAccountUi);
     window.addEventListener('online', () => {
+      updateAccountUi();
       if (user) syncNow().catch(showSyncError);
     });
   }

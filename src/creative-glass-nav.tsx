@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'motion/react'
+import { Cloud, CloudOff, CloudAlert, RefreshCw } from 'lucide-react'
 import { animate, stagger } from 'animejs'
 import Magnetic from './components/sona/Magnetic'
 
@@ -128,7 +129,8 @@ function RailMotion({ rail }: { rail: HTMLElement }) {
 }
 
 function mountCreativeGlassNav() {
-  const mount = document.getElementById('creativeProductGlassNav')
+  const editor = document.querySelector('.editor-topbar')
+  const mount = document.getElementById('creativeProductGlassNav') ?? document.getElementById('editorAccount')
   if (!mount || mount.dataset.mounted === 'true') return
   mount.dataset.mounted = 'true'
   const tab = document.getElementById('tabGlass')
@@ -140,6 +142,24 @@ function mountCreativeGlassNav() {
   window.unmountCreativeGlassNav = () => {
     root.unmount()
     delete window.unmountCreativeGlassNav
+  }
+  if (editor) {
+    const sync = editor.querySelector('.editor-sync')
+    root.render(<>
+      <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
+      {userIcon}
+      {createPortal(
+        <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />,
+        editor
+      )}
+      {sync && createPortal(<>
+        <Cloud className="online" />
+        <CloudOff className="offline" />
+        <CloudAlert className="error" />
+        <RefreshCw className="syncing" />
+      </>, sync)}
+    </>)
+    return
   }
   root.render(<>
     <CreativeProductNav />
