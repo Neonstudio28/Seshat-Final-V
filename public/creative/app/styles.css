@@ -1301,7 +1301,7 @@ a { color: inherit; text-decoration: none; }
 button{font-family:inherit}
 
 /* Home: 72px application rail, inset white canvas, 279px aurora hero */
-.canva-home{height:100vh;display:flex!important;overflow:hidden;background:var(--sheshat-ivory);color:var(--canva-text)}
+.canva-home{height:100vh;display:flex!important;overflow:hidden;background:#fff;color:var(--canva-text)}
 .home-rail{width:72px;min-width:72px;height:100vh;padding:8px 4px 12px;background:var(--sheshat-ivory);border-right:1px solid var(--canva-line);display:flex;flex-direction:column;align-items:center;overflow-y:auto;scrollbar-width:none;z-index:5}
 .home-rail::-webkit-scrollbar{display:none}
 .rail-menu{width:36px;height:36px;color:#111;display:flex;align-items:center;justify-content:center;border-radius:8px}
@@ -1319,7 +1319,7 @@ button{font-family:inherit}
 .home-rail-item:hover{background:var(--sheshat-sage)}
 .rail-spacer{flex:1}
 .home-canvas-shell{flex:1;min-width:0;height:100vh;padding:8px 0 0 0;overflow:hidden}
-.home-canvas-card{height:calc(100vh - 8px);margin-right:8px;border-radius:20px 0 0 0;background:#fff;overflow-y:auto;box-shadow:0 0 0 1px rgba(57,70,96,.08);position:relative}
+.home-canvas-card{height:calc(100vh - 8px);margin-right:8px;background:transparent;overflow-y:auto;position:relative}
 .home-hero{height:279px;position:relative;display:flex;flex-direction:column;align-items:center;padding:18px 32px 0;overflow:hidden;background:#fff}
 .home-hero-waves{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .home-hero-waves.sliced-waves-container{position:absolute}
@@ -2145,8 +2145,7 @@ button.cloud-avatar {
 .hero-search .icon { color: var(--sheshat-green); }
 
 .home-rail-item.active {
-  background: var(--sheshat-sage);
-  box-shadow: inset 3px 0 var(--sheshat-gold);
+  background: transparent;
 }
 .home-rail-item:hover,
 .home-section-head button:hover { background: var(--sheshat-sage); }
@@ -2176,7 +2175,7 @@ button.cloud-avatar {
 .rail-shell {
   position: relative;
   flex: none;
-  margin: 86px 0 10px;
+  margin: 104px 0 10px;
   isolation: isolate;
 }
 #railGlass {
@@ -2189,7 +2188,7 @@ button.cloud-avatar {
   pointer-events: none;
 }
 .canva-home .rail-shell .home-rail {
-  gap: clamp(3px, calc(10vh - 74px), 14px);
+  gap: clamp(3px, calc(10vh - 76px), 14px);
   position: relative;
   height: 100%;
   padding: 0 4px 12px;
@@ -2205,8 +2204,9 @@ button.cloud-avatar {
 }
 .rail-lens {
   border-radius: 20px;
-  background: #dfebe5;
-  box-shadow: inset 0 1px 1px white, inset 0 -1px 2px #1e42391a, 0 3px 8px #1e42390c;
+  background: rgba(255,255,255,.18);
+  box-shadow: inset 0 0 0 1px white, 0 2px 6px #0001;
+  backdrop-filter: blur(4px);
 }
 .rail-shell .rail-create-label { margin: 0 0 4px; }
 .rail-shell .home-rail-item.ai { margin-bottom: 4px; }
@@ -2214,15 +2214,17 @@ button.cloud-avatar {
 .rail-shell .home-rail-item.active::before {
   content: "";
   position: absolute;
-  left: 2px;
-  width: 3px;
-  height: 20px;
-  background: var(--sheshat-gold);
-  border-radius: 4px;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  background: black;
+  border-radius: 50%;
 }
 .rail-shell:has(.rail-lens) .home-rail-item { background: transparent; box-shadow: none; }
 @media (max-width: 760px) {
-  .rail-shell { margin: 72px 0 8px; }
+  .rail-shell { margin: 90px 0 8px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .rail-shell button > :first-child, .quick-icon {
