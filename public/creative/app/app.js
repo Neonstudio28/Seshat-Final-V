@@ -2015,8 +2015,7 @@
     };
     const magicPrompt = panel.querySelector('#magicPrompt');
     if (magicPrompt) {
-      $('#maatMode').onchange = updateMaatContext;
-      updateMaatContext();
+      bindMaat(panel, magicPrompt);
     }
     if (magicPrompt) magicPrompt.onkeydown = e => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
@@ -2045,20 +2044,96 @@
     return '';
   }
 
+  const maatHistory = new WeakMap();
+
   function magicAiPanel() {
+    const mark = `<svg viewBox="0 0 352 374" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M105 1 269 103 244 151 105 64Z M70 62 237 165 212 213 70 124Z
+        M35 122 205 226 181 275 35 184Z M1 182 174 288 148 338 1 246Z
+        M282 113 326 141 207 373 162 346Z M333 164 351 283 323 287 323 339 244 339Z"/>
+    </svg>`;
     return `<div class="maat-panel">
-      ${maatMark()}
+      <div class="maat-heading">
+        ${mark}<strong>MA’AT</strong>
+        <button id="maatHistory" aria-label="Prompt history" title="Prompt history" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a9 9 0 1 1 2.9 6.6M12 7v5l4 3"/><path fill="currentColor" stroke="none" d="M.5 11h7L4 15Z"/></svg>
+        </button>
+        <button id="maatNew" aria-label="New prompt" title="New prompt">${icon('plus')}</button>
+      </div>
+      <div class="maat-history" hidden></div>
       <h3>What shall we create?</h3>
-      <label>Generate<select id="maatMode">
-        <option value="copy">Editable text</option>
-        <option value="vector">Vector illustration</option>
-      </select></label>
-      <label>Describe your idea<textarea id="magicPrompt" maxlength="2000" rows="5" placeholder="Write a headline for a school science fair"></textarea></label>
-      <p id="maatContext"></p>
-      <button class="btn primary wide" data-panel-action="maat-generate">Generate</button>
-      <p id="maatStatus" role="status"></p>
-      <button class="btn secondary wide" id="maatLogin" data-action="cloud-account" hidden>Sign in with Auth0</button>
+      <div class="maat-watermark">${mark}</div>
+      <div class="maat-footer">
+        <p id="maatStatus" role="status"></p>
+        <button class="btn secondary wide" id="maatLogin" data-action="cloud-account" hidden>Sign in with Auth0</button>
+        <p id="maatContext"></p>
+        <div class="maat-composer">
+          <textarea id="magicPrompt" aria-label="Ask MA’AT" aria-describedby="maatContext" maxlength="2000" rows="1" placeholder="Ask MA’AT anything..."></textarea>
+          <div class="maat-controls">
+            <label class="maat-mode">${icon('plus')}
+              <select id="maatMode" aria-label="Output type">
+                <option value="copy">Editable text</option>
+                <option value="vector">Vector illustration</option>
+              </select>
+            </label>
+            <button id="maatModel" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-6 10 6-10 6ZM6 12l-4 3 10 6 10-6-4-3"/></svg>
+              Model ${icon('chev')}
+            </button>
+            <div class="maat-model-info" hidden><strong>Qwen4-35B-A3B</strong><br>NVIDIA NIM</div>
+            <button data-panel-action="maat-generate" aria-label="Generate" title="Generate">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>`;
+  }
+
+  function bindMaat(panel, input) {
+    const picker = $('#maatMode');
+    const history = $('.maat-history');
+    const model = $('.maat-model-info');
+    const project = state.project;
+    if (!maatHistory.has(project)) maatHistory.set(project, []);
+    const historyToggle = $('#maatHistory');
+    const modelToggle = $('#maatModel');
+    function show(menu) {
+      history.hidden = menu !== history;
+      model.hidden = menu !== model;
+      historyToggle.setAttribute('aria-expanded', String(!history.hidden));
+      modelToggle.setAttribute('aria-expanded', String(!model.hidden));
+    }
+    function restore(prompt, mode) {
+      if (input.disabled) return;
+      show(null);
+      input.value = prompt;
+      picker.value = mode;
+      $('#maatStatus').textContent = '';
+      $('#maatLogin').hidden = true;
+      updateMaatContext();
+      input.focus();
+    }
+    historyToggle.onclick = () => {
+      const entries = maatHistory.get(project);
+      history.textContent = entries.length ? '' : 'No prompts yet.';
+      for (const entry of entries) {
+        const button = document.createElement('button');
+        button.textContent = entry.prompt;
+        button.onclick = () => restore(entry.prompt, entry.mode);
+        history.append(button);
+      }
+      show(history.hidden ? history : null);
+    };
+    modelToggle.onclick = () => show(model.hidden ? model : null);
+    $('#maatNew').onclick = () => restore('', 'copy');
+    input.onfocus = () => show(null);
+    input.oninput = () => { $('#maatStatus').textContent = ''; updateMaatContext(); };
+    picker.onchange = () => { updateMaatContext(); input.focus(); };
+    panel.querySelector('.maat-panel').onkeydown = e => {
+      if (e.key === 'Escape') show(null);
+    };
+    updateMaatContext();
   }
 
   function maatSelection() {
@@ -2071,8 +2146,8 @@
     if (!context) return;
     const vector = $('#maatMode').value === 'vector';
     const target = !vector && maatSelection();
-    $('#magicPrompt').placeholder = vector ? 'A mountain sunrise in violet and peach' :
-      target ? 'Make this shorter and more playful' : 'Write a headline for a school science fair';
+    $('#magicPrompt').placeholder = vector ? 'Describe a vector illustration...' : 'Ask MA’AT anything...';
+    $('#maatMode').title = vector ? 'Vector illustration' : 'Editable text';
     context.textContent = target
       ? 'Your prompt and selected text will be sent to NVIDIA. The result replaces the selection.'
       : 'Only your prompt is sent to NVIDIA. The result is added to this page.';
@@ -2098,6 +2173,7 @@
     const button = $('[data-panel-action="maat-generate"]');
     const login = $('#maatLogin');
     const mode = picker.value;
+    const project = state.project;
     const canvas = state.canvas;
     const page = state.project.pages[state.currentPage];
     const target = mode === 'copy' ? maatSelection() : null;
@@ -2140,6 +2216,9 @@
         object.scale(Math.min(width * .8 / object.width, height * .72 / object.height, mode === 'copy' ? 1 : Infinity));
         addObject(object, true);
       }
+      const entries = maatHistory.get(project);
+      entries.unshift({ prompt, mode });
+      if (entries.length > 20) entries.pop();
       input.value = '';
       status.textContent = target ? 'Text updated.' : 'Added to the page.';
     } catch {
