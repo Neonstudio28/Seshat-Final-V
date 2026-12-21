@@ -1089,7 +1089,7 @@
         <aside class="home-rail" aria-label="Main navigation">
           <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
           <span class="rail-create-label">Create</span>
-          <button class="home-rail-item ai" data-action="nav-magic">${maatMathMark()}<span>MAAT Math</span></button>
+          <button class="home-rail-item ai" data-action="nav-magic">${maatMark()}<span>Ma'at</span></button>
           ${homeRailItem('home', 'Home', true)}
           ${homeRailItem('folder', 'Projects', false)}
           ${homeRailItem('templates', 'Templates', false)}
@@ -1416,8 +1416,8 @@
     </header>`;
   }
 
-  function maatMathMark() {
-    return `<span class="maat-math-mark" aria-hidden="true">
+  function maatMark() {
+    return `<span class="maat-mark" aria-hidden="true">
       <svg viewBox="196 52 524 518" fill="#111" stroke="none">
         <path d="M341 54L598 204L557 275L342 146Z
                  M294 135L550 287L510 358L294 228Z
@@ -1430,7 +1430,7 @@
   }
 
   function railButton(key, label) {
-    const glyph = key === 'magic' ? maatMathMark() : icon(key);
+    const glyph = key === 'magic' ? maatMark() : icon(key);
     return `<button class="rail-btn ${state.activePanel === key && state.panelOpen ? 'active' : ''}" data-panel="${key}" title="${label}">${glyph}<span>${label}</span></button>`;
   }
 
@@ -1440,7 +1440,7 @@
       ${editorTopbar()}
       <div class="editor-body">
         <nav class="editor-rail">
-          ${railButton('magic', 'MAAT Math')}
+          ${railButton('magic', "Ma'at")}
           ${railButton('templates', 'Templates')}
           ${railButton('elements', 'Elements')}
           ${railButton('text', 'Text')}
@@ -1988,7 +1988,7 @@
     const panel = $('#sidePanel');
     if (!panel || !state.project) return;
     const labels = {
-      magic: 'MAAT Math', templates: 'Templates', elements: 'Elements', background: 'Background', text: 'Text', brand: 'Brand', uploads: 'Uploads', draw: 'Tools', projects: 'Projects', apps: 'Apps', pages: 'Pages', position: 'Position', effects: 'Effects'
+      magic: "Ma'at", templates: 'Templates', elements: 'Elements', background: 'Background', text: 'Text', brand: 'Brand', uploads: 'Uploads', draw: 'Tools', projects: 'Projects', apps: 'Apps', pages: 'Pages', position: 'Position', effects: 'Effects'
     };
     const searchable = ['templates', 'elements', 'background', 'text', 'uploads', 'apps', 'projects'].includes(state.activePanel);
     const searchLabels = { templates: 'templates', elements: 'elements', background: 'backgrounds', text: 'fonts and combinations', uploads: 'keywords, tags, color', apps: 'Sheshat apps', projects: 'your content' };
@@ -2065,7 +2065,7 @@
     ], { left: x, top: y });
     addObject(group);
     if (input) input.value = '';
-    toast('MAAT Math added editable copy');
+    toast("Ma'at added editable copy");
   }
 
   function templatesPanel() {
@@ -2327,7 +2327,7 @@
     return `<div class="apps-tabs"><button class="active">Discover</button><button data-panel-action="apps-your">Your apps</button></div>
       <div class="apps-chip-row">${chips.map((c,i)=>`<button class="${i===0?'active':''}" data-panel-action="apps-chip" data-kind="${c}">${c}</button>`).join('')}</div>
       <div class="panel-label">Collections</div>
-      <button class="apps-collection" data-panel-action="apps-collection"><strong>Your go-to apps, in MAAT Math</strong><span>Connect your workflows. Bring your favorite tools into MAAT Math.</span><span class="apps-collection-icons"><i>M</i><i>A</i><i>31</i><i>⌂</i></span></button>
+      <button class="apps-collection" data-panel-action="apps-collection"><strong>Your go-to apps, in Ma'at</strong><span>Connect your workflows. Bring your favorite tools into Ma'at.</span><span class="apps-collection-icons"><i>M</i><i>A</i><i>31</i><i>⌂</i></span></button>
       <div class="panel-label">Made for presentations</div>
       ${appRow('Figma to Canva','Import editable project files','import-project','#9b35e8')}
       ${appRow('Simplebooklet','Present and share flipbook-style designs','app-present','#ff8a00')}
