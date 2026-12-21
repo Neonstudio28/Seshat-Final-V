@@ -2158,7 +2158,13 @@ button.cloud-avatar {
   background: white;
   box-shadow: 0 10px 28px #1e423914;
 }
-.hero-search:focus-within { outline: 2px solid var(--sheshat-green); }
+/* Keep the focus indicator on the entire search control. */
+.hero-search input:focus-visible { outline: none !important; }
+.hero-search:focus-within {
+  outline: 2px solid var(--sheshat-green);
+  outline-offset: -2px;
+  border-color: transparent;
+}
 .rail-create, .btn.primary, .btn-primary, .canva-home .btn.primary {
   background: var(--sheshat-green);
 }
