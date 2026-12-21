@@ -31,7 +31,6 @@ import {
   Plus,
   Printer,
   RotateCcw,
-  Save,
   Send,
   ShieldCheck,
   Trash2,
@@ -523,7 +522,6 @@ function WorkspaceEditor() {
   const [announcement, setAnnouncement] = useState('')
   const [changedQuestionEvents, setChangedQuestionEvents] = useState<Record<string, string>>({})
   const [recordingToolCalls, setRecordingToolCalls] = useState<RecordingToolCallDetail[]>([])
-  const [toolStatus, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
   const fileInput = useRef<HTMLInputElement>(null)
   const recordingTimers = useRef<number[]>([])
   const recordingMode = useMemo(
@@ -552,7 +550,7 @@ function WorkspaceEditor() {
 
   const visibleAgentError = agentError || state.lastError
 
-  useEffect(() => registerClassworkTools(setToolStatus), [])
+  useEffect(() => registerClassworkTools(), [])
 
   useEffect(() => {
     if (!demoMode) return
@@ -812,16 +810,13 @@ function WorkspaceEditor() {
                 <span className="workspace-recording-label">{demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}</span>
               </GlassButton>
             )}
-            <span className={`save-state ${cloudStatus.state === 'error' ? 'save-state--error' : ''}`}><Save size={14} /> {demoMode || recordingMode ? 'Demo workspace' : cloudStatus.state === 'syncing' ? 'Syncing to cloud…' : cloudStatus.state === 'error' ? 'Cloud sync needs attention' : 'Cloud workspace'}</span>
-            <span data-glass-host="" className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
-              <GlassLayer material="clear" tint={0.24} blur={2} swell={false} pull={false} />
-              <i aria-hidden="true" />
-              {toolStatus.state === 'ready' ? `${toolStatus.count} tools connected` : toolStatus.state === 'unsupported' ? 'WebMCP browser required' : toolStatus.message}
-            </span>
             <GlassButton size="md" pull={false} className="workspace-print-button" aria-label="Print worksheet" onClick={() => window.print()} icon={<Printer size={15} />} iconPosition="start"><span className="workspace-print-label">Print worksheet</span></GlassButton>
           </div>
         </header>
 
+        {!demoMode && !recordingMode && cloudStatus.state === 'error' && (
+          <p className="workspace-sync-error" role="alert">Cloud sync needs attention. Your latest changes may be unsaved.</p>
+        )}
         <main className="workspace-grid">
           <aside className="source-column" aria-label="Source material and worksheet settings">
             <section className="source-panel glass-raised">
