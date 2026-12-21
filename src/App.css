@@ -2413,7 +2413,7 @@ textarea::placeholder {
   position: absolute;
   z-index: 40;
   top: calc(100% + 12px);
-  left: 0;
+  right: 0;
   width: min(310px, calc(100vw - 32px));
   padding: 16px;
   border-radius: var(--radius-panel);
