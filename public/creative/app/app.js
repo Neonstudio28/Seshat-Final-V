@@ -1089,7 +1089,7 @@
         <div class="home-body">
         <aside class="rail-shell" aria-label="Main navigation">
           <div id="railGlass" data-glass-host aria-hidden="true"></div>
-          <div class="home-rail">
+          <div class="home-rail" data-glass-skip>
             <div id="railIndicator" aria-hidden="true"></div>
             <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
             <span class="rail-create-label">Create</span>
@@ -1450,13 +1450,9 @@
 
   function maatMark() {
     return `<span class="maat-mark" aria-hidden="true">
-      <svg viewBox="196 52 524 518" fill="#111" stroke="none">
-        <path d="M341 54L598 204L557 275L342 146Z
-                 M294 135L550 287L510 358L294 228Z
-                 M246 217L503 370L463 440L247 310Z
-                 M199 299L457 450L418 521L200 391Z
-                 M611 213L680 253L499 569L430 529Z
-                 M684 278L718 449H680V530L541 527Z"/>
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M10 2 28 12 18 30 2 21v-5l2.7 1.5V12l2.7 1.5V8L10 9.5Z"/>
+        <path d="M10 9.5 21.2 16M7.4 13.5l11.3 6.7M4.7 17.5l11.6 6.9M24 10 14 27.7M28 12l2 11h-2v5h-9"/>
       </svg>
     </span>`;
   }

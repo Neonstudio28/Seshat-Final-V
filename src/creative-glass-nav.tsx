@@ -78,10 +78,23 @@ function RailMotion({ rail }: { rail: HTMLElement }) {
       const item = (event.target as Element).closest<HTMLElement>('.home-rail-item')
       if (item && current !== item) move(item)
     }
-    const reset = () => move(rail.querySelector<HTMLElement>('.home-rail-item:focus-visible') ?? active)
+    let selected = active
+    selected.setAttribute('aria-current', 'true')
+    const select = (event: MouseEvent) => {
+      const item = (event.target as Element).closest<HTMLElement>('.home-rail-item')
+      if (!item) return
+      selected.classList.remove('active')
+      selected.removeAttribute('aria-current')
+      selected = item
+      selected.classList.add('active')
+      selected.setAttribute('aria-current', 'true')
+      move(selected)
+    }
+    const reset = () => move(rail.querySelector<HTMLElement>('.home-rail-item:focus-visible') ?? selected)
     const observer = new ResizeObserver(() => move(current))
     observer.observe(rail)
     move(active)
+    rail.addEventListener('click', select)
     rail.addEventListener('pointerover', follow)
     rail.addEventListener('pointerleave', reset)
     rail.addEventListener('focusin', follow)
@@ -92,6 +105,7 @@ function RailMotion({ rail }: { rail: HTMLElement }) {
     return () => {
       observer.disconnect()
       entrance?.revert()
+      rail.removeEventListener('click', select)
       rail.removeEventListener('pointerover', follow)
       rail.removeEventListener('pointerleave', reset)
       rail.removeEventListener('focusin', follow)
@@ -99,8 +113,10 @@ function RailMotion({ rail }: { rail: HTMLElement }) {
     }
   }, [rail, reduced])
 
-  return position && <motion.div className="rail-lens" initial={false} animate={position}
-    transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 480, damping: 36, mass: 0.8 }} />
+  return position && <motion.div className="rail-lens" data-glass-host="" initial={false} animate={position}
+    transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 480, damping: 36, mass: 0.8 }}>
+    <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
+  </motion.div>
 }
 
 function mountCreativeGlassNav() {
