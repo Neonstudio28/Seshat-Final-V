@@ -23,15 +23,10 @@ import {
   createWorkspaceId,
   generateReplacementFromModel,
   generateWorksheetFromModel,
-  listWorkspacesFromDatabase,
-  loadWorkspaceFromDatabase,
-  saveWorkspaceToDatabase,
-  workspaceId,
 } from './workspaceApi'
+import { listWorkspacesFromCloud, loadWorkspaceFromCloud, saveWorkspaceToCloud } from './classroomCloud'
+import { subscribeSheshatAuth } from './sheshatCloud'
 
-const STORAGE_KEY = 'classwork.workspace.v2'
-const WORKSHEETS_INDEX_KEY = 'classwork.worksheets.v1'
-const ACTIVE_WORKSHEET_ID_KEY = 'classwork.workspace.id'
 const SUPPORTED_INLINE_IMAGE = /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=\s]+$/i
 const MAX_INLINE_IMAGE_LENGTH = 14_000_000
 const EMPTY_TIMESTAMP = new Date(0).toISOString()
@@ -228,18 +223,6 @@ function normalizeStoredState(value: unknown): WorkspaceState | null {
   }
 }
 
-function readStoredState() {
-  if (typeof window === 'undefined') return initialState()
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY)
-    if (!stored) return initialState()
-    const parsed: unknown = JSON.parse(stored)
-    return normalizeStoredState(parsed) ?? initialState()
-  } catch {
-    return initialState()
-  }
-}
-
 export interface WorksheetRecord {
   id: string
   workspace: WorkspaceState
@@ -256,38 +239,11 @@ function hasWorksheetContent(workspace: WorkspaceState) {
   )
 }
 
-function readStoredRecords(): Record<string, WorkspaceState> {
-  if (typeof window === 'undefined') return {}
-  try {
-    const stored = window.localStorage.getItem(WORKSHEETS_INDEX_KEY)
-    if (!stored) return {}
-    const parsed: unknown = JSON.parse(stored)
-    if (!isRecord(parsed)) return {}
-    return Object.fromEntries(
-      Object.entries(parsed).flatMap(([id, value]) => {
-        const normalized = normalizeStoredState(value)
-        return normalized ? [[id, normalized]] : []
-      }),
-    )
-  } catch {
-    return {}
-  }
-}
-
-function writeStoredRecords(records: Record<string, WorkspaceState>) {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(WORKSHEETS_INDEX_KEY, JSON.stringify(records))
-  } catch (error) {
-    console.warn('Sheshat could not cache the worksheet list locally.', error)
-  }
-}
-
-let activeWorksheetId = workspaceId()
-let worksheetRecords = readStoredRecords()
-const legacyState = readStoredState()
-if (!worksheetRecords[activeWorksheetId]) worksheetRecords[activeWorksheetId] = legacyState
-let state = worksheetRecords[activeWorksheetId]
+let owner = ''
+let activeWorksheetId = ''
+let newWorksheetId = ''
+let worksheetRecords: Record<string, WorkspaceState> = {}
+let state = initialState()
 const listeners = new Set<() => void>()
 let databaseSaveTimer = 0
 let stateRevision = 0
@@ -298,22 +254,35 @@ let activeGeneration: symbol | null = null
 const uid = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
-function safeWriteLocalState(next: WorkspaceState) {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-    worksheetRecords[activeWorksheetId] = next
-    writeStoredRecords(worksheetRecords)
-    window.localStorage.setItem(ACTIVE_WORKSHEET_ID_KEY, activeWorksheetId)
-  } catch (error) {
-    console.warn('Sheshat could not cache this update locally.', error)
-  }
+// A session change invalidates both visible records and outstanding reads.
+let session = 0
+subscribeSheshatAuth(({ userId }) => {
+  if (owner === userId) return
+  owner = userId
+  session++
+  cancelScheduledDatabaseSave()
+  activeWorksheetId = newWorksheetId = ''
+  activeGeneration = null
+  worksheetRecords = {}
+  state = initialState()
+  stateRevision++
+  refreshWorksheetsOperation = null
+  listeners.forEach(listener => listener())
+})
+
+function queueSave(snapshot: WorkspaceState, id: string) {
+  if (!owner || !id) return
+  const account = owner
+  const requestSession = session
+  databaseOperation = databaseOperation.then(async () => {
+    if (requestSession === session) await saveWorkspaceToCloud(snapshot, id, account)
+  }).catch(error => console.warn('Worksheet save failed.', error))
 }
 
-function queueDatabaseOperation(operation: () => Promise<unknown>) {
-  databaseOperation = databaseOperation
-    .then(operation, operation)
-    .then(() => undefined)
+function flushSave() {
+  if (!databaseSaveTimer) return
+  cancelScheduledDatabaseSave()
+  queueSave(state, activeWorksheetId)
 }
 
 function cancelScheduledDatabaseSave() {
@@ -325,10 +294,10 @@ function cancelScheduledDatabaseSave() {
 function persist(next: WorkspaceState) {
   if (typeof window === 'undefined') return
   const worksheetIdToSave = activeWorksheetId
-  safeWriteLocalState(next)
   cancelScheduledDatabaseSave()
   databaseSaveTimer = window.setTimeout(() => {
-    queueDatabaseOperation(() => saveWorkspaceToDatabase(next, worksheetIdToSave))
+    databaseSaveTimer = 0
+    queueSave(next, worksheetIdToSave)
   }, 180)
 }
 
@@ -454,39 +423,30 @@ export const workspaceStore = {
 }
 
 export const workspaceActions = {
-  async hydrate(requestedId = activeWorksheetId) {
-    const nextId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedId)
-      ? requestedId
-      : activeWorksheetId
-    if (nextId !== activeWorksheetId) {
-      cancelScheduledDatabaseSave()
-      activeWorksheetId = nextId
-      state = worksheetRecords[activeWorksheetId] ?? initialState()
-      stateRevision += 1
-      safeWriteLocalState(state)
-      listeners.forEach((listener) => listener())
-    }
-    const hydrationRevision = stateRevision
-    const hydrationId = activeWorksheetId
-    const localRecord = worksheetRecords[hydrationId]
-    const remote = await loadWorkspaceFromDatabase(hydrationId)
-    if (stateRevision !== hydrationRevision || activeWorksheetId !== hydrationId) return state
-    const normalizedRemote = normalizeStoredState(remote)
-    if (!normalizedRemote) return state
-    const localUpdated = new Date(state.modifiedAt).getTime()
-    const remoteUpdated = new Date(normalizedRemote.modifiedAt).getTime()
-    if (localRecord && (!Number.isFinite(remoteUpdated) || remoteUpdated <= localUpdated)) {
-      if (hasWorksheetContent(localRecord)) {
-        queueDatabaseOperation(() => saveWorkspaceToDatabase(localRecord, hydrationId))
-      }
-      return state
-    }
-    state = normalizedRemote
-    worksheetRecords[hydrationId] = normalizedRemote
-    stateRevision += 1
-    safeWriteLocalState(normalizedRemote)
-    listeners.forEach((listener) => listener())
-    return state
+  startDemo() {
+    flushSave()
+    // An empty ID keeps the public demo entirely in memory.
+    activeWorksheetId = newWorksheetId = ''
+    state = initialState()
+    stateRevision++
+    workspaceActions.loadRecordingCheckpoint()
+  },
+
+  async openWorksheet(id: string, signal?: AbortSignal) {
+    if (!owner || !id) return false
+    if (id === newWorksheetId && id === activeWorksheetId) return true
+    const requestSession = session
+    flushSave()
+    await databaseOperation
+    if (signal?.aborted || requestSession !== session) return false
+    const remote = normalizeStoredState(await loadWorkspaceFromCloud(id))
+    if (signal?.aborted || !remote || requestSession !== session) return false
+    activeWorksheetId = id
+    newWorksheetId = ''
+    state = remote
+    stateRevision++
+    listeners.forEach(listener => listener())
+    return true
   },
 
   listWorksheets() {
@@ -502,48 +462,21 @@ export const workspaceActions = {
 
   async refreshWorksheets() {
     if (refreshWorksheetsOperation) return refreshWorksheetsOperation
+    if (!owner) return []
+    const requestSession = session
     refreshWorksheetsOperation = (async () => {
-      const localSnapshots = { ...worksheetRecords }
-      const cloudRecords = await listWorkspacesFromDatabase()
-      const cloudIds = new Set<string>()
-      cloudRecords.forEach(({ id, workspace }) => {
-        const remote = normalizeStoredState(workspace)
-        if (!remote) return
-        cloudIds.add(id)
-        const localWorkspace = worksheetRecords[id]
-        const localUpdated = localWorkspace ? new Date(localWorkspace.modifiedAt).getTime() : 0
-        const remoteUpdated = new Date(remote.modifiedAt).getTime()
-        if (!localWorkspace || (Number.isFinite(remoteUpdated) && remoteUpdated > localUpdated)) {
-          worksheetRecords[id] = remote
-        }
-      })
-
-      await Promise.all(Object.entries(localSnapshots).map(async ([id, localWorkspace]) => {
-        if (cloudIds.has(id)) return
-        const remote = normalizeStoredState(await loadWorkspaceFromDatabase(id))
-        if (!remote) return
-        const localUpdated = new Date(localWorkspace.modifiedAt).getTime()
-        const remoteUpdated = new Date(remote.modifiedAt).getTime()
-        if (Number.isFinite(remoteUpdated) && remoteUpdated > localUpdated) {
-          worksheetRecords[id] = remote
-        }
-      }))
-
-      await Promise.all(Object.entries(localSnapshots).map(async ([id, localWorkspace]) => {
-        const candidate = worksheetRecords[id] || localWorkspace
-        if (!hasWorksheetContent(candidate)) return
-        const localUpdated = new Date(localWorkspace.modifiedAt).getTime()
-        const candidateUpdated = new Date(candidate.modifiedAt).getTime()
-        const remoteUpdated = candidate !== localWorkspace ? candidateUpdated : 0
-        if (!cloudIds.has(id) || localUpdated > remoteUpdated) {
-          await saveWorkspaceToDatabase(candidate, id)
-        }
-      }))
-
-      writeStoredRecords(worksheetRecords)
+      flushSave()
+      await databaseOperation
+      const rows = await listWorkspacesFromCloud()
+      if (requestSession !== session) return []
+      worksheetRecords = {}
+      for (const { id, workspace } of rows) {
+        const record = normalizeStoredState(workspace)
+        if (record) worksheetRecords[id] = record
+      }
       return workspaceActions.listWorksheets()
     })().finally(() => {
-      refreshWorksheetsOperation = null
+      if (requestSession === session) refreshWorksheetsOperation = null
     })
     return refreshWorksheetsOperation
   },
@@ -553,26 +486,14 @@ export const workspaceActions = {
   },
 
   createWorksheet() {
-    cancelScheduledDatabaseSave()
-    const newId = createWorkspaceId()
-    const newState = initialState(new Date().toISOString())
-    activeWorksheetId = newId
-    state = newState
-    worksheetRecords[activeWorksheetId] = newState
-    try {
-      window.localStorage.setItem(ACTIVE_WORKSHEET_ID_KEY, activeWorksheetId)
-    } catch {
-      // Browser persistence is best effort; SQLite is still scheduled below.
-    }
-    safeWriteLocalState(newState)
-    queueDatabaseOperation(() => saveWorkspaceToDatabase(newState, newId))
-    stateRevision += 1
-    listeners.forEach((listener) => listener())
+    if (!owner) throw new Error('Sign in to create a worksheet.')
+    flushSave()
+    activeWorksheetId = newWorksheetId = createWorkspaceId()
+    state = initialState(new Date().toISOString())
+    queueSave(state, activeWorksheetId)
+    stateRevision++
+    listeners.forEach(listener => listener())
     return activeWorksheetId
-  },
-
-  openWorksheet(id: string) {
-    return this.hydrate(id)
   },
 
   updateProfile(changes: Partial<ClassProfile>) {
@@ -765,8 +686,7 @@ export const workspaceActions = {
     cancelScheduledDatabaseSave()
     state = next
     stateRevision += 1
-    safeWriteLocalState(next)
-    queueDatabaseOperation(() => saveWorkspaceToDatabase(next, worksheetIdToSave))
+    queueSave(next, worksheetIdToSave)
     listeners.forEach((listener) => listener())
   },
 
@@ -1208,8 +1128,7 @@ export const workspaceActions = {
     cancelScheduledDatabaseSave()
     state = next
     stateRevision += 1
-    safeWriteLocalState(next)
-    queueDatabaseOperation(() => saveWorkspaceToDatabase(next, worksheetIdToSave))
+    queueSave(next, worksheetIdToSave)
     listeners.forEach((listener) => listener())
   },
 }

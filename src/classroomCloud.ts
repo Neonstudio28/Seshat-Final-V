@@ -3,6 +3,7 @@ import {
   SHESHAT_ASSET_BUCKET,
   getSheshatSupabaseClient,
   getSheshatUser,
+  getSheshatAuthState,
 } from './sheshatCloud'
 
 export interface ClassroomCloudStatus {
@@ -193,9 +194,9 @@ async function hydrateDocument(documentBody: unknown) {
   return hydrated as unknown as WorkspaceState
 }
 
-export async function saveWorkspaceToCloud(workspace: WorkspaceState, worksheetId: string) {
+export async function saveWorkspaceToCloud(workspace: WorkspaceState, worksheetId: string, owner: string) {
   const user = await getSheshatUser()
-  if (!user) {
+  if (!user || user.id !== owner) {
     emitStatus({ state: 'offline', detail: '' })
     return false
   }
@@ -203,6 +204,7 @@ export async function saveWorkspaceToCloud(workspace: WorkspaceState, worksheetI
   try {
     const supabase = await getSheshatSupabaseClient()
     const prepared = await prepareDocument(workspace, worksheetId, String(user.id))
+    if (getSheshatAuthState().userId !== owner) return false
     const { error } = await supabase.rpc('upsert_classroom_worksheet', {
       p_id: worksheetId,
       p_document: prepared.documentBody,
@@ -234,6 +236,7 @@ export async function loadWorkspaceFromCloud(worksheetId: string) {
   const { data, error } = await supabase
     .from('classroom_worksheets')
     .select('document')
+    .eq('owner_id', user.id)
     .eq('id', worksheetId)
     .maybeSingle()
   if (error) throw error
@@ -243,11 +246,12 @@ export async function loadWorkspaceFromCloud(worksheetId: string) {
 
 export async function listWorkspacesFromCloud() {
   const user = await getSheshatUser()
-  if (!user) return []
+  if (!user) throw new Error('Sign in again to load worksheets.')
   const supabase = await getSheshatSupabaseClient()
   const { data, error } = await supabase
     .from('classroom_worksheets')
     .select('id,document,updated_at')
+    .eq('owner_id', user.id)
     .order('updated_at', { ascending: false })
   if (error) throw error
   const rows = data || []

@@ -512,9 +512,8 @@ function QuestionCard({ question, index, total, dragging, onDragStart, onDragEnd
   )
 }
 
-function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
+function WorkspaceEditor() {
   const state = useSyncExternalStore(workspaceStore.subscribe, workspaceStore.getSnapshot, workspaceStore.getSnapshot)
-  const cloudAuth = useSheshatAuth()
   const cloudStatus = useClassroomCloudStatus()
   const [sourceText, setSourceText] = useState('')
   const [instruction, setInstruction] = useState('')
@@ -537,11 +536,6 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
     () => new URLSearchParams(window.location.search).get('demo') === '1',
     [],
   )
-  const demoContinue = useMemo(
-    () => new URLSearchParams(window.location.search).get('continue') === '1',
-    [],
-  )
-  const demoSeedRequested = useRef(false)
   const snapshot = useMemo(() => evaluateConstraints(state.worksheet, state.constraints), [state.constraints, state.worksheet])
 
   const nextAnnouncement = useMemo(() => {
@@ -561,16 +555,6 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   const visibleAgentError = agentError || state.lastError
 
   useEffect(() => registerClassworkTools(setToolStatus), [])
-
-  useEffect(() => {
-    let cancelled = false
-    void workspaceActions.hydrate(worksheetId).then(() => {
-      if (cancelled || !demoMode || demoContinue || demoSeedRequested.current) return
-      demoSeedRequested.current = true
-      workspaceActions.loadRecordingCheckpoint()
-    })
-    return () => { cancelled = true }
-  }, [worksheetId, demoMode, demoContinue])
 
   useEffect(() => {
     if (!demoMode) return
@@ -830,7 +814,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                 <span className="workspace-recording-label">{demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}</span>
               </GlassButton>
             )}
-            <span className={`save-state ${cloudStatus.state === 'error' ? 'save-state--error' : ''}`}><Save size={14} /> {cloudAuth.status === 'signed-in' ? cloudStatus.state === 'syncing' ? 'Syncing to cloud…' : cloudStatus.state === 'error' ? 'Cloud sync needs attention' : 'Cloud autosaved workspace' : 'Browser autosaved workspace'}</span>
+            <span className={`save-state ${cloudStatus.state === 'error' ? 'save-state--error' : ''}`}><Save size={14} /> {demoMode || recordingMode ? 'Demo workspace' : cloudStatus.state === 'syncing' ? 'Syncing to cloud…' : cloudStatus.state === 'error' ? 'Cloud sync needs attention' : 'Cloud workspace'}</span>
             <span data-glass-host="" className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
               <GlassLayer material="clear" tint={0.24} blur={2} swell={false} pull={false} />
               <i aria-hidden="true" />
@@ -1149,7 +1133,6 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
   const questionCount = record.workspace.worksheet.questions.length
   const coverageTotal = snapshot.coverage.total
   const open = () => {
-    void workspaceActions.openWorksheet(record.id)
     navigate(`/workspace/${record.id}`)
   }
   const status = !hasDraft ? 'pending' : satisfied === 4 ? 'done' : 'running'
@@ -1185,7 +1168,7 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
 }
 
 function HomeDashboard() {
-  const [records, setRecords] = useState<WorksheetRecord[]>(() => workspaceActions.listWorksheets())
+  const [records, setRecords] = useState<WorksheetRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshError, setRefreshError] = useState('')
   const [accountOpen, setAccountOpen] = useState(false)
@@ -1199,7 +1182,6 @@ function HomeDashboard() {
   const [productView, setProductView] = useState<'classroom' | 'creative'>('classroom')
   const cloudAuth = useSheshatAuth()
   const cloudStatus = useClassroomCloudStatus()
-  const [cloudEmail, setCloudEmail] = useState('')
   const [cloudMessage, setCloudMessage] = useState('')
   const [cloudBusy, setCloudBusy] = useState(false)
   const [, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
@@ -1244,22 +1226,13 @@ function HomeDashboard() {
         if (!cancelled) setRecords(next)
       })
       .catch(() => {
-        if (!cancelled) setRefreshError('Saved worksheets are available from this browser.')
+        if (!cancelled) setRefreshError('Could not load your worksheets. Please retry.')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
     return () => { cancelled = true }
   }, [])
-
-  useEffect(() => {
-    if (cloudAuth.status !== 'signed-in') return
-    let cancelled = false
-    void workspaceActions.syncCloudNow()
-      .then((next) => { if (!cancelled) setRecords(next) })
-      .catch(() => { if (!cancelled) setRefreshError('Cloud worksheets are unavailable; browser copies are still shown.') })
-    return () => { cancelled = true }
-  }, [cloudAuth.status])
 
   useEffect(() => registerDashboardTools(setToolStatus), [])
 
@@ -1317,38 +1290,11 @@ function HomeDashboard() {
     navigate(`/workspace/${id}`)
   }
 
-  const sendCloudLink = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const email = cloudEmail.trim()
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setCloudMessage('Enter a valid email address.')
-      return
-    }
-    setCloudBusy(true)
-    setCloudMessage('Sending sign-in link…')
-    try {
-      const { error } = await sendSheshatMagicLink(email)
-      setCloudMessage(error ? error.message : 'Check your email for the Sheshat sign-in link.')
-    } catch (error) {
-      setCloudMessage(error instanceof Error ? error.message : 'Could not send the sign-in link.')
-    } finally {
-      setCloudBusy(false)
-    }
-  }
-
-  const signInAuth0 = () => {
-    setCloudBusy(true)
-    setCloudMessage('Opening Auth0…')
-    void signInWithAuth0()
-      .catch((error) => setCloudMessage(error instanceof Error ? error.message : 'Auth0 sign-in could not be started.'))
-      .finally(() => setCloudBusy(false))
-  }
-
   const syncNow = () => {
     setCloudBusy(true)
     void workspaceActions.syncCloudNow()
-      .then((next) => { setRecords(next); setCloudMessage('Cloud sync is up to date.') })
-      .catch(() => setCloudMessage('Cloud sync could not finish. Browser copies remain available.'))
+      .then((next) => { setRecords(next); setRefreshError(''); setCloudMessage('Cloud sync is up to date.') })
+      .catch(() => setCloudMessage('Could not refresh your worksheets.'))
       .finally(() => setCloudBusy(false))
   }
 
@@ -1412,20 +1358,11 @@ function HomeDashboard() {
                   <a href="/webmcp" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/webmcp') }}><ReCpu size={16} weight="Outline" /><span>WebMCP tools<small>How agents edit worksheets</small></span></a>
                   <a href="/privacy" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/privacy') }}><ReLock size={16} weight="Outline" /><span>Privacy and data<small>Data controls</small></span></a>
                 </div>
-                {cloudAuth.status === 'signed-in' ? (
+                {cloudAuth.status === 'signed-in' && (
                   <div className="home-account-menu__cloud">
                     <p role="status">{cloudStatus.state === 'syncing' ? 'Syncing worksheets…' : cloudStatus.state === 'error' ? cloudStatus.detail || 'Cloud sync needs attention.' : 'Worksheets sync privately to this account.'}</p>
-                    <div className="home-account-menu__cloud-actions"><button type="button" disabled={cloudBusy} onClick={syncNow}><span>Sync now</span><small>Upload browser worksheets and refresh cloud copies</small></button><button type="button" disabled={cloudBusy} onClick={signOut}><span>Sign out</span><small>Local browser copies remain available</small></button></div>
-                  </div>
-                ) : (
-                  <div className="home-cloud-signin-wrap">
-                    {isSheshatAuth0Configured() && <button type="button" className="home-cloud-auth0" disabled={cloudBusy} onClick={signInAuth0}><span>{cloudBusy ? 'Working…' : 'Continue with Auth0'}</span><small>Shared Sheshat cloud sign-in</small></button>}
-                    {isSheshatAuth0Configured() && <div className="home-cloud-divider" aria-hidden="true"><span>or</span></div>}
-                    <form className="home-cloud-signin" onSubmit={sendCloudLink}>
-                      <label><span>Email address</span><input type="email" value={cloudEmail} onChange={(event) => setCloudEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
-                      <button type="submit" disabled={cloudBusy}><span>{cloudBusy ? 'Working…' : 'Email sign-in link'}</span><small>Uses the same Sheshat account as Creative</small></button>
-                      {(cloudMessage || cloudAuth.error) && <p role="status">{cloudMessage || cloudAuth.error}</p>}
-                    </form>
+                    {cloudMessage && <p role="status">{cloudMessage}</p>}
+                    <div className="home-account-menu__cloud-actions"><button type="button" disabled={cloudBusy} onClick={syncNow}><span>Sync now</span><small>Refresh your saved worksheets</small></button><button type="button" disabled={cloudBusy} onClick={signOut}><span>Sign out</span><small>Leave this workspace</small></button></div>
                   </div>
                 )}
               </section>
@@ -1439,7 +1376,7 @@ function HomeDashboard() {
           <div><h1>Your worksheets</h1></div>
         </div>
         {refreshError && <p className="home-note" role="status">{refreshError}</p>}
-        {loading && records.length === 0 ? <div className="home-empty glass-raised"><SpinLoader size="sm" label="Loading saved worksheets" className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
+        {refreshError && !records.length ? <button onClick={syncNow} disabled={cloudBusy}>Retry</button> : loading && records.length === 0 ? <div className="home-empty glass-raised"><SpinLoader size="sm" label="Loading saved worksheets" className="pending-spinner" /><p>Loading saved worksheets…</p></div> : records.length === 0 ? (
           <section className="home-empty glass-raised"><div className="home-empty__mark"><ReDocumentText size={22} weight="Outline" /></div><h2>No worksheets yet</h2><p>Create your first worksheet from classroom material and it will appear here.</p><Magnetic magneticIntensity={0.18} magneticRange={56}><SoftPillButton variant="dark" size="lg" onClick={createWorksheet}><ReAdd size={16} strokeWidth={2} /> Create first worksheet</SoftPillButton></Magnetic></section>
         ) : (
           <>
@@ -1506,6 +1443,82 @@ function HomeDashboard() {
   )
 }
 
+function WorkspaceSignIn() {
+  const cloudAuth = useSheshatAuth()
+  const [cloudEmail, setCloudEmail] = useState('')
+  const [cloudMessage, setCloudMessage] = useState('')
+  const [cloudBusy, setCloudBusy] = useState(false)
+
+  const sendCloudLink = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const email = cloudEmail.trim()
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setCloudMessage('Enter a valid email address.')
+      return
+    }
+    setCloudBusy(true)
+    setCloudMessage('Sending sign-in link…')
+    try {
+      const { error } = await sendSheshatMagicLink(email)
+      setCloudMessage(error ? error.message : 'Check your email for the Sheshat sign-in link.')
+    } catch (error) {
+      setCloudMessage(error instanceof Error ? error.message : 'Could not send the sign-in link.')
+    } finally {
+      setCloudBusy(false)
+    }
+  }
+
+  const signInAuth0 = () => {
+    setCloudBusy(true)
+    setCloudMessage('Opening Auth0…')
+    void signInWithAuth0()
+      .catch((error) => setCloudMessage(error instanceof Error ? error.message : 'Auth0 sign-in could not be started.'))
+      .finally(() => setCloudBusy(false))
+  }
+
+  return (
+    <main className="workspace-access">
+      <section className="glass-raised">
+        <a href="/">Sheshat</a>
+        <h1>Sign in to your workspace</h1>
+        <div className="home-cloud-signin-wrap">
+          {isSheshatAuth0Configured() && <button type="button" className="home-cloud-auth0" disabled={cloudBusy} onClick={signInAuth0}><span>{cloudBusy ? 'Working…' : 'Continue with Auth0'}</span><small>Shared Sheshat cloud sign-in</small></button>}
+          {isSheshatAuth0Configured() && <div className="home-cloud-divider" aria-hidden="true"><span>or</span></div>}
+          <form className="home-cloud-signin" onSubmit={sendCloudLink}>
+            <label><span>Email address</span><input type="email" value={cloudEmail} onChange={(event) => setCloudEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
+            <button type="submit" disabled={cloudBusy}><span>{cloudBusy ? 'Working…' : 'Email sign-in link'}</span><small>Uses the same Sheshat account as Creative</small></button>
+            {(cloudMessage || cloudAuth.error) && <p role="status">{cloudMessage || cloudAuth.error}</p>}
+          </form>
+        </div>
+      </section>
+    </main>
+  )
+}
+
+function WorksheetLoader({ id, demo }: { id: string; demo: boolean }) {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    async function open() {
+      if (demo) {
+        workspaceActions.startDemo()
+        return true
+      }
+      return workspaceActions.openWorksheet(id, signal)
+    }
+    void open()
+      .then(found => { if (!signal.aborted) setStatus(found ? 'ready' : 'unavailable') })
+      .catch(() => { if (!signal.aborted) setStatus('unavailable') })
+    return () => controller.abort()
+  }, [id, demo])
+
+  if (status === 'ready') return <WorkspaceEditor />
+  return <main className="workspace-access" role="status">{status === 'loading'
+    ? 'Opening worksheet…'
+    : <section>Worksheet unavailable. <a href="/home">Back to your worksheets</a></section>}</main>
+}
+
 type AppRoute = { kind: 'marketing'; page: MarketingPageKind } | { kind: 'home' } | { kind: 'workspace'; id: string }
 
 function getRoute(): AppRoute {
@@ -1531,6 +1544,7 @@ function getRoute(): AppRoute {
 }
 
 function App() {
+  const auth = useSheshatAuth()
   const [route, setRoute] = useState<AppRoute>(() => getRoute())
 
   useEffect(() => {
@@ -1539,9 +1553,13 @@ function App() {
     return () => window.removeEventListener('popstate', handleRouteChange)
   }, [])
 
-  if (route.kind === 'home') return <HomeDashboard />
-  if (route.kind === 'workspace') return <WorkspaceEditor key={route.id} worksheetId={route.id} />
-  return <MarketingPage page={route.page} />
+  if (route.kind === 'marketing') return <MarketingPage page={route.page} />
+  if (auth.status === 'loading') return <main className="workspace-access" role="status">Checking sign-in…</main>
+  const params = new URLSearchParams(window.location.search)
+  const demo = route.kind === 'workspace' && (params.get('demo') === '1' || params.get('recording') === '1')
+  if (!demo && (auth.status !== 'signed-in' || !auth.userId)) return <WorkspaceSignIn />
+  if (route.kind === 'home') return <HomeDashboard key={auth.userId} />
+  return <WorksheetLoader key={JSON.stringify([auth.userId, route.id, demo])} id={route.id} demo={demo} />
 }
 
 export default App
