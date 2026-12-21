@@ -19,11 +19,13 @@
 </head>
 <body>
   <div id="app"></div>
-  <input id="imageUploadInput" type="file" accept="image/*" multiple hidden />
+  <input id="imageUploadInput" type="file" accept="image/*,video/*,audio/*" multiple hidden />
   <input id="projectImportInput" type="file" accept="application/json,.sheshat" hidden />
   <script src="vendor/fabric.min.js"></script>
   <script type="module" src="assets/motion/motion.js"></script>
   <script src="sliced-waves.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="cloud.js"></script>
   <script src="app.js"></script>
   <script src="vendor/creative-glass-nav.js"></script>
 </body>

@@ -146,7 +146,17 @@ server/
 └── index.mjs           local HTTP API, server-only Gemini generation, static frontend, and SQLite storage
 ```
 
-`workspaceStore.ts` is the single state transition layer for direct edits and WebMCP actions. Every committed update is cached locally and persisted through the same-origin API to `data/classwork.sqlite` when the local backend is running.
+`workspaceStore.ts` is the single state transition layer for direct edits and WebMCP actions. Every committed update is cached locally. Signed-in users also sync Classroom worksheets through Supabase; signed-out or offline use continues to use browser storage, with local SQLite remaining available during local development.
+
+## Unified Sheshat cloud backend
+
+Classroom and the embedded Creative suite at `/creative/app/` share one Supabase account session on the same origin. Both use email magic links against the existing `Sheshat` Supabase project. Classroom sync is local-first: worksheets remain available in browser storage, then worksheet metadata, document JSON, source images, deletion, and dashboard discovery synchronize through Supabase Postgres and private Storage. Classroom media data URLs are externalized into user-scoped paths in the private `sheshat-assets` bucket and hydrated back only for the owner.
+
+Creative cloud sync is also local-first: designs remain available from IndexedDB/local storage, then project metadata, document JSON, uploads, generated media, previews, deletion, and realtime refresh synchronize through Supabase Postgres, Storage, and Realtime. Creative accepts image, video, and audio uploads; uploaded media bytes are stored privately in `sheshat-assets` and hydrated back only for the owner. Creative public share links publish rendered PNG snapshots in `sheshat-public-shares` instead of exposing editable project JSON or private source assets.
+
+The schema, row-level-security policies, storage policies, and RPC functions live in [`supabase/migrations`](./supabase/migrations). They are already applied to the current Supabase project. The browser uses only the project URL and publishable key in `src/sheshatCloud.ts` and `public/creative/app/cloud.js`; never add a service-role or secret key to frontend code.
+
+For production authentication, configure Supabase Auth redirect URLs for the deployed Classroom and Creative URLs, including `https://seshatwebmcp.vercel.app/home` and `https://seshatwebmcp.vercel.app/creative/app/` plus any preview or local origins used for testing. Configure custom SMTP or a Send Email hook before inviting real users; Supabase's built-in email sender is only suitable for initial testing. Supabase security advisors currently report only the existing account-level leaked-password-protection warning; enable that Auth setting in the Supabase dashboard as well.
 
 ## Netlify deployment
 
@@ -154,7 +164,7 @@ The included `netlify.toml` can still publish the standalone frontend, which fal
 
 ## Vercel deployment
 
-`vercel.json` deploys the Vite frontend and the shared Node API handler. Vercel Functions do not provide durable SQLite storage, so the hosted app deliberately keeps worksheet persistence in browser storage while `/api/generate` and `/api/swap` use the server-only Gemini configuration. Local development continues to use SQLite. Configure `CLASSWORK_AI_ENABLED`, `GEMINI_API_KEY`, and `GEMINI_MODEL` as encrypted Vercel environment variables before the production deployment.
+`vercel.json` deploys the Vite frontend and the shared Node API handler. Vercel Functions do not provide durable SQLite storage, so hosted worksheet persistence uses Supabase when signed in and browser storage when signed out, while `/api/generate` and `/api/swap` use the server-only Gemini configuration. Local development continues to use SQLite as a fallback. Configure `CLASSWORK_AI_ENABLED`, `GEMINI_API_KEY`, and `GEMINI_MODEL` as encrypted Vercel environment variables before the production deployment.
 
 ## License
 

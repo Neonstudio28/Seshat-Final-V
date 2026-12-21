@@ -82,6 +82,17 @@ import {
   type DashboardViewDetail,
 } from './webmcp'
 import {
+  getClassroomCloudStatus,
+  subscribeClassroomCloudStatus,
+} from './classroomCloud'
+import {
+  getSheshatAuthState,
+  initializeSheshatAuth,
+  sendSheshatMagicLink,
+  signOutSheshat,
+  subscribeSheshatAuth,
+} from './sheshatCloud'
+import {
   RECORDING_TOOL_CALL_EVENT,
   runAgentInstruction,
   type RecordingToolCallDetail,
@@ -129,6 +140,21 @@ function relativeTime(iso: string) {
   const minutes = Math.floor(elapsed / 60_000)
   if (minutes < 60) return `${minutes}m`
   return `${Math.floor(minutes / 60)}h`
+}
+
+function useSheshatAuth() {
+  const [auth, setAuth] = useState(() => getSheshatAuthState())
+  useEffect(() => {
+    void initializeSheshatAuth()
+    return subscribeSheshatAuth(setAuth)
+  }, [])
+  return auth
+}
+
+function useClassroomCloudStatus() {
+  const [cloudStatus, setCloudStatus] = useState(() => getClassroomCloudStatus())
+  useEffect(() => subscribeClassroomCloudStatus(setCloudStatus), [])
+  return cloudStatus
 }
 
 async function resizeImage(file: File) {
@@ -486,6 +512,8 @@ function QuestionCard({ question, index, total, dragging, onDragStart, onDragEnd
 
 function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
   const state = useSyncExternalStore(workspaceStore.subscribe, workspaceStore.getSnapshot, workspaceStore.getSnapshot)
+  const cloudAuth = useSheshatAuth()
+  const cloudStatus = useClassroomCloudStatus()
   const [sourceText, setSourceText] = useState('')
   const [instruction, setInstruction] = useState('')
   const [draggedId, setDraggedId] = useState<string | null>(null)
@@ -800,7 +828,7 @@ function WorkspaceEditor({ worksheetId }: { worksheetId: string }) {
                 <span className="workspace-recording-label">{demoMode ? 'Reset demo' : 'Load 2/4 checkpoint'}</span>
               </GlassButton>
             )}
-            <span className="save-state"><Save size={14} /> Autosaved workspace</span>
+            <span className={`save-state ${cloudStatus.state === 'error' ? 'save-state--error' : ''}`}><Save size={14} /> {cloudAuth.status === 'signed-in' ? cloudStatus.state === 'syncing' ? 'Syncing to cloud…' : cloudStatus.state === 'error' ? 'Cloud sync needs attention' : 'Cloud autosaved workspace' : 'Browser autosaved workspace'}</span>
             <span data-glass-host="" className={`webmcp-state webmcp-state--${toolStatus.state}`} title={toolStatus.message}>
               <GlassLayer material="clear" tint={0.24} blur={2} swell={false} pull={false} />
               <i aria-hidden="true" />
@@ -1167,6 +1195,11 @@ function HomeDashboard() {
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const [viewMode, setViewMode] = useState<DashboardViewMode>('rectangles')
   const [productView, setProductView] = useState<'classroom' | 'creative'>('classroom')
+  const cloudAuth = useSheshatAuth()
+  const cloudStatus = useClassroomCloudStatus()
+  const [cloudEmail, setCloudEmail] = useState('')
+  const [cloudMessage, setCloudMessage] = useState('')
+  const [cloudBusy, setCloudBusy] = useState(false)
   const [, setToolStatus] = useState({ state: 'checking', count: 0, message: 'Checking WebMCP support…' })
   const accountMenuRef = useRef<HTMLDivElement>(null)
   const sortMenuRef = useRef<HTMLDivElement>(null)
@@ -1216,6 +1249,15 @@ function HomeDashboard() {
       })
     return () => { cancelled = true }
   }, [])
+
+  useEffect(() => {
+    if (cloudAuth.status !== 'signed-in') return
+    let cancelled = false
+    void workspaceActions.syncCloudNow()
+      .then((next) => { if (!cancelled) setRecords(next) })
+      .catch(() => { if (!cancelled) setRefreshError('Cloud worksheets are unavailable; browser copies are still shown.') })
+    return () => { cancelled = true }
+  }, [cloudAuth.status])
 
   useEffect(() => registerDashboardTools(setToolStatus), [])
 
@@ -1273,6 +1315,40 @@ function HomeDashboard() {
     navigate(`/workspace/${id}`)
   }
 
+  const sendCloudLink = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const email = cloudEmail.trim()
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setCloudMessage('Enter a valid email address.')
+      return
+    }
+    setCloudBusy(true)
+    setCloudMessage('Sending sign-in link…')
+    try {
+      const { error } = await sendSheshatMagicLink(email)
+      setCloudMessage(error ? error.message : 'Check your email for the Sheshat sign-in link.')
+    } catch (error) {
+      setCloudMessage(error instanceof Error ? error.message : 'Could not send the sign-in link.')
+    } finally {
+      setCloudBusy(false)
+    }
+  }
+
+  const syncNow = () => {
+    setCloudBusy(true)
+    void workspaceActions.syncCloudNow()
+      .then((next) => { setRecords(next); setCloudMessage('Cloud sync is up to date.') })
+      .catch(() => setCloudMessage('Cloud sync could not finish. Browser copies remain available.'))
+      .finally(() => setCloudBusy(false))
+  }
+
+  const signOut = () => {
+    setCloudBusy(true)
+    void signOutSheshat()
+      .then(() => { setAccountOpen(false); setCloudMessage('') })
+      .finally(() => setCloudBusy(false))
+  }
+
   return (
     <div className="app-frame app-frame--entered home-page">
       <div className="home-heatwave" aria-hidden="true">
@@ -1319,14 +1395,25 @@ function HomeDashboard() {
             <GlassButton size="md" pull={false} className="home-account__profile-button" aria-label="Account and settings" title="Account and settings" aria-expanded={accountOpen} aria-controls="dashboard-account-menu" onClick={() => setAccountOpen((open) => !open)}><ReUser size={18} weight="Outline" /></GlassButton>
             {accountOpen && (
               <section id="dashboard-account-menu" className="home-account-menu glass-floating" role="dialog" aria-label="Account and settings">
-                <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>Signed in as</span><strong>Teacher workspace</strong><small>teacher@example.com</small></div></div>
+                <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>{cloudAuth.status === 'signed-in' ? 'Signed in as' : 'Workspace mode'}</span><strong>{cloudAuth.status === 'signed-in' ? 'Sheshat account' : cloudAuth.status === 'loading' ? 'Checking cloud account' : 'Browser workspace'}</strong><small>{cloudAuth.status === 'signed-in' ? cloudAuth.email : cloudAuth.status === 'loading' ? 'One account opens Classroom and Creative' : 'Sign in once for Classroom and Creative'}</small></div></div>
                 <div className="home-account-menu__options" aria-label="Workspace options">
                   <button type="button" onClick={() => { setAccountOpen(false); createWorksheet() }}><ReAdd size={16} weight="Outline" /><span>New worksheet<small>Start a blank workspace</small></span></button>
                   <a href="/creative/app/" onClick={() => setAccountOpen(false)}><RePalette size={16} weight="Outline" /><span>Creative suite<small>Open the design studio</small></span></a>
                   <a href="/webmcp" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/webmcp') }}><ReCpu size={16} weight="Outline" /><span>WebMCP tools<small>How agents edit worksheets</small></span></a>
                   <a href="/privacy" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/privacy') }}><ReLock size={16} weight="Outline" /><span>Privacy and data<small>Data controls</small></span></a>
                 </div>
-                <button type="button" className="home-account-menu__signout" disabled><span>Sign out</span><small>Available when authentication is connected</small></button>
+                {cloudAuth.status === 'signed-in' ? (
+                  <div className="home-account-menu__cloud">
+                    <p role="status">{cloudStatus.state === 'syncing' ? 'Syncing worksheets…' : cloudStatus.state === 'error' ? cloudStatus.detail || 'Cloud sync needs attention.' : 'Worksheets sync privately to this account.'}</p>
+                    <div className="home-account-menu__cloud-actions"><button type="button" disabled={cloudBusy} onClick={syncNow}><span>Sync now</span><small>Upload browser worksheets and refresh cloud copies</small></button><button type="button" disabled={cloudBusy} onClick={signOut}><span>Sign out</span><small>Local browser copies remain available</small></button></div>
+                  </div>
+                ) : (
+                  <form className="home-cloud-signin" onSubmit={sendCloudLink}>
+                    <label><span>Email address</span><input type="email" value={cloudEmail} onChange={(event) => setCloudEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
+                    <button type="submit" disabled={cloudBusy}><span>{cloudBusy ? 'Working…' : 'Email sign-in link'}</span><small>Uses the same Sheshat account as Creative</small></button>
+                    {(cloudMessage || cloudAuth.error) && <p role="status">{cloudMessage || cloudAuth.error}</p>}
+                  </form>
+                )}
               </section>
             )}
           </div>

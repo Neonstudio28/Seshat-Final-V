@@ -270,6 +270,7 @@
   }
   function persistProjects() {
     try { localStorage.setItem('sheshat.projects', JSON.stringify(state.projects)); } catch (e) { console.warn(e); }
+    if (window.SheshatCloud && window.SheshatCloud.cacheProjects) window.SheshatCloud.cacheProjects(state.projects);
   }
 
   function toast(message) {
@@ -313,12 +314,18 @@
 
   let applyTemplateByIdAfterOpen = null;
 
+  const MEDIA_SERIAL_PROPS = [
+    'id', 'name', 'locked', 'selectable', 'isBackground',
+    'mediaKind', 'videoSrc', 'videoStart', 'videoMuted', 'videoLoop', 'videoVolume', 'credit',
+    'audioSrc', 'audioName'
+  ];
+
   function serializeCanvas() {
     if (!state.canvas) return null;
-    return JSON.stringify(state.canvas.toJSON(['id', 'name', 'locked', 'selectable', 'isBackground']));
+    return JSON.stringify(state.canvas.toJSON(MEDIA_SERIAL_PROPS));
   }
 
-  function captureHistory() {
+  function captureHistory(skipSave) {
     if (!state.canvas || state.suppressHistory) return;
     const data = serializeCanvas();
     if (!data) return;
@@ -328,7 +335,7 @@
       if (state.undoStack.length > 60) state.undoStack.shift();
       state.redoStack = [];
     }
-    scheduleSave();
+    if (!skipSave) scheduleSave();
     scheduleThumbUpdate();
     syncHistoryButtons();
   }
@@ -347,7 +354,10 @@
     if (!json) {
       state.suppressHistory = true;
       state.canvas.discardActiveObject();
-      state.canvas.getObjects().slice().forEach(o => state.canvas.remove(o));
+      state.canvas.getObjects().slice().forEach(o => {
+        pauseMediaObject(o);
+        state.canvas.remove(o);
+      });
       state.canvas.setBackgroundImage(null, state.canvas.renderAll.bind(state.canvas));
       state.canvas.backgroundColor = '#ffffff';
       state.canvas.renderAll();
@@ -357,7 +367,10 @@
       return;
     }
     state.suppressHistory = true;
+    state.canvas.getObjects().forEach(pauseMediaObject);
+    playingVideos.clear();
     state.canvas.loadFromJSON(json, () => {
+      state.canvas.getObjects().forEach(attachVideoObject);
       state.canvas.renderAll();
       state.suppressHistory = false;
       updateSelectionToolbar();
@@ -386,6 +399,7 @@
     persistProjects();
     const saveState = $('#saveState');
     if (saveState) saveState.innerHTML = '<span class="dot"></span> Saved';
+    if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(state.project);
   }
 
 
@@ -609,6 +623,209 @@
       state.canvas.renderAll();
       captureHistory();
     }, { crossOrigin: 'anonymous' });
+  }
+
+  const playingVideos = new Set();
+  let videoRenderFrame = 0;
+
+  function makeVideoElement(src) {
+    const video = document.createElement('video');
+    video.src = src;
+    video.preload = 'auto';
+    video.playsInline = true;
+    video.crossOrigin = 'anonymous';
+    return video;
+  }
+
+  function videoRenderLoop() {
+    if (!playingVideos.size) {
+      videoRenderFrame = 0;
+      return;
+    }
+    if (state.canvas) state.canvas.requestRenderAll();
+    videoRenderFrame = requestAnimationFrame(videoRenderLoop);
+  }
+
+  function attachVideoObject(obj) {
+    if (!obj || !obj.videoSrc || obj._video) return;
+    const video = obj._video = makeVideoElement(obj.videoSrc);
+    video.muted = !!obj.videoMuted;
+    video.volume = obj.videoVolume == null ? 1 : obj.videoVolume;
+    video.loop = obj.videoLoop !== false;
+    video.addEventListener('loadeddata', () => {
+      try { video.currentTime = obj.videoStart || 0; } catch (e) {}
+    });
+    video.addEventListener('seeked', () => {
+      if (obj.canvas) obj.canvas.requestRenderAll();
+    });
+    const baseRender = obj._renderFill;
+    obj._renderFill = function renderVideoFrame(ctx) {
+      const el = this._video;
+      if (el && el.readyState >= 2 && (!el.paused || el.currentTime > (this.videoStart || 0) + .05)) {
+        ctx.drawImage(el, -this.width / 2, -this.height / 2, this.width, this.height);
+      } else {
+        baseRender.call(this, ctx);
+      }
+    };
+    obj.objectCaching = false;
+  }
+
+  function pauseMediaObject(obj) {
+    if (!obj) return;
+    if (obj._video) obj._video.pause();
+    if (obj._audio) obj._audio.pause();
+    playingVideos.delete(obj);
+  }
+
+  function toggleVideoPlayback(obj, play) {
+    if (!obj || !obj.videoSrc) return;
+    attachVideoObject(obj);
+    const video = obj._video;
+    const shouldPlay = play === undefined ? video.paused : play;
+    if (shouldPlay) {
+      video.play().then(() => {
+        playingVideos.add(obj);
+        if (!videoRenderFrame) videoRenderFrame = requestAnimationFrame(videoRenderLoop);
+      }).catch(() => toast('Playback was blocked by the browser'));
+    } else {
+      video.pause();
+      playingVideos.delete(obj);
+      if (state.canvas) state.canvas.requestRenderAll();
+    }
+  }
+
+  function captureVideoPoster(video) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        reject(new Error('This video could not be loaded'));
+      };
+      const capture = () => {
+        if (settled) return;
+        try {
+          const scale = Math.min(1, 960 / (video.videoWidth || 960));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round((video.videoWidth || 960) * scale));
+          canvas.height = Math.max(1, Math.round((video.videoHeight || 540) * scale));
+          canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+          settled = true;
+          resolve(canvas.toDataURL('image/jpeg', .82));
+        } catch (error) {
+          fail();
+        }
+      };
+      video.addEventListener('error', fail, { once: true });
+      video.addEventListener('loadeddata', () => {
+        const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1;
+        const target = Math.min(1.5, duration / 4);
+        if (!target || Math.abs(video.currentTime - target) < .05) {
+          capture();
+          return;
+        }
+        video.addEventListener('seeked', capture, { once: true });
+        try { video.currentTime = target; } catch (error) { capture(); }
+      }, { once: true });
+      setTimeout(() => {
+        if (settled) return;
+        if (video.readyState >= 2) capture();
+        else fail();
+      }, 3500);
+    });
+  }
+
+  async function addVideo(src, name) {
+    if (!state.canvas || !state.project) return;
+    toast('Loading video…');
+    const video = makeVideoElement(src);
+    try {
+      const poster = await captureVideoPoster(video);
+      fabric.Image.fromURL(poster, img => {
+        const maxW = state.project.width * .72;
+        const maxH = state.project.height * .72;
+        const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+        const stackIndex = state.canvas.getObjects().filter(obj => obj.videoSrc).length % 4;
+        img.set({
+          left: state.project.width / 2 - img.width * scale / 2,
+          top: state.project.height / 2 - img.height * scale / 2 - 70 + stackIndex * 28,
+          scaleX: scale,
+          scaleY: scale,
+          cornerStyle: 'circle',
+          mediaKind: 'video',
+          videoSrc: src,
+          videoStart: 0,
+          videoMuted: false,
+          videoLoop: true,
+          videoVolume: 1,
+          credit: name || ''
+        });
+        attachVideoObject(img);
+        state.canvas.add(img);
+        state.canvas.setActiveObject(img);
+        state.canvas.renderAll();
+        captureHistory();
+        toast('Video added. Double-click it to play or pause.');
+      });
+    } catch (error) {
+      toast(error.message || 'This video could not be loaded');
+    }
+  }
+
+  function toggleAudioPlayback(obj) {
+    if (!obj || !obj.audioSrc) return;
+    if (!obj._audio) obj._audio = new Audio(obj.audioSrc);
+    const audio = obj._audio;
+    if (audio.paused) {
+      audio.play().then(() => toast(`Playing ${obj.audioName || 'audio'}`)).catch(() => toast('Playback was blocked by the browser'));
+    } else {
+      audio.pause();
+      toast('Audio paused');
+    }
+  }
+
+  function addAudio(src, name) {
+    if (!state.canvas || !state.project) return;
+    const width = Math.min(420, state.project.width * .52);
+    const height = 104;
+    const stackIndex = state.canvas.getObjects().filter(obj => obj.audioSrc).length % 4;
+    const safeNameText = (name || 'Audio track').slice(0, 34);
+    const group = new fabric.Group([
+      rect({ left: -width / 2, top: -height / 2, width, height, rx: 24, ry: 24, fill: '#171321' }),
+      circle({ left: -width / 2 + 22, top: -26, radius: 26, fill: '#e73462' }),
+      new fabric.Path('M0 0 L20 13 L0 26 Z', { left: -width / 2 + 40, top: -13, fill: '#ffffff' }),
+      textbox(safeNameText, { left: -width / 2 + 88, top: -31, width: width - 116, fontSize: 22, fill: '#ffffff', fontWeight: 750 }),
+      textbox('Double-click to play', { left: -width / 2 + 88, top: 2, width: width - 116, fontSize: 14, fill: '#bdb5d6', fontWeight: 500 })
+    ], {
+      left: state.project.width / 2 - width / 2,
+      top: state.project.height / 2 - height / 2 + 70 + stackIndex * 28,
+      mediaKind: 'audio',
+      audioSrc: src,
+      audioName: name || 'Audio track',
+      cornerStyle: 'circle'
+    });
+    state.canvas.add(group);
+    state.canvas.setActiveObject(group);
+    state.canvas.renderAll();
+    captureHistory();
+    toast('Audio added. Double-click it to play or pause.');
+  }
+
+  function mediaKindOf(upload) {
+    if (!upload || typeof upload.src !== 'string') return 'file';
+    if (upload.kind) return upload.kind;
+    if (upload.src.startsWith('data:video/')) return 'video';
+    if (upload.src.startsWith('data:audio/')) return 'audio';
+    if (upload.src.startsWith('data:image/')) return 'image';
+    return 'file';
+  }
+
+  function openUploadedMedia(upload) {
+    if (!upload) return;
+    const kind = mediaKindOf(upload);
+    if (kind === 'video') addVideo(upload.src, upload.name);
+    else if (kind === 'audio') addAudio(upload.src, upload.name);
+    else addPhoto(upload.src);
   }
 
   function fitText(text, x, y, w, size, color, weight, align, extra) {
@@ -840,7 +1057,7 @@
     cleanupHomeWaves();
     state.screen = 'home';
     document.title = 'Creative suite — Design anything';
-    const meaningfulProjects = state.projects.filter(p => (p.pages || []).some(pg => {
+    const meaningfulProjects = state.projects.filter(p => p._cloudNeedsHydration || p._cloudRevision || (p.pages || []).some(pg => {
       try { const data = typeof (pg.data || pg.json) === 'string' ? JSON.parse(pg.data || pg.json) : (pg.data || pg.json); return data && Array.isArray(data.objects) && data.objects.length; } catch { return false; }
     }));
     const recent = meaningfulProjects.slice(0, 8);
@@ -881,7 +1098,7 @@
           ${homeRailItem('more', 'More', false)}
           <div class="rail-spacer"></div>
           <button class="home-rail-item" data-action="nav-bell">${icon('bell')}<span>Alerts</span></button>
-          <button class="home-rail-item avatar-rail" data-action="nav-account"><span class="avatar">S</span><span>Profile</span></button>
+          <button class="home-rail-item avatar-rail" data-action="cloud-account"><span class="avatar cloud-avatar">S</span><span>Profile</span></button>
         </aside>
         <main class="home-canvas-shell">
           <div class="home-canvas-card">
@@ -1143,8 +1360,10 @@
         p.id = uid();
         p.title = (p.title || 'Imported design') + ' copy';
         p.modified = Date.now();
+        Object.keys(p).forEach(key => { if (key.startsWith('_cloud') || key === 'preview_path') delete p[key]; });
         state.projects.unshift(p);
         persistProjects();
+        if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(p);
         toast('Project imported');
         if (state.screen === 'home') renderHome();
       } catch (err) { toast('Could not import this project'); }
@@ -1157,6 +1376,11 @@
   function openEditor(projectId) {
     const project = state.projects.find(p => p.id === projectId) || state.project;
     if (!project) return;
+    if (window.SheshatCloud && window.SheshatCloud.prepareProject && project._cloudNeedsHydration) {
+      toast('Opening cloud design…');
+      window.SheshatCloud.prepareProject(project).then(() => openEditor(projectId)).catch(err => { console.error(err); toast('Could not open this cloud design'); });
+      return;
+    }
     state.project = project;
     state.screen = 'editor';
     state.currentPage = 0;
@@ -1182,8 +1406,8 @@
       </div>
       <input class="design-title-input" id="designTitle" value="${esc(state.project.title || 'Untitled design')}" aria-label="Design title">
       <div class="editor-top-actions">
-        <button class="topbar-pill" data-action="show-projects" title="Creative suite project">Creative suite</button>
-        <span class="avatar topbar-avatar">S</span>
+        <button class="topbar-pill cloud-sync-pill" data-action="cloud-account" title="Cloud sync">Local</button>
+        <button class="avatar topbar-avatar cloud-avatar" data-action="cloud-account" title="Cloud account" aria-label="Cloud account">S</button>
         <button class="editor-icon-btn" data-action="show-projects" title="Analytics" aria-label="Analytics">${icon('chart')}</button>
         <button class="editor-icon-btn" data-action="show-projects" title="Comments" aria-label="Comments">${icon('more')}</button>
         <button class="editor-present" data-action="present">Present</button>
@@ -1294,8 +1518,16 @@
     }
     window.__sheshatCanvas = state.canvas;
     state.canvas.on('object:added', captureHistory);
+    state.canvas.on('object:added', e => {
+      if (e.target && e.target.videoSrc) attachVideoObject(e.target);
+    });
     state.canvas.on('object:modified', captureHistory);
     state.canvas.on('object:removed', captureHistory);
+    state.canvas.on('object:removed', e => pauseMediaObject(e.target));
+    state.canvas.on('mouse:dblclick', e => {
+      if (e.target && e.target.videoSrc) toggleVideoPlayback(e.target);
+      else if (e.target && e.target.audioSrc) toggleAudioPlayback(e.target);
+    });
     state.canvas.on('selection:created', updateSelectionAndPanel);
     state.canvas.on('selection:updated', updateSelectionAndPanel);
     state.canvas.on('selection:cleared', updateSelectionAndPanel);
@@ -1319,7 +1551,7 @@
       applyTemplateById(id);
     } else {
       state.undoStack = [];
-      captureHistory();
+      captureHistory(true);
     }
     fitCanvasToViewport();
     updatePageThumbs();
@@ -1465,18 +1697,9 @@
     workspace.ondrop = e => {
       e.preventDefault();
       workspace.style.outline = '';
-      const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
+      const files = Array.from(e.dataTransfer.files || []).filter(f => /^(image|video|audio)\//.test(f.type));
       if (!files.length) return;
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.project.uploads = state.project.uploads || [];
-          state.project.uploads.unshift({ id: uid(), name: file.name, src: reader.result });
-          addPhoto(reader.result);
-          scheduleSave();
-        };
-        reader.readAsDataURL(file);
-      });
+      importMediaFiles(files);
     };
     const zoomSlider = $('.zoom-slider');
     if (zoomSlider) zoomSlider.oninput = e => {
@@ -1706,15 +1929,20 @@
     copy.title += ' copy';
     copy.modified = Date.now();
     copy.pages.forEach(p => p.id = uid());
+    Object.keys(copy).forEach(k => { if (k.startsWith('_cloud') || k === 'preview_path') delete copy[k]; });
     state.projects.unshift(copy);
     persistProjects();
+    if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(copy);
     toast('Copy created');
   }
 
   function deleteProject() {
-    if (!confirm('Delete this design?')) return;
-    state.projects = state.projects.filter(p => p.id !== state.project.id);
+    if (!confirm('Delete this design locally and from Sheshat Cloud?')) return;
+    const id = state.project.id;
+    closeModal();
+    state.projects = state.projects.filter(p => p.id !== id);
     persistProjects();
+    if (window.SheshatCloud && window.SheshatCloud.deleteProject) window.SheshatCloud.deleteProject(id).catch(() => toast('Deleted locally; cloud delete failed'));
     renderHome();
   }
 
@@ -2010,12 +2238,23 @@
     return `<div class="brand-split"><nav>${nav}</nav><div class="brand-content">${content}</div></div>`;
   }
 
+  function uploadPreviewHtml(upload) {
+    const kind = mediaKindOf(upload);
+    if (kind === 'video') {
+      return `<div class="upload-media-preview"><video src="${esc(upload.src)}" muted playsinline preload="metadata"></video><span>${icon('videoPlay')}</span></div>`;
+    }
+    if (kind === 'audio') {
+      return `<div class="upload-media-preview upload-media-preview-audio"><span>${icon('audio')}</span><small>AUDIO</small></div>`;
+    }
+    return `<img src="${esc(upload.src)}" style="width:100%;height:100%;object-fit:cover" alt="">`;
+  }
+
   function uploadsPanel() {
     const uploads = state.project.uploads || [];
     return `<div class="upload-actions-row"><button class="btn primary upload-files-exact" data-panel-action="upload-image">Upload files</button><button class="upload-more" data-panel-action="upload-options">${icon('more')}</button></div>
       <button class="record-yourself" data-panel-action="record-yourself">Record yourself</button>
-      ${uploads.length ? `<div class="panel-label">Your uploads</div><div class="panel-grid two">${uploads.map((u, i) => `<button class="panel-item image-item" data-panel-action="uploaded-image" data-index="${i}"><img src="${u.src}" style="width:100%;height:100%;object-fit:cover" alt=""><span class="item-caption">${esc(u.name || 'Upload')}</span></button>`).join('')}</div>` : `<div class="upload-hero-art">${uploadHeroArt()}</div>
-      <div class="upload-copy"><strong>Upload, store and organize</strong><p>Upload any file and organize them into folders for easy access when designing</p></div>
+      ${uploads.length ? `<div class="panel-label">Your uploads</div><div class="panel-grid two">${uploads.map((u, i) => `<button class="panel-item image-item upload-media-item" data-panel-action="uploaded-image" data-index="${i}" title="Add ${esc(mediaKindOf(u))} to canvas">${uploadPreviewHtml(u)}<span class="item-caption">${esc(u.name || 'Upload')}</span></button>`).join('')}</div>` : `<div class="upload-hero-art">${uploadHeroArt()}</div>
+      <div class="upload-copy"><strong>Upload, store and organize</strong><p>Upload images, videos and audio, then click them to place them in your design</p></div>
       <div class="upload-connect-box"><p>Drop content here or connect an app...</p><div class="upload-app-grid">${uploadAppIcons().map(x=>`<button data-panel-action="connect-upload-app" data-kind="${x[0]}" title="${x[0]}">${x[1]}</button>`).join('')}</div></div>`}`;
   }
 
@@ -2357,8 +2596,8 @@
       if (a === 'palette') applyPalette(palettes[+d.index]);
       if (a === 'font') applyFont(d.font);
       if (a === 'upload-image') $('#imageUploadInput').click();
-      if (a === 'upload-options') toast('Upload images, then click them to place on canvas');
-      if (a === 'record-yourself') toast('Recording is not stored in a static design; upload an image instead');
+      if (a === 'upload-options') toast('Upload images, videos or audio, then click them to place on canvas');
+      if (a === 'record-yourself') toast('Direct recording is not available here yet; upload a video file instead');
       if (a === 'connect-upload-app') toast(`${d.kind} import is represented by file upload`);
       if (a === 'apps-your' || a === 'apps-chip' || a === 'apps-collection') toast('Local app collection updated');
       if (a === 'app-present') startPresentation();
@@ -2366,7 +2605,7 @@
       if (a === 'app-effects') { state.activePanel = 'effects'; renderPanel(); }
       if (a === 'app-textures') { state.activePanel = 'background'; renderPanel(); }
       if (a === 'more-app') handleMoreApp(d.kind);
-      if (a === 'uploaded-image') addPhoto(state.project.uploads[+d.index].src);
+      if (a === 'uploaded-image') openUploadedMedia(state.project.uploads[+d.index]);
       if (a === 'toggle-draw') toggleDrawing();
       if (a === 'draw-preset') setDrawingPreset(d.color, +d.width);
       if (a === 'erase-drawings') eraseDrawings();
@@ -3129,7 +3368,7 @@
     state.undoStack = [];
     state.redoStack = [];
     restoreCanvas(state.project.pages[index].json, () => {
-      captureHistory();
+      captureHistory(true);
       updatePageThumbs();
     });
   }
@@ -3216,20 +3455,48 @@
   }
 
   /* ---------- Import, export, share ---------- */
-  $('#imageUploadInput').addEventListener('change', e => {
-    const files = Array.from(e.target.files || []);
-    if (!files.length || !state.project) return;
-    files.forEach(file => {
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => {
-        state.project.uploads = state.project.uploads || [];
-        state.project.uploads.unshift({ id: uid(), name: file.name, src: reader.result });
-        scheduleSave();
-        if (state.activePanel === 'uploads') renderPanel();
-        addPhoto(reader.result);
-      };
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || new Error('Could not read this file'));
       reader.readAsDataURL(file);
     });
+  }
+
+  async function importMediaFile(file) {
+    const kind = file.type.startsWith('video/') ? 'video' : file.type.startsWith('audio/') ? 'audio' : file.type.startsWith('image/') ? 'image' : '';
+    if (!kind) {
+      toast(`${file.name} is not an image, video or audio file`);
+      return;
+    }
+    const maxBytes = kind === 'video' ? 40_000_000 : kind === 'audio' ? 25_000_000 : 20_000_000;
+    if (file.size > maxBytes) {
+      toast(`${file.name} is too large. ${kind === 'video' ? 'Videos' : kind === 'audio' ? 'Audio files' : 'Images'} must be under ${Math.round(maxBytes / 1_000_000)} MB.`);
+      return;
+    }
+    try {
+      const src = await readFileAsDataUrl(file);
+      state.project.uploads = state.project.uploads || [];
+      state.project.uploads.unshift({ id: uid(), name: file.name, src, kind, mimeType: file.type, byteSize: file.size });
+      scheduleSave();
+      if (state.activePanel === 'uploads') renderPanel();
+      if (kind === 'video') await addVideo(src, file.name);
+      else if (kind === 'audio') addAudio(src, file.name);
+      else addPhoto(src);
+    } catch (error) {
+      console.warn(error);
+      toast(`Could not import ${file.name}`);
+    }
+  }
+
+  function importMediaFiles(files) {
+    if (!state.project) return;
+    Array.from(files || []).forEach(file => { void importMediaFile(file); });
+  }
+
+  $('#imageUploadInput').addEventListener('change', e => {
+    importMediaFiles(e.target.files);
     e.target.value = '';
   });
 
@@ -3267,7 +3534,9 @@
 
   function exportProjectFile() {
     saveProject(true);
-    const blob = new Blob([JSON.stringify(state.project, null, 2)], { type: 'application/json' });
+    const portable = JSON.parse(JSON.stringify(state.project));
+    Object.keys(portable).forEach(key => { if (key.startsWith('_cloud') || key === 'preview_path') delete portable[key]; });
+    const blob = new Blob([JSON.stringify(portable, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     download(`${safeName()}.sheshat`, url);
     setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -3328,18 +3597,29 @@
         ${shareAction('drive','Google Drive','uploads')}
         ${shareAction('all','See all','more')}
       </div>
-      <div class="panel-note share-local-note">Links open in this browser; export project files to move or share editable designs.</div>`, '');
+      <div class="panel-note share-local-note">Sign in to create a cloud link anyone can open. Without cloud sync, links open only in this browser.</div>`, '');
     $('#modalBackdrop').classList.add('share-backdrop');
     $('#copyShareLink').onclick = () => {
+      if (window.SheshatCloud && window.SheshatCloud.copyShareLink) {
+        window.SheshatCloud.copyShareLink(state.project).catch(err => { console.error(err); toast(err.message || 'Could not create a public link'); });
+        return;
+      }
       navigator.clipboard && navigator.clipboard.writeText(localUrl);
       toast('Link copied');
     };
-    $('#personalizeLink').onclick = () => toast('Local links already use the project URL');
+    $('#personalizeLink').onclick = () => toast('Cloud links can be copied after signing in');
     $$('#modalBackdrop [data-share-action]').forEach(btn => btn.onclick = () => {
       const a = btn.dataset.shareAction;
       if (a === 'download') exportImage('png');
       if (a === 'present' || a === 'record') { closeModal(); startPresentation(); if (a === 'record') toast('Presentation started; use your system screen recorder'); }
-      if (a === 'public') { navigator.clipboard && navigator.clipboard.writeText(localUrl); toast('Link copied'); }
+      if (a === 'public') {
+        if (window.SheshatCloud && window.SheshatCloud.copyShareLink) {
+          window.SheshatCloud.copyShareLink(state.project).catch(err => { console.error(err); toast(err.message || 'Could not create a public link'); });
+        } else {
+          navigator.clipboard && navigator.clipboard.writeText(localUrl);
+          toast('Link copied');
+        }
+      }
       if (a === 'website') exportSvg();
       if (a === 'powerpoint') exportPdfViaPrint();
       if (a === 'drive') exportProjectFile();
@@ -3472,12 +3752,24 @@
 
   /* ---------- Boot ---------- */
   function boot() {
-    loadStoredProjects();
-    const match = location.hash.match(/#project\/([^/]+)/);
-    if (match && state.projects.some(p => p.id === match[1])) openEditor(match[1]);
-    else renderHome();
+    const start = () => {
+      loadStoredProjects();
+      if (window.SheshatCloud && window.SheshatCloud.mergeCachedProjects) window.SheshatCloud.mergeCachedProjects(state);
+      const share = location.hash.match(/^#\/?share\/([^/]+)/);
+      if (share && window.SheshatCloud && window.SheshatCloud.renderShare) {
+        window.SheshatCloud.renderShare(share[1]);
+        return;
+      }
+      const match = location.hash.match(/#project\/([^/]+)/);
+      if (match && state.projects.some(p => p.id === match[1])) openEditor(match[1]);
+      else renderHome();
+    };
+    if (window.SheshatCloud && window.SheshatCloud.ready) window.SheshatCloud.ready.then(start, start);
+    else start();
   }
 
+  window.Sheshat = { state, toast, esc, showModal, closeModal, saveCurrentPageJson, renderHome };
   window.addEventListener('hashchange', boot);
+  document.dispatchEvent(new Event('sheshat:ready'));
   boot();
 })();

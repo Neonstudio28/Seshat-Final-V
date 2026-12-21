@@ -23,6 +23,7 @@ import {
   createWorkspaceId,
   generateReplacementFromModel,
   generateWorksheetFromModel,
+  listWorkspacesFromDatabase,
   loadWorkspaceFromDatabase,
   saveWorkspaceToDatabase,
   workspaceId,
@@ -291,6 +292,7 @@ const listeners = new Set<() => void>()
 let databaseSaveTimer = 0
 let stateRevision = 0
 let databaseOperation = Promise.resolve()
+let refreshWorksheetsOperation: Promise<Array<{ id: string; workspace: WorkspaceState }>> | null = null
 let activeGeneration: symbol | null = null
 
 const uid = (prefix: string) =>
@@ -473,7 +475,12 @@ export const workspaceActions = {
     if (!normalizedRemote) return state
     const localUpdated = new Date(state.modifiedAt).getTime()
     const remoteUpdated = new Date(normalizedRemote.modifiedAt).getTime()
-    if (localRecord && (!Number.isFinite(remoteUpdated) || remoteUpdated <= localUpdated)) return state
+    if (localRecord && (!Number.isFinite(remoteUpdated) || remoteUpdated <= localUpdated)) {
+      if (hasWorksheetContent(localRecord)) {
+        queueDatabaseOperation(() => saveWorkspaceToDatabase(localRecord, hydrationId))
+      }
+      return state
+    }
     state = normalizedRemote
     worksheetRecords[hydrationId] = normalizedRemote
     stateRevision += 1
@@ -494,18 +501,55 @@ export const workspaceActions = {
   },
 
   async refreshWorksheets() {
-    const knownRecords = Object.entries(worksheetRecords)
-    await Promise.all(knownRecords.map(async ([id, localWorkspace]) => {
-      const remote = normalizeStoredState(await loadWorkspaceFromDatabase(id))
-      if (!remote) return
-      const localUpdated = new Date(localWorkspace.modifiedAt).getTime()
-      const remoteUpdated = new Date(remote.modifiedAt).getTime()
-      if (Number.isFinite(remoteUpdated) && remoteUpdated > localUpdated) {
-        worksheetRecords[id] = remote
-      }
-    }))
-    writeStoredRecords(worksheetRecords)
-    return workspaceActions.listWorksheets()
+    if (refreshWorksheetsOperation) return refreshWorksheetsOperation
+    refreshWorksheetsOperation = (async () => {
+      const localSnapshots = { ...worksheetRecords }
+      const cloudRecords = await listWorkspacesFromDatabase()
+      const cloudIds = new Set<string>()
+      cloudRecords.forEach(({ id, workspace }) => {
+        const remote = normalizeStoredState(workspace)
+        if (!remote) return
+        cloudIds.add(id)
+        const localWorkspace = worksheetRecords[id]
+        const localUpdated = localWorkspace ? new Date(localWorkspace.modifiedAt).getTime() : 0
+        const remoteUpdated = new Date(remote.modifiedAt).getTime()
+        if (!localWorkspace || (Number.isFinite(remoteUpdated) && remoteUpdated > localUpdated)) {
+          worksheetRecords[id] = remote
+        }
+      })
+
+      await Promise.all(Object.entries(localSnapshots).map(async ([id, localWorkspace]) => {
+        if (cloudIds.has(id)) return
+        const remote = normalizeStoredState(await loadWorkspaceFromDatabase(id))
+        if (!remote) return
+        const localUpdated = new Date(localWorkspace.modifiedAt).getTime()
+        const remoteUpdated = new Date(remote.modifiedAt).getTime()
+        if (Number.isFinite(remoteUpdated) && remoteUpdated > localUpdated) {
+          worksheetRecords[id] = remote
+        }
+      }))
+
+      await Promise.all(Object.entries(localSnapshots).map(async ([id, localWorkspace]) => {
+        const candidate = worksheetRecords[id] || localWorkspace
+        if (!hasWorksheetContent(candidate)) return
+        const localUpdated = new Date(localWorkspace.modifiedAt).getTime()
+        const candidateUpdated = new Date(candidate.modifiedAt).getTime()
+        const remoteUpdated = candidate !== localWorkspace ? candidateUpdated : 0
+        if (!cloudIds.has(id) || localUpdated > remoteUpdated) {
+          await saveWorkspaceToDatabase(candidate, id)
+        }
+      }))
+
+      writeStoredRecords(worksheetRecords)
+      return workspaceActions.listWorksheets()
+    })().finally(() => {
+      refreshWorksheetsOperation = null
+    })
+    return refreshWorksheetsOperation
+  },
+
+  async syncCloudNow() {
+    return workspaceActions.refreshWorksheets()
   },
 
   createWorksheet() {
