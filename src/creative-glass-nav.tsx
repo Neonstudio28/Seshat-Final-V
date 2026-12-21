@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 
-import { GlassLayer } from './components/liquid-glass/glass-layer'
 import { GlassTabs } from './components/liquid-glass/glass-tabs'
 
 declare global {
@@ -25,8 +24,7 @@ function CreativeProductNav() {
   const [productView, setProductView] = useState<'classroom' | 'creative'>('creative')
 
   return (
-    <header className="creative-product-nav creative-product-nav--real-glass" data-glass-host="" aria-label="Sheshat products">
-      <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
+    <header className="creative-product-nav" aria-label="Sheshat products">
       <a className="creative-product-brand" href="/home" aria-label="Sheshat home">
         <img src="/sheshat-logo-transparent.webp" alt="Sheshat" />
       </a>
@@ -46,8 +44,7 @@ function CreativeProductNav() {
         className="creative-product-switch"
       />
       <div className="creative-product-actions">
-        <button className="creative-product-profile" data-glass-host="" type="button" data-action="nav-account" aria-label="Account" title="Account">
-          <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
+        <button className="creative-product-profile" type="button" data-action="nav-account" aria-label="Account" title="Account">
           {userIcon}
         </button>
       </div>
