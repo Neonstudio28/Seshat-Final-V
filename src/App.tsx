@@ -88,8 +88,6 @@ import {
 import {
   getSheshatAuthState,
   initializeSheshatAuth,
-  isSheshatAuth0Configured,
-  sendSheshatMagicLink,
   signInWithAuth0,
   signOutSheshat,
   subscribeSheshatAuth,
@@ -1443,56 +1441,19 @@ function HomeDashboard() {
   )
 }
 
-function WorkspaceSignIn() {
-  const cloudAuth = useSheshatAuth()
-  const [cloudEmail, setCloudEmail] = useState('')
-  const [cloudMessage, setCloudMessage] = useState('')
-  const [cloudBusy, setCloudBusy] = useState(false)
+function Auth0Redirect({ error }: { error: string }) {
+  const started = useRef(false)
+  const [failure, setFailure] = useState(error)
+  useEffect(() => {
+    if (started.current || failure) return
+    started.current = true
+    void signInWithAuth0().catch(() => setFailure('Could not open Sheshat sign-in.'))
+  }, [failure])
 
-  const sendCloudLink = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const email = cloudEmail.trim()
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setCloudMessage('Enter a valid email address.')
-      return
-    }
-    setCloudBusy(true)
-    setCloudMessage('Sending sign-in link…')
-    try {
-      const { error } = await sendSheshatMagicLink(email)
-      setCloudMessage(error ? error.message : 'Check your email for the Sheshat sign-in link.')
-    } catch (error) {
-      setCloudMessage(error instanceof Error ? error.message : 'Could not send the sign-in link.')
-    } finally {
-      setCloudBusy(false)
-    }
-  }
-
-  const signInAuth0 = () => {
-    setCloudBusy(true)
-    setCloudMessage('Opening Auth0…')
-    void signInWithAuth0()
-      .catch((error) => setCloudMessage(error instanceof Error ? error.message : 'Auth0 sign-in could not be started.'))
-      .finally(() => setCloudBusy(false))
-  }
-
-  return (
-    <main className="workspace-access">
-      <section className="glass-raised">
-        <a href="/">Sheshat</a>
-        <h1>Sign in to your workspace</h1>
-        <div className="home-cloud-signin-wrap">
-          {isSheshatAuth0Configured() && <button type="button" className="home-cloud-auth0" disabled={cloudBusy} onClick={signInAuth0}><span>{cloudBusy ? 'Working…' : 'Continue with Auth0'}</span><small>Shared Sheshat cloud sign-in</small></button>}
-          {isSheshatAuth0Configured() && <div className="home-cloud-divider" aria-hidden="true"><span>or</span></div>}
-          <form className="home-cloud-signin" onSubmit={sendCloudLink}>
-            <label><span>Email address</span><input type="email" value={cloudEmail} onChange={(event) => setCloudEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
-            <button type="submit" disabled={cloudBusy}><span>{cloudBusy ? 'Working…' : 'Email sign-in link'}</span><small>Uses the same Sheshat account as Creative</small></button>
-            {(cloudMessage || cloudAuth.error) && <p role="status">{cloudMessage || cloudAuth.error}</p>}
-          </form>
-        </div>
-      </section>
-    </main>
-  )
+  if (!failure) return null
+  return <main className="workspace-access">
+    <section role="alert"><p>{failure}</p><a href="/">Back to Sheshat</a></section>
+  </main>
 }
 
 function WorksheetLoader({ id, demo }: { id: string; demo: boolean }) {
@@ -1553,11 +1514,14 @@ function App() {
     return () => window.removeEventListener('popstate', handleRouteChange)
   }, [])
 
+  if (window.location.pathname === '/auth0/callback') {
+    return auth.error ? <Auth0Redirect error={auth.error} /> : null
+  }
   if (route.kind === 'marketing') return <MarketingPage page={route.page} />
-  if (auth.status === 'loading') return <main className="workspace-access" role="status">Checking sign-in…</main>
+  if (auth.status === 'loading') return null
   const params = new URLSearchParams(window.location.search)
   const demo = route.kind === 'workspace' && (params.get('demo') === '1' || params.get('recording') === '1')
-  if (!demo && (auth.status !== 'signed-in' || !auth.userId)) return <WorkspaceSignIn />
+  if (!demo && (auth.status !== 'signed-in' || !auth.userId)) return <Auth0Redirect error={auth.error} />
   if (route.kind === 'home') return <HomeDashboard key={auth.userId} />
   return <WorksheetLoader key={JSON.stringify([auth.userId, route.id, demo])} id={route.id} demo={demo} />
 }
