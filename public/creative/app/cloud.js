@@ -185,7 +185,7 @@
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true
+        detectSessionInUrl: window.location.pathname !== '/auth0/callback'
       }
     });
     return supabaseClient;

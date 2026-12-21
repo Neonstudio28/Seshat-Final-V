@@ -108,7 +108,8 @@
       console.warn('Auth0 silent token renewal failed', error);
     }
     const claims = await auth0Client.getIdTokenClaims();
-    return claims && claims.__raw || '';
+    if (claims && claims.__raw) return claims.__raw;
+    throw new Error('Missing Auth0 ID token. Sign in again.');
   }
 
   async function getUser() {
