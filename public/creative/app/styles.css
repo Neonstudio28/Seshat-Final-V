@@ -1330,7 +1330,6 @@ button{font-family:inherit}
 .home-hero h1 span{font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.32em;font-weight:500;color:#111;letter-spacing:-.05em}
 .hero-tabs{display:flex;align-items:center;gap:8px;margin-bottom:26px}
 .hero-tabs button{height:44px;padding:0 clamp(12px,2vw,22px);border-radius:999px;border:1px solid #d5dfd8;background:#fff;color:rgba(16,18,25,.7);font-size:clamp(14px,1.25vw,16px);font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.hero-tabs button.active{border-color:var(--sheshat-green);background:var(--sheshat-green);color:white}
 .hero-tabs .icon{width:18px;height:18px}
 .hero-search{width:min(860px,100%);height:56px;padding:0 20px;border-radius:14px;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.65);box-shadow:0 1px 2px rgba(15,16,21,.05),0 8px 24px rgba(88,28,135,.08);display:flex;align-items:center;gap:12px;backdrop-filter:blur(14px)}
 .hero-search .icon{width:22px;height:22px;color:#555d6d}
@@ -2275,9 +2274,10 @@ button.cloud-avatar {
 .hero-tabs.browsing #tabGlass { transform: translateX(calc(100% + 2px)); }
 @media (prefers-reduced-motion: no-preference) {
   #tabGlass { transition: transform .43s cubic-bezier(.22,1.18,.36,1); }
-  .template-library { animation: reveal-library .25s ease-out; }
+  .hero-tabs button { transition: color .2s ease, scale .2s ease; }
+  .hero-tabs button:active { scale: .96; }
 }
-@keyframes reveal-library { from { opacity: 0; transform: translateY(6px); } }
+
 .template-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
 .template-filters button {
   padding: 8px 14px;

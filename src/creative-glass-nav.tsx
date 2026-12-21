@@ -163,6 +163,10 @@ function mountCreativeGlassNav() {
   }
   root.render(<>
     <CreativeProductNav />
+    {tab?.parentElement && createPortal(
+      <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />,
+      tab.parentElement
+    )}
     {tab && createPortal(
       <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />,
       tab
