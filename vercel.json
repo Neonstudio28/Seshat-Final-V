@@ -51,7 +51,7 @@
       ]
     },
     {
-      "source": "/((?!sheshat-logo\\.png|sheshat-mark\\.png|auth0-login-background\\.jpg).*)",
+      "source": "/((?!sheshat-logo\\.png|sheshat-mark\\.png|sheshat-logo-transparent\\.webp|auth0-login-background\\.jpg).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
