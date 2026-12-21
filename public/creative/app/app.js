@@ -1103,7 +1103,7 @@
           <div class="home-canvas-card">
             <section class="home-hero">
               <div class="home-hero-waves" aria-hidden="true"></div>
-              <h1>What will you create today?</h1>
+              <h1>Hi there, nice to see ya!</h1>
               <nav class="hero-tabs" aria-label="Home sections">
                 <button class="active" data-action="nav-home">${icon('home')} Home</button>
                 <button data-action="show-templates">${icon('templates')} Templates</button>
