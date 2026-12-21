@@ -43,6 +43,7 @@
     undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
     redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
     crown: '<path d="m3 8 4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 21h14"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     play: '<path d="M8 5v14l11-7z"/>',
     present: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M10 20h4M12 16v4"/>',
     zoomin: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/>',
@@ -125,7 +126,8 @@
     { key: 'invitation', name: 'Invitation', size: '1080 × 1350 px', w: 1080, h: 1350, colors: ['#fff7ed', '#9a3412', '#fbbf24'] },
     { key: 'resume', name: 'Resume', size: '794 × 1123 px', w: 794, h: 1123, colors: ['#ffffff', '#334155', '#8b3dff'] },
     { key: 'doc', name: 'Doc', size: '794 × 1123 px', w: 794, h: 1123, colors: ['#ffffff', '#2563eb', '#dbeafe'] },
-    { key: 'whiteboard', name: 'Whiteboard', size: '1920 × 1080 px', w: 1920, h: 1080, colors: ['#ffffff', '#22c55e', '#f97316'] }
+    { key: 'whiteboard', name: 'Whiteboard', size: '1920 × 1080 px', w: 1920, h: 1080, colors: ['#ffffff', '#22c55e', '#f97316'] },
+    { key: 'custom', name: 'Custom size', size: 'Custom', w: 1080, h: 1080, colors: ['#111827', '#f43f5e', '#fbbf24'] }
   ];
 
   const palettes = [
@@ -313,6 +315,7 @@
   }
 
   let applyTemplateByIdAfterOpen = null;
+  let afterOpenAction = null;
 
   const MEDIA_SERIAL_PROPS = [
     'id', 'name', 'locked', 'selectable', 'isBackground',
@@ -1048,6 +1051,126 @@
   }
 
   /* ---------- Home ---------- */
+  const BRAND_KEY = 'sheshat.brandKits';
+  const ACTIVE_BRAND_KEY = 'sheshat.activeBrandKit';
+  let brandKits = null;
+  const homeState = {
+    projectQuery: '',
+    projectType: 'all',
+    projectSort: 'edited',
+    projectStarred: false,
+    dream: { prompt: '', format: 'presentation', vibe: 'bold', concept: null, seed: 0 }
+  };
+  const dreamVibes = [
+    { key: 'bold', name: 'Bold', palettes: [['#111827', '#f43f5e', '#fbbf24', '#fff7ed'], ['#0f172a', '#22d3ee', '#f472b6', '#f8fafc']], heading: 'Archivo Black', body: 'Inter', kickers: ['BIG NEWS', 'NEW DROP', 'DON’T MISS IT'], subs: ['Made to be noticed. Swap in your words and make it yours.', 'A bold concept ready for your headline, offer and call to action.'], ctas: ['Shop now', 'Learn more', 'Get started'] },
+    { key: 'minimal', name: 'Minimal', palettes: [['#f8fafc', '#111827', '#8b3dff', '#e2e8f0'], ['#ffffff', '#1e4239', '#cb9e4e', '#f4efe6']], heading: 'Inter', body: 'Inter', kickers: ['INTRODUCING', 'A NEW CHAPTER', 'LESS, BUT BETTER'], subs: ['Quiet confidence, clear hierarchy and plenty of breathing room.', 'A clean layout that lets one idea take centre stage.'], ctas: ['Explore', 'Read more', 'See details'] },
+    { key: 'elegant', name: 'Elegant', palettes: [['#1c1917', '#cb9e4e', '#f5f5dc', '#e7e5e4'], ['#3b0764', '#e9d5ff', '#fbcfe8', '#faf5ff']], heading: 'Playfair Display', body: 'Lato', kickers: ['YOU’RE INVITED', 'A SPECIAL EVENING', 'PRESENTING'], subs: ['Timeless type, warm accents and a refined sense of occasion.', 'An elegant concept for launches, events and signature moments.'], ctas: ['Reserve your seat', 'View invitation', 'Discover more'] },
+    { key: 'playful', name: 'Playful', palettes: [['#fff7ed', '#f97316', '#ec4899', '#8b5cf6'], ['#ecfeff', '#06b6d4', '#facc15', '#fb7185']], heading: 'Lobster', body: 'Montserrat', kickers: ['HELLO, SUNSHINE!', 'POP-UP TIME', 'FRESH & FUN'], subs: ['Bright colors, bouncy type and a healthy dose of fun.', 'A playful concept that feels friendly, lively and full of energy.'], ctas: ['Join the fun', 'Come say hi', 'Grab yours'] },
+    { key: 'fresh', name: 'Fresh', palettes: [['#052e16', '#22c55e', '#a3e635', '#f0fdf4'], ['#083344', '#06b6d4', '#a7f3d0', '#ecfeff']], heading: 'Montserrat', body: 'Open Sans', kickers: ['FRESH START', 'GROW MORE', 'NATURALLY BETTER'], subs: ['Clean, optimistic and grounded in growth.', 'A fresh concept for products, services and ideas that move forward.'], ctas: ['Start today', 'Learn more', 'Get growing'] },
+    { key: 'tech', name: 'Tech', palettes: [['#0f172a', '#38bdf8', '#a78bfa', '#eff6ff'], ['#09090b', '#22c55e', '#22d3ee', '#f4f4f5']], heading: 'Space Mono', body: 'Roboto', kickers: ['V2.0 IS HERE', 'BUILD BETTER', 'NEXT-GEN'], subs: ['Sharp grids, glowing accents and a future-facing tone.', 'A precise concept for launches, updates and technical stories.'], ctas: ['Try it now', 'See the specs', 'Join beta'] },
+    { key: 'warm', name: 'Warm', palettes: [['#431407', '#f97316', '#fde047', '#fff7ed'], ['#422006', '#d97706', '#fca5a5', '#fffbeb']], heading: 'DM Serif Display', body: 'Lato', kickers: ['COZY & WARM', 'MADE WITH CARE', 'SAVE THE DATE'], subs: ['Soft hues and inviting type, made for comfort and connection.', 'A warm concept for cafés, community events and seasonal offers.'], ctas: ['Book a table', 'Come on in', 'Save the date'] },
+    { key: 'dark', name: 'Dark', palettes: [['#0b1020', '#8b5cf6', '#22d3ee', '#f8fafc'], ['#111111', '#ef4444', '#facc15', '#fafafa']], heading: 'Bebas Neue', body: 'Inter', kickers: ['AFTER DARK', 'NIGHT ONLY', 'LIVE TONIGHT'], subs: ['Moody gradients, luminous accents and cinematic scale.', 'A dramatic concept for evenings, showcases and after-dark launches.'], ctas: ['Get tickets', 'See lineup', 'Enter'] }
+  ];
+
+  function normalizeHex(value, fallback) {
+    let hex = String(value || '').trim();
+    if (hex && !hex.startsWith('#')) hex = '#' + hex;
+    if (/^#[0-9a-f]{3}$/i.test(hex)) hex = '#' + hex.slice(1).split('').map(c => c + c).join('');
+    return /^#[0-9a-f]{6}$/i.test(hex) ? hex.toLowerCase() : fallback;
+  }
+  function mixHex(a, b, amount) {
+    const A = rgbHex(normalizeHex(a, '#111827'));
+    const B = rgbHex(normalizeHex(b, '#111827'));
+    const t = clamp(amount, 0, 1);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  }
+  function contrastInk(hex) {
+    try {
+      const [r, g, b] = rgbHex(normalizeHex(hex, '#111827'));
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111827' : '#ffffff';
+    } catch (e) { return '#ffffff'; }
+  }
+  function isTextObject(o) {
+    return !!o && (o.type === 'textbox' || o.type === 'text' || o.type === 'i-text');
+  }
+
+  function normalizeBrandKit(kit) {
+    const colors = (Array.isArray(kit && kit.colors) ? kit.colors : []).map(c => normalizeHex(c, null)).filter(Boolean).slice(0, 6);
+    const kitFonts = (Array.isArray(kit && kit.fonts) ? kit.fonts : []).filter(f => fonts.includes(f)).slice(0, 2);
+    return {
+      id: (kit && kit.id) || uid(),
+      name: String((kit && kit.name) || 'Brand kit').trim().slice(0, 60) || 'Brand kit',
+      colors: colors.length ? colors : palettes[0].slice(0, 4),
+      fonts: kitFonts.length ? [kitFonts[0], kitFonts[1] || kitFonts[0]] : ['Montserrat', 'Inter'],
+      logo: kit && typeof kit.logo === 'string' && kit.logo.startsWith('data:image/') ? kit.logo : null,
+      updated: (kit && kit.updated) || Date.now()
+    };
+  }
+  function loadBrandKits() {
+    if (!brandKits) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(BRAND_KEY) || '[]');
+        brandKits = Array.isArray(raw) ? raw.filter(k => k && Array.isArray(k.colors)).map(normalizeBrandKit) : [];
+      } catch (e) { brandKits = []; }
+    }
+    return brandKits;
+  }
+  function persistBrandKits() {
+    try {
+      localStorage.setItem(BRAND_KEY, JSON.stringify(loadBrandKits()));
+      return true;
+    } catch (e) {
+      console.warn(e);
+      toast('Browser storage is full — brand kits could not be saved');
+      return false;
+    }
+  }
+  function activeBrandKitId() { try { return localStorage.getItem(ACTIVE_BRAND_KEY) || ''; } catch (e) { return ''; } }
+  function setActiveBrandKit(id) { try { if (id) localStorage.setItem(ACTIVE_BRAND_KEY, id); else localStorage.removeItem(ACTIVE_BRAND_KEY); } catch (e) {} }
+  function findBrandKit(id) { return loadBrandKits().find(k => k.id === id) || null; }
+  function activeBrandKit() {
+    const kits = loadBrandKits();
+    return kits.find(k => k.id === activeBrandKitId()) || kits[0] || null;
+  }
+
+  function readBrandLogo(file, cb) {
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) { toast('Choose an image file for the logo'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 360;
+        const scale = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
+        canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        try { cb(canvas.toDataURL('image/png')); } catch (e) { toast('Could not read that image'); }
+      };
+      img.onerror = () => toast('Could not read that image');
+      img.src = reader.result;
+    };
+    reader.onerror = () => toast('Could not read that file');
+    reader.readAsDataURL(file);
+  }
+
+  function currentHomeView() {
+    const key = location.hash.replace(/^#\/?/, '');
+    if (key === 'templates' || key === 'projects' || key === 'brand' || key === 'dream-lab' || key === 'more') return key;
+    return 'home';
+  }
+  function navigateHome(hash) {
+    const target = hash || '#/';
+    if (location.hash === target || (!location.hash && target === '#/')) {
+      const card = $('.home-canvas-card');
+      if (card) card.scrollTop = 0;
+      return;
+    }
+    history.pushState(null, '', target);
+    renderHome();
+  }
+
   function cleanupHomeEffects() {
     window.unmountCreativeGlassNav?.();
     if (typeof state.cleanupSlicedWaves === 'function') state.cleanupSlicedWaves();
@@ -1056,49 +1179,44 @@
 
   function renderHome() {
     cleanupHomeEffects();
+    afterOpenAction = null;
     state.screen = 'home';
-    document.title = 'Creative suite — Design anything';
-    const meaningfulProjects = state.projects.filter(p => p._cloudNeedsHydration || p._cloudRevision || (p.pages || []).some(pg => {
-      try { const data = typeof (pg.data || pg.json) === 'string' ? JSON.parse(pg.data || pg.json) : (pg.data || pg.json); return data && Array.isArray(data.objects) && data.objects.length; } catch { return false; }
-    }));
-    const recent = meaningfulProjects.slice(0, 8);
-    const quick = [
-      ['card', 'Business Card', 'new-project'],
-      ['presentation', 'Presentation', 'new-project'],
-      ['instagram', 'Social media', 'new-project'],
-      ['youtube', 'Video', 'new-project'],
-      ['card', 'Print', 'new-project'],
-      ['doc', 'Doc', 'new-project'],
-      ['whiteboard', 'Whiteboard', 'new-project'],
-      ['doc', 'Sheet', 'new-project'],
-      ['custom', 'Code', 'custom-size'],
-      ['website', 'Website', 'custom-size'],
-      ['doc', 'Email', 'custom-size'],
-      ['custom', 'Magic Layers', 'custom-size'],
-      ['custom', 'Custom size', 'custom-size'],
-      ['uploads', 'Upload', 'import-project'],
-    ];
-    $('#app').innerHTML = `
-      <div class="home-shell canva-home">
-        <div id="creativeProductGlassNav"></div>
-        <div class="home-body">
-        <aside class="rail-shell" aria-label="Main navigation">
-          <div id="railGlass" data-glass-host aria-hidden="true"></div>
-          <div class="home-rail" data-glass-skip>
-            <div id="railIndicator" aria-hidden="true"></div>
-            <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
-            <span class="rail-create-label">Create</span>
-            <button class="home-rail-item ai" data-action="nav-magic">${maatMark()}<span>Ma'at</span></button>
-            ${homeRailItem('home', 'Home', true)}
-            ${homeRailItem('folder', 'Projects', false)}
-            ${homeRailItem('brand', 'Brand', false)}
-            ${homeRailItem('magic', 'Dream Lab', false)}
-            ${homeRailItem('more', 'More', false)}
-            <div class="rail-spacer"></div>
-          </div>
-        </aside>
-        <main class="home-canvas-shell">
-          <div class="home-canvas-card">
+    const view = currentHomeView();
+    state.homeView = view;
+    const isLibrary = view === 'home' || view === 'templates';
+    const titles = {
+      home: 'Creative suite — Design anything',
+      templates: 'Browse templates — Creative',
+      projects: 'Projects — Creative',
+      brand: 'Brand kits — Creative',
+      'dream-lab': 'Dream Lab — Creative',
+      more: 'More — Creative'
+    };
+    document.title = titles[view] || titles.home;
+    let recent = [];
+    let cardContent = '';
+    if (isLibrary) {
+      const meaningfulProjects = state.projects.filter(p => p._cloudNeedsHydration || p._cloudRevision || (p.pages || []).some(pg => {
+        try { const data = typeof (pg.data || pg.json) === 'string' ? JSON.parse(pg.data || pg.json) : (pg.data || pg.json); return data && Array.isArray(data.objects) && data.objects.length; } catch { return false; }
+      }));
+      recent = meaningfulProjects.slice(0, 8);
+      const quick = [
+        ['card', 'Business Card', 'new-project'],
+        ['presentation', 'Presentation', 'new-project'],
+        ['instagram', 'Social media', 'new-project'],
+        ['youtube', 'Video', 'new-project'],
+        ['card', 'Print', 'new-project'],
+        ['doc', 'Doc', 'new-project'],
+        ['whiteboard', 'Whiteboard', 'new-project'],
+        ['doc', 'Sheet', 'new-project'],
+        ['custom', 'Code', 'custom-size'],
+        ['website', 'Website', 'custom-size'],
+        ['doc', 'Email', 'custom-size'],
+        ['custom', 'Magic Layers', 'custom-size'],
+        ['custom', 'Custom size', 'custom-size'],
+        ['uploads', 'Upload', 'import-project'],
+      ];
+      cardContent = `
             <section class="home-hero">
               <div class="home-hero-waves" aria-hidden="true"></div>
               <h1>Hi there, nice to see ya!</h1>
@@ -1126,7 +1244,38 @@
                 <div class="home-section-head"><h2>Continue designing</h2><button data-action="show-projects">See all</button></div>
                 ${recent.length ? `<div class="recent-strip" id="homeRecentRow">${recent.map(projectCard).join('')}</div>` : `<div class="empty-inline">Create a design and it will appear here.</div>`}
               </section>
-            </div>
+            </div>`;
+    } else if (view === 'projects') {
+      cardContent = projectsViewHtml();
+    } else if (view === 'brand') {
+      cardContent = brandViewHtml();
+    } else if (view === 'dream-lab') {
+      cardContent = dreamLabViewHtml();
+    } else {
+      cardContent = moreViewHtml();
+    }
+    $('#app').innerHTML = `
+      <div class="home-shell canva-home home-view-${view}">
+        <div id="creativeProductGlassNav"></div>
+        <div class="home-body">
+        <aside class="rail-shell" aria-label="Main navigation">
+          <div id="railGlass" data-glass-host aria-hidden="true"></div>
+          <div class="home-rail" data-glass-skip>
+            <div id="railIndicator" aria-hidden="true"></div>
+            <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
+            <span class="rail-create-label">Create</span>
+            <button class="home-rail-item ai" data-action="nav-maat">${maatMark()}<span>Ma'at</span></button>
+            ${homeRailItem('home', 'Home', isLibrary, 'nav-home')}
+            ${homeRailItem('folder', 'Projects', view === 'projects', 'nav-projects')}
+            ${homeRailItem('brand', 'Brand', view === 'brand', 'nav-brand')}
+            ${homeRailItem('magic', 'Dream Lab', view === 'dream-lab', 'nav-dream-lab')}
+            ${homeRailItem('more', 'More', view === 'more', 'nav-more')}
+            <div class="rail-spacer"></div>
+          </div>
+        </aside>
+        <main class="home-canvas-shell">
+          <div class="home-canvas-card${isLibrary ? '' : ' home-view-card'}">
+            ${cardContent}
           </div>
         </main>
         </div>
@@ -1154,9 +1303,9 @@
     requestAnimationFrame(() => document.documentElement.classList.add('m-enter-done'));
   }
 
-  function homeRailItem(ic,label,active) {
-    const action = {home:'nav-home',folder:'nav-projects',templates:'nav-templates',brand:'nav-brand',card:'nav-print',magic:'nav-magic',more:'nav-more'}[ic] || 'nav-more';
-    return `<button class="home-rail-item ${active?'active':''}" data-action="${action}">${icon(ic)}<span>${label}</span></button>`;
+  function homeRailItem(ic,label,active,action) {
+    const act = action || {home:'nav-home',folder:'nav-projects',templates:'nav-templates',brand:'nav-brand',card:'nav-print',magic:'nav-dream-lab',more:'nav-more'}[ic] || 'nav-more';
+    return `<button class="home-rail-item ${active?'active':''}" data-action="${act}"${active?' aria-current="page"':''}>${icon(ic)}<span>${label}</span></button>`;
   }
 
   function quickIcon(label) {
@@ -1201,6 +1350,677 @@
     </button>`;
   }
 
+  /* ---------- Projects view ---------- */
+  function filteredProjects() {
+    const q = homeState.projectQuery.trim().toLowerCase();
+    let list = state.projects.slice();
+    if (homeState.projectStarred) list = list.filter(p => p.starred);
+    if (homeState.projectType !== 'all') list = list.filter(p => (p.type || 'presentation') === homeState.projectType);
+    if (q) list = list.filter(p => `${p.title || ''} ${getType(p.type).name} ${p.type || ''}`.toLowerCase().includes(q));
+    const sort = homeState.projectSort;
+    list.sort((a, b) => {
+      if (sort === 'name') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
+      if (sort === 'created') return (b.created || 0) - (a.created || 0);
+      if (sort === 'oldest') return (a.modified || 0) - (b.modified || 0);
+      return (b.modified || 0) - (a.modified || 0);
+    });
+    return list;
+  }
+
+  function projectTile(p) {
+    const type = getType(p.type);
+    const thumb = p.preview ? `<img src="${p.preview}" alt="" style="width:100%;height:100%;object-fit:cover">` : makeArt(type.colors, p.title || 'Design', 1);
+    const edited = new Date(p.modified || p.created || Date.now());
+    const title = p.title || 'Untitled design';
+    const size = `${p.width || type.w} × ${p.height || type.h} px`;
+    return `<article class="project-tile" data-project-id="${p.id}">
+      <button class="project-tile-open" data-action="open-project" data-id="${p.id}" aria-label="Open ${esc(title)}">
+        <span class="project-tile-thumb">${thumb}<span class="card-badge">${esc(type.name)}</span></span>
+      </button>
+      <div class="project-tile-info">
+        <div class="project-tile-text"><strong title="${esc(title)}">${esc(title)}</strong><small>Edited ${edited.toLocaleDateString()} · ${esc(size)}</small></div>
+        <div class="project-tile-actions">
+          <button class="tile-icon-btn${p.starred ? ' is-on' : ''}" data-action="star-project" data-id="${p.id}" aria-pressed="${p.starred ? 'true' : 'false'}" aria-label="${p.starred ? 'Unstar' : 'Star'} ${esc(title)}" title="${p.starred ? 'Unstar' : 'Star'}">${icon('star')}</button>
+          <button class="tile-icon-btn" data-action="duplicate-project" data-id="${p.id}" aria-label="Duplicate ${esc(title)}" title="Duplicate">${icon('duplicate')}</button>
+          <button class="tile-icon-btn" data-action="rename-project" data-id="${p.id}" aria-label="Rename ${esc(title)}" title="Rename">${icon('draw')}</button>
+          <button class="tile-icon-btn danger" data-action="delete-project" data-id="${p.id}" aria-label="Delete ${esc(title)}" title="Delete">${icon('trash')}</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function projectsGridHtml() {
+    const list = filteredProjects();
+    if (!list.length) {
+      if (!state.projects.length) {
+        return `<div class="home-empty"><span class="home-empty-icon">${icon('folder')}</span><h3>No designs yet</h3><p>Start from a template, pick a format from Home, or open Dream Lab to turn an idea into a design.</p><div class="home-empty-actions"><button class="btn primary" data-action="nav-templates">${icon('templates')} Browse templates</button><button class="btn outline" data-action="nav-dream-lab">${icon('magic')} Open Dream Lab</button></div></div>`;
+      }
+      return `<div class="home-empty"><span class="home-empty-icon">${icon('search')}</span><h3>No matching designs</h3><p>Try a different search, type or sort.</p><button class="btn outline" data-action="projects-clear-filters">Clear filters</button></div>`;
+    }
+    return `<div class="projects-grid">${list.map(projectTile).join('')}</div>`;
+  }
+
+  function renderProjectsGrid() {
+    const region = $('#projectsRegion');
+    if (!region) return;
+    region.innerHTML = projectsGridHtml();
+    const total = state.projects.length;
+    const shown = filteredProjects().length;
+    const count = $('#projectsCount');
+    if (count) count.textContent = shown === total ? `${total} design${total === 1 ? '' : 's'}` : `${shown} of ${total} design${total === 1 ? '' : 's'}`;
+    const clear = $('#projectsClear');
+    if (clear) clear.hidden = !(homeState.projectQuery || homeState.projectType !== 'all' || homeState.projectStarred);
+  }
+
+  function projectsViewHtml() {
+    const total = state.projects.length;
+    const types = ['<option value="all">All types</option>'].concat(designTypes.map(t => `<option value="${t.key}"${homeState.projectType === t.key ? ' selected' : ''}>${esc(t.name)}</option>`)).join('');
+    const sort = [['edited', 'Last edited'], ['created', 'Newest first'], ['name', 'Name A–Z'], ['oldest', 'Oldest first']]
+      .map(([value, label]) => `<option value="${value}"${homeState.projectSort === value ? ' selected' : ''}>${label}</option>`).join('');
+    const hasFilters = !!(homeState.projectQuery || homeState.projectType !== 'all' || homeState.projectStarred);
+    return `<section class="home-view projects-view" aria-labelledby="projectsViewTitle">
+      <header class="home-view-head">
+        <div>
+          <p class="home-view-kicker">Library</p>
+          <h1 id="projectsViewTitle">Projects</h1>
+          <p class="home-view-sub"><span id="projectsCount">${total} design${total === 1 ? '' : 's'}</span> · saved on this device and synced to Sheshat Cloud when you sign in.</p>
+        </div>
+        <div class="home-view-actions">
+          <button class="btn outline" data-action="import-project">${icon('uploads')} Import</button>
+          <button class="btn primary" data-action="new-project" data-type="presentation">${icon('plus')} New design</button>
+        </div>
+      </header>
+      <div class="view-toolbar">
+        <label class="view-search">${icon('search')}<input id="projectsSearch" type="search" spellcheck="false" placeholder="Search projects" aria-label="Search projects" value="${esc(homeState.projectQuery)}"></label>
+        <label class="view-select"><span>Type</span><select id="projectsType" aria-label="Filter projects by type">${types}</select></label>
+        <label class="view-select"><span>Sort</span><select id="projectsSort" aria-label="Sort projects">${sort}</select></label>
+        <button class="view-toggle${homeState.projectStarred ? ' is-on' : ''}" id="projectsStarred" data-action="projects-toggle-starred" aria-pressed="${homeState.projectStarred}">${icon('star')} Starred</button>
+        <button class="view-clear" id="projectsClear" data-action="projects-clear-filters"${hasFilters ? '' : ' hidden'}>Clear</button>
+      </div>
+      <div id="projectsRegion">${projectsGridHtml()}</div>
+    </section>`;
+  }
+
+  function duplicateProjectById(id) {
+    const source = state.projects.find(p => p.id === id);
+    if (!source) return;
+    if (source._cloudNeedsHydration && window.SheshatCloud && window.SheshatCloud.prepareProject) {
+      toast('Preparing cloud design…');
+      window.SheshatCloud.prepareProject(source).then(() => duplicateProjectById(id)).catch(err => { console.error(err); toast('Could not duplicate this cloud design'); });
+      return;
+    }
+    const copy = JSON.parse(JSON.stringify(source));
+    copy.id = uid();
+    copy.title = (copy.title || 'Untitled design') + ' copy';
+    copy.created = Date.now();
+    copy.modified = Date.now();
+    copy.pages = (copy.pages || []).map(pg => ({ ...pg, id: uid() }));
+    Object.keys(copy).forEach(key => { if (key.startsWith('_cloud') || key === 'preview_path') delete copy[key]; });
+    state.projects.unshift(copy);
+    persistProjects();
+    if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(copy);
+    toast('Copy created');
+    if (state.homeView === 'projects') renderProjectsGrid(); else renderHome();
+  }
+
+  function renameProjectById(id) {
+    const project = state.projects.find(p => p.id === id);
+    if (!project) return;
+    const next = prompt('Rename design', project.title || 'Untitled design');
+    if (next == null) return;
+    const title = next.trim().slice(0, 120) || 'Untitled design';
+    if (title === project.title) return;
+    project.title = title;
+    project.modified = Date.now();
+    persistProjects();
+    if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(project);
+    toast('Design renamed');
+    if (state.homeView === 'projects') renderProjectsGrid(); else renderHome();
+  }
+
+  function deleteProjectById(id) {
+    const project = state.projects.find(p => p.id === id);
+    if (!project) return;
+    if (!confirm(`Delete “${project.title || 'Untitled design'}” from this device and Sheshat Cloud?`)) return;
+    state.projects = state.projects.filter(p => p.id !== id);
+    if (state.project && state.project.id === id) state.project = null;
+    persistProjects();
+    if (window.SheshatCloud && window.SheshatCloud.deleteProject) window.SheshatCloud.deleteProject(id).catch(() => toast('Deleted locally; cloud delete failed'));
+    toast('Design deleted');
+    if (state.homeView === 'projects') renderProjectsGrid(); else renderHome();
+  }
+
+  /* ---------- Brand view ---------- */
+  function brandKitsHtml() {
+    const kits = loadBrandKits();
+    const active = activeBrandKit();
+    if (!kits.length) {
+      return `<div class="home-empty brand-empty">
+        <div class="brand-empty-art" aria-hidden="true"><span style="background:#1e4239"></span><span style="background:#cb9e4e"></span><span style="background:#f4efe6"></span><span style="background:#111827"></span></div>
+        <h3>Create your first brand kit</h3>
+        <p>Save your colors, fonts and logo once, then apply them to any design in a click — or start a new design already styled to match.</p>
+        <div class="home-empty-actions"><button class="btn primary" data-action="brand-new-kit">${icon('plus')} New brand kit</button><button class="btn outline" data-action="nav-templates">${icon('templates')} Browse templates</button></div>
+      </div>`;
+    }
+    return `<div class="brand-kits-grid">${kits.map(kit => {
+      const isActive = !!active && active.id === kit.id;
+      const [heading = 'Inter', body = heading] = kit.fonts;
+      const primary = kit.colors[0] || '#1e4239';
+      const monogram = (kit.name || 'S').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'S';
+      return `<article class="brand-kit-card${isActive ? ' is-active' : ''}">
+        <div class="brand-kit-art" style="background:${primary};color:${contrastInk(primary)}">
+          <span class="brand-kit-swatches">${kit.colors.map(c => `<i style="background:${c}"></i>`).join('')}</span>
+          ${kit.logo ? `<img src="${esc(kit.logo)}" alt="${esc(kit.name)} logo">` : `<span class="brand-kit-monogram" style="font-family:'${heading}'">${esc(monogram)}</span>`}
+          <span class="brand-kit-name-preview" style="font-family:'${heading}'">${esc(kit.name)}</span>
+        </div>
+        <div class="brand-kit-meta">
+          <div class="brand-kit-title"><strong>${esc(kit.name)}</strong>${isActive ? '<span class="kit-badge">Active</span>' : ''}</div>
+          <div class="brand-kit-fonts"><span style="font-family:'${heading}'">${esc(heading)}</span><span style="font-family:'${body}'">${esc(body)}</span><small>${kit.colors.length} colors${kit.logo ? ' · logo' : ''}</small></div>
+          <div class="brand-kit-actions">
+            <button class="btn primary small" data-action="brand-use-kit" data-id="${kit.id}">Use in new design</button>
+            <button class="btn outline small" data-action="brand-edit-kit" data-id="${kit.id}">Edit</button>
+            ${isActive ? '' : `<button class="btn ghost small" data-action="brand-activate" data-id="${kit.id}">Set active</button>`}
+            <button class="icon-btn danger" data-action="brand-delete-kit" data-id="${kit.id}" aria-label="Delete ${esc(kit.name)}" title="Delete">${icon('trash')}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('')}</div>`;
+  }
+
+  function brandViewHtml() {
+    return `<section class="home-view brand-view" aria-labelledby="brandViewTitle">
+      <header class="home-view-head">
+        <div>
+          <p class="home-view-kicker">Brand</p>
+          <h1 id="brandViewTitle">Brand kits</h1>
+          <p class="home-view-sub">Keep your colors, fonts and logo in one place, then start a new design that already looks like you.</p>
+        </div>
+        <div class="home-view-actions">
+          <button class="btn primary" data-action="brand-new-kit">${icon('plus')} New brand kit</button>
+        </div>
+      </header>
+      <div id="brandKitsRegion">${brandKitsHtml()}</div>
+    </section>`;
+  }
+
+  function openBrandKitModal(kitId) {
+    const existing = kitId ? findBrandKit(kitId) : null;
+    const draft = existing ? JSON.parse(JSON.stringify(existing)) : {
+      id: uid(), name: '', colors: palettes[0].slice(0, 4), fonts: ['Montserrat', 'Inter'], logo: null, updated: Date.now()
+    };
+    const fontOptions = selected => fonts.map(f => `<option value="${f}"${f === selected ? ' selected' : ''}>${f}</option>`).join('');
+    showModal(existing ? 'Edit brand kit' : 'New brand kit', `
+      <div class="kit-form">
+        <label class="kit-field"><span>Kit name</span><input id="brandKitName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Sheshat Studio" value="${esc(draft.name)}"></label>
+        <div class="kit-field"><span>Colors <button type="button" class="kit-link-btn" id="brandAddColor">+ Add color</button></span><div id="brandColorList" class="kit-color-list"></div></div>
+        <div class="kit-field kit-two">
+          <label><span>Heading font</span><select id="brandFont1">${fontOptions(draft.fonts[0] || 'Montserrat')}</select></label>
+          <label><span>Body font</span><select id="brandFont2">${fontOptions(draft.fonts[1] || 'Inter')}</select></label>
+        </div>
+        <div class="kit-field"><span>Logo <small>optional · PNG, JPG or SVG</small></span><div id="brandLogoField" class="kit-logo-field"></div><input id="brandLogoInput" type="file" accept="image/*" hidden></div>
+      </div>`, `<button class="btn secondary" data-close-modal>Cancel</button><button class="btn primary" id="saveBrandKit">${existing ? 'Save changes' : 'Create brand kit'}</button>`);
+    const colorList = $('#brandColorList');
+    const logoField = $('#brandLogoField');
+    const renderColors = () => {
+      colorList.innerHTML = draft.colors.map((color, i) => {
+        const hex = normalizeHex(color, '#111827');
+        return `<div class="kit-color-row">
+          <input type="color" value="${hex}" data-color-input="${i}" aria-label="Brand color ${i + 1}">
+          <input type="text" class="kit-hex" value="${hex}" data-hex-input="${i}" maxlength="7" spellcheck="false" aria-label="Hex value for color ${i + 1}">
+          <button type="button" class="kit-remove-color" data-remove-color="${i}" aria-label="Remove color ${i + 1}"${draft.colors.length <= 1 ? ' disabled' : ''}>${icon('close')}</button>
+        </div>`;
+      }).join('');
+      $('#brandAddColor').disabled = draft.colors.length >= 6;
+    };
+    const renderLogo = () => {
+      logoField.innerHTML = draft.logo
+        ? `<div class="kit-logo-preview"><img src="${esc(draft.logo)}" alt="Brand logo preview"><button type="button" class="btn outline small" id="brandLogoPick">Replace</button><button type="button" class="btn ghost small" id="brandLogoRemove">Remove</button></div>`
+        : `<button type="button" class="btn outline small" id="brandLogoPick">${icon('uploads')} Upload logo</button>`;
+      $('#brandLogoPick').onclick = () => $('#brandLogoInput').click();
+      const remove = $('#brandLogoRemove');
+      if (remove) remove.onclick = () => { draft.logo = null; renderLogo(); };
+    };
+    colorList.oninput = e => {
+      const colorIdx = e.target.dataset.colorInput;
+      const hexIdx = e.target.dataset.hexInput;
+      if (colorIdx != null) {
+        const i = +colorIdx;
+        draft.colors[i] = e.target.value;
+        const hex = colorList.querySelector(`[data-hex-input="${i}"]`);
+        if (hex) hex.value = e.target.value;
+      } else if (hexIdx != null) {
+        const value = normalizeHex(e.target.value, null);
+        if (value) {
+          const i = +hexIdx;
+          draft.colors[i] = value;
+          const picker = colorList.querySelector(`[data-color-input="${i}"]`);
+          if (picker) picker.value = value;
+        }
+      }
+    };
+    colorList.onclick = e => {
+      const remove = e.target.closest('[data-remove-color]');
+      if (!remove || draft.colors.length <= 1) return;
+      draft.colors.splice(+remove.dataset.removeColor, 1);
+      renderColors();
+    };
+    $('#brandAddColor').onclick = () => {
+      if (draft.colors.length >= 6) return;
+      const suggestions = ['#1e4239', '#cb9e4e', '#f4efe6', '#111827', '#f97316', '#38bdf8'];
+      draft.colors.push(suggestions.find(c => !draft.colors.includes(c)) || '#ffffff');
+      renderColors();
+    };
+    $('#brandLogoInput').onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      readBrandLogo(file, dataUrl => { draft.logo = dataUrl; renderLogo(); });
+    };
+    renderColors();
+    renderLogo();
+    $('#saveBrandKit').onclick = () => {
+      colorList.querySelectorAll('[data-color-input]').forEach(input => { draft.colors[+input.dataset.colorInput] = input.value; });
+      const name = $('#brandKitName').value.trim();
+      if (!name) { toast('Give your brand kit a name'); $('#brandKitName').focus(); return; }
+      draft.name = name;
+      draft.fonts = [$('#brandFont1').value, $('#brandFont2').value];
+      draft.updated = Date.now();
+      const normalized = normalizeBrandKit(draft);
+      const kits = loadBrandKits();
+      const at = kits.findIndex(k => k.id === normalized.id);
+      if (at >= 0) kits[at] = normalized; else kits.unshift(normalized);
+      if (!persistBrandKits()) return;
+      const currentActive = activeBrandKit();
+      if (!activeBrandKitId() || (existing && currentActive && currentActive.id === normalized.id)) setActiveBrandKit(normalized.id);
+      closeModal();
+      if (state.screen === 'home') {
+        renderHome();
+      } else if (state.activePanel === 'brand') {
+        renderPanel();
+      }
+      toast(existing ? 'Brand kit updated' : 'Brand kit created');
+    };
+  }
+
+  function applyBrandStarter(kit) {
+    if (!state.canvas || !state.project) return;
+    const projectId = state.project.id;
+    const w = state.project.width;
+    const h = state.project.height;
+    const colors = kit.colors.length ? kit.colors : palettes[0];
+    const primary = colors[0];
+    const secondary = colors[1] || primary;
+    const accent = colors[2] || secondary;
+    const ink = contrastInk(primary);
+    const subInk = rgba(ink, .8);
+    const heading = kit.fonts[0] || 'Inter';
+    const body = kit.fonts[1] || heading;
+    const small = Math.min(w, h);
+    state.suppressHistory = true;
+    state.canvas.backgroundColor = '#ffffff';
+    state.canvas.setBackgroundImage(gradientRect(w, h, [primary, mixHex(primary, secondary, .45), mixHex(primary, accent, .8)]), state.canvas.renderAll.bind(state.canvas));
+    state.canvas.add(circle({ left: w * .74, top: -h * .14, radius: small * .26, fill: rgba(accent, .34) }));
+    state.canvas.add(circle({ left: -w * .06, top: h * .74, radius: small * .18, fill: rgba(ink, .1) }));
+    state.canvas.add(rect({ left: w * .07, top: h * .13, width: w * .06, height: h * .014, rx: 999, ry: 999, fill: accent }));
+    state.canvas.add(fitText('YOUR BRAND', w * .07, h * .47, w * .4, Math.max(16, small * .022), subInk, 700, 'left', { fontFamily: body, charSpacing: 140 }));
+    state.canvas.add(fitText('Your brand headline', w * .07, h * .2, w * .74, small * .095, ink, 850, 'left', { fontFamily: heading }));
+    state.canvas.add(fitText('Add your tagline, campaign message or offer here. Every color and font in this design comes from your brand kit.', w * .07, h * .55, w * .46, Math.max(20, small * .028), subInk, 500, 'left', { fontFamily: body, lineHeight: 1.35 }));
+    colors.slice(0, 5).forEach((color, i) => {
+      state.canvas.add(rect({ left: w * .07 + i * (w * .072), top: h * .79, width: w * .058, height: w * .058, rx: 18, ry: 18, fill: color, stroke: rgba(ink, .25), strokeWidth: 2 }));
+    });
+    state.canvas.add(fitText(`${heading} · ${body}`, w * .07, h * .9, w * .4, Math.max(16, small * .02), subInk, 600, 'left', { fontFamily: body, charSpacing: 60 }));
+    state.suppressHistory = false;
+    state.canvas.discardActiveObject();
+    state.canvas.renderAll();
+    if (kit.logo) {
+      fabric.Image.fromURL(kit.logo, img => {
+        if (!state.canvas || !state.project || state.project.id !== projectId) return;
+        const scale = Math.min((w * .22) / img.width, (h * .1) / img.height, 1);
+        img.set({ left: w * .07, top: h * .06, scaleX: scale, scaleY: scale, cornerStyle: 'circle' });
+        state.canvas.add(img);
+        state.canvas.renderAll();
+        captureHistory();
+      });
+    }
+    state.undoStack = [];
+    state.redoStack = [];
+    captureHistory();
+    updatePageThumbs();
+    toast(`${kit.name} applied`);
+  }
+
+  function brandUseKit(kitId) {
+    const kit = findBrandKit(kitId);
+    if (!kit) { toast('Brand kit not found'); return; }
+    setActiveBrandKit(kit.id);
+    const type = getType('presentation');
+    const project = {
+      id: uid(), title: `${kit.name} design`, type: type.key, width: type.w, height: type.h,
+      created: Date.now(), modified: Date.now(), pages: [{ id: uid(), json: null }], uploads: [], preview: ''
+    };
+    state.projects.unshift(project);
+    state.project = project;
+    afterOpenAction = () => applyBrandStarter(kit);
+    persistProjects();
+    openEditor(project.id);
+  }
+
+  /* ---------- Dream Lab view ---------- */
+  function dreamVibe() {
+    return dreamVibes.find(v => v.key === homeState.dream.vibe) || dreamVibes[0];
+  }
+
+  function dreamHeadline(prompt) {
+    const cleaned = String(prompt || '').replace(/\s+/g, ' ').trim();
+    const words = cleaned.split(' ').filter(Boolean).slice(0, 5);
+    const weakEnd = /^(a|an|the|for|and|or|of|to|in|on|at|with|our|your|my|by|from)$/i;
+    while (words.length > 1 && weakEnd.test(words[words.length - 1])) words.pop();
+    const trimmed = words.join(' ');
+    const short = trimmed.length > 34 ? trimmed.slice(0, 33).replace(/\s+\S*$/, '') + '…' : trimmed;
+    return short.replace(/\b\w/g, c => c.toUpperCase()) || 'Your Big Idea';
+  }
+
+  function dreamProjectTitle(prompt) {
+    const cleaned = String(prompt || '').replace(/\s+/g, ' ').trim();
+    const title = cleaned.length > 60 ? cleaned.slice(0, 57).replace(/\s+\S*$/, '') + '…' : cleaned;
+    return title ? title[0].toUpperCase() + title.slice(1) : 'Dream Lab design';
+  }
+
+  function makeDreamConcept(bump) {
+    const d = homeState.dream;
+    const prompt = d.prompt.trim();
+    if (!prompt) return null;
+    const vibe = dreamVibe();
+    if (bump) d.seed += 1;
+    const format = getType(d.format);
+    const h = Math.abs(hashCode(prompt.toLowerCase()));
+    const colors = vibe.palettes[(h + d.seed * 5) % vibe.palettes.length];
+    return {
+      prompt,
+      headline: dreamHeadline(prompt),
+      kicker: vibe.kickers[(h + d.seed) % vibe.kickers.length],
+      subline: vibe.subs[(h + d.seed * 2) % vibe.subs.length],
+      cta: vibe.ctas[(h + d.seed * 3) % vibe.ctas.length],
+      formatKey: format.key,
+      formatName: format.name,
+      width: format.w,
+      height: format.h,
+      colors: colors.slice(),
+      heading: vibe.heading,
+      body: vibe.body,
+      vibe: vibe.key,
+      vibeName: vibe.name,
+      variant: (h + d.seed) % 3,
+      seed: d.seed + 1
+    };
+  }
+
+  function dreamPreviewHtml() {
+    const c = homeState.dream.concept;
+    if (!c) {
+      return `<div class="dream-empty">
+        <span class="dream-empty-mark">${icon('magic')}</span>
+        <h3>Your concept will appear here</h3>
+        <p>Describe what you want to make, choose a format and a vibe, then press <strong>Generate concept</strong>. Everything happens locally in your browser — nothing is uploaded.</p>
+      </div>`;
+    }
+    const shape = c.height > c.width ? ' is-portrait' : (c.width === c.height ? ' is-square' : '');
+    return `<div class="dream-result" aria-live="polite">
+      <div class="dream-preview-frame${shape}">${makeArt(c.colors, c.headline, c.variant)}</div>
+      <div class="dream-result-meta">
+        <div><span class="dream-meta-label">Format</span><strong>${esc(c.formatName)}</strong><small>${c.width} × ${c.height} px</small></div>
+        <div><span class="dream-meta-label">Vibe</span><strong>${esc(c.vibeName)}</strong><small>Variation ${c.seed}</small></div>
+        <div><span class="dream-meta-label">Headline</span><strong>${esc(c.headline)}</strong><small>${esc(c.heading)} · ${esc(c.body)}</small></div>
+      </div>
+      <div class="dream-swatches" aria-label="Suggested palette">${c.colors.map(col => `<span style="background:${col}" title="${col}"><i>${col}</i></span>`).join('')}</div>
+      <ul class="dream-plan">
+        <li>${icon('background')} On-brand gradient background</li>
+        <li>${icon('text')} Editable kicker, headline and subheading</li>
+        <li>${icon('magic')} Decorative shapes and a call-to-action button</li>
+      </ul>
+      <div class="dream-result-actions">
+        <button class="btn primary" data-action="dream-open-editor">${icon('draw')} Open in editor</button>
+        <button class="btn outline" data-action="dream-regenerate">${icon('refresh')} Regenerate</button>
+      </div>
+    </div>`;
+  }
+
+  function dreamLabViewHtml() {
+    const d = homeState.dream;
+    const formatKeys = ['presentation', 'instagram', 'story', 'poster', 'flyer', 'youtube', 'card', 'logo'];
+    const formatOptions = formatKeys.map(key => {
+      const t = getType(key);
+      return `<option value="${t.key}"${d.format === t.key ? ' selected' : ''}>${esc(t.name)} · ${t.w} × ${t.h}</option>`;
+    }).join('');
+    return `<section class="home-view dream-view" aria-labelledby="dreamViewTitle">
+      <header class="home-view-head">
+        <div>
+          <p class="home-view-kicker">Dream Lab</p>
+          <h1 id="dreamViewTitle">Turn an idea into a design</h1>
+          <p class="home-view-sub">Describe the spark, pick a format and a vibe, and Dream Lab builds an editable concept — right in your browser, with no account or network needed.</p>
+        </div>
+      </header>
+      <div class="dream-layout">
+        <form class="dream-form" id="dreamForm" novalidate>
+          <label class="dream-field"><span>Your idea</span>
+            <textarea id="dreamPrompt" rows="4" maxlength="240" placeholder="e.g. A weekend coffee tasting for our new autumn blend">${esc(d.prompt)}</textarea>
+          </label>
+          <label class="dream-field"><span>Format</span>
+            <select id="dreamFormat">${formatOptions}</select>
+          </label>
+          <div class="dream-field"><span>Vibe</span>
+            <div class="dream-vibes" role="group" aria-label="Vibe">
+              ${dreamVibes.map(v => `<button type="button" class="dream-vibe${v.key === d.vibe ? ' is-active' : ''}" data-action="dream-vibe" data-vibe="${v.key}" aria-pressed="${v.key === d.vibe}"><i>${v.palettes[0].slice(0, 3).map(col => `<b style="background:${col}"></b>`).join('')}</i>${esc(v.name)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="dream-form-actions">
+            <button class="btn primary" type="submit">${icon('magic')} Generate concept</button>
+            <button class="btn ghost" type="button" data-action="dream-surprise">Surprise me</button>
+          </div>
+        </form>
+        <div class="dream-preview" id="dreamPreview">${dreamPreviewHtml()}</div>
+      </div>
+    </section>`;
+  }
+
+  function refreshDream(bump) {
+    const concept = makeDreamConcept(bump);
+    if (!concept) {
+      toast('Describe your idea first');
+      const input = $('#dreamPrompt');
+      if (input) input.focus();
+      return;
+    }
+    homeState.dream.concept = concept;
+    const region = $('#dreamPreview');
+    if (region) {
+      region.innerHTML = dreamPreviewHtml();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        region.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.25,1)' });
+      }
+    }
+  }
+
+  function surpriseDream() {
+    const prompts = [
+      'A weekend coffee tasting for our autumn blend',
+      'Summer collection launch for a slow fashion label',
+      'A community portfolio night for young designers',
+      'Outdoor fitness bootcamp starting this Saturday',
+      'Plant-based dinner menu for a neighbourhood bistro',
+      'Indie game jam weekend registration',
+      'Charity gala dinner and silent auction',
+      'A guided photography walk through the old town'
+    ];
+    const formats = ['presentation', 'instagram', 'story', 'poster', 'flyer', 'youtube', 'card', 'logo'];
+    const d = homeState.dream;
+    d.prompt = prompts[Math.floor(Math.random() * prompts.length)];
+    d.vibe = dreamVibes[Math.floor(Math.random() * dreamVibes.length)].key;
+    d.format = formats[Math.floor(Math.random() * formats.length)];
+    d.concept = makeDreamConcept(false);
+    renderHome();
+  }
+
+  function applyDreamConcept(concept) {
+    if (!state.canvas || !state.project || !concept) return;
+    const w = state.project.width;
+    const h = state.project.height;
+    const colors = concept.colors;
+    const small = Math.min(w, h);
+    const ink = contrastInk(colors[0]);
+    const pops = colors[2] || colors[1] || ink;
+    const accent = colors[1] && colors[1] !== colors[0] ? colors[1] : (ink === '#ffffff' ? '#ffffff' : '#111827');
+    const subInk = rgba(ink, .82);
+    state.suppressHistory = true;
+    state.canvas.backgroundColor = '#ffffff';
+    state.canvas.setBackgroundImage(gradientRect(w, h, [colors[0], mixHex(colors[0], colors[1] || colors[0], .35), mixHex(colors[0], pops, .75)]), state.canvas.renderAll.bind(state.canvas));
+    state.canvas.add(circle({ left: w * .76, top: -h * .12, radius: small * .24, fill: rgba(pops, .5) }));
+    state.canvas.add(circle({ left: -w * .1, top: h * .72, radius: small * .2, fill: rgba(pops, .4) }));
+    state.canvas.add(rect({ left: w * .07, top: h * .105, width: w * .07, height: h * .014, rx: 999, ry: 999, fill: pops }));
+    const tx = w * .07;
+    const kickerSize = Math.max(16, small * .022);
+    const headSize = Math.max(30, small * .094);
+    const subSize = Math.max(18, small * .03);
+    const ctaSize = Math.max(16, small * .024);
+    state.canvas.add(fitText(concept.kicker, tx, h * .145, w * .62, kickerSize, pops, 800, 'left', { fontFamily: concept.body, charSpacing: 140 }));
+    state.canvas.add(fitText(concept.headline, tx, h * .21, w * .62, headSize, ink, 850, 'left', { fontFamily: concept.heading, lineHeight: 1.02 }));
+    state.canvas.add(fitText(concept.subline, tx, h * .56, w * .48, subSize, subInk, 500, 'left', { fontFamily: concept.body, lineHeight: 1.35 }));
+    const pillW = Math.max(w * .24, concept.cta.length * ctaSize * .72 + w * .05);
+    const pillH = Math.max(h * .075, ctaSize * 2.6);
+    const pillX = tx;
+    const pillY = Math.min(h * .76, h - pillH - h * .08);
+    state.canvas.add(rect({ left: pillX, top: pillY, width: pillW, height: pillH, rx: pillH / 2, ry: pillH / 2, fill: accent }));
+    state.canvas.add(fitText(concept.cta, pillX + pillW * .08, pillY + (pillH - ctaSize * 1.15) / 2, pillW * .84, ctaSize, contrastInk(accent), 800, 'center', { fontFamily: concept.body }));
+    state.canvas.add(fitText('DREAM LAB · SHESHAT', w * .58, h * .9, w * .35, Math.max(14, small * .014), subInk, 800, 'right', { fontFamily: concept.body, charSpacing: 160 }));
+    state.suppressHistory = false;
+    state.canvas.discardActiveObject();
+    state.canvas.renderAll();
+    state.undoStack = [];
+    state.redoStack = [];
+    captureHistory();
+    updatePageThumbs();
+    toast('Concept opened in the editor');
+  }
+
+  function openDreamInEditor() {
+    if (!homeState.dream.concept) {
+      refreshDream(false);
+      if (!homeState.dream.concept) return;
+    }
+    const concept = homeState.dream.concept;
+    const type = getType(concept.formatKey);
+    const project = {
+      id: uid(), title: dreamProjectTitle(concept.prompt), type: type.key, width: type.w, height: type.h,
+      created: Date.now(), modified: Date.now(), pages: [{ id: uid(), json: null }], uploads: [], preview: ''
+    };
+    state.projects.unshift(project);
+    state.project = project;
+    afterOpenAction = () => applyDreamConcept(concept);
+    persistProjects();
+    openEditor(project.id);
+  }
+
+  /* ---------- More view ---------- */
+  function moreViewHtml() {
+    const count = state.projects.length;
+    const kitCount = loadBrandKits().length;
+    let storageChars = 0;
+    try { storageChars = (localStorage.getItem('sheshat.projects') || '').length + (localStorage.getItem(BRAND_KEY) || '').length; } catch (e) {}
+    const storageLabel = storageChars >= 1024 * 1024 ? `${(storageChars / 1024 / 1024).toFixed(1)} MB` : storageChars >= 1024 ? `${Math.round(storageChars / 1024)} KB` : `${storageChars} B`;
+    const item = (action, ic, title, desc, extra = '') => `<button class="more-item" data-action="${action}" ${extra}>${icon(ic)}<span><strong>${title}</strong><small>${desc}</small></span></button>`;
+    return `<section class="home-view more-view" aria-labelledby="moreViewTitle">
+      <header class="home-view-head">
+        <div>
+          <p class="home-view-kicker">More</p>
+          <h1 id="moreViewTitle">Tools, files and account</h1>
+          <p class="home-view-sub">Everything else in Creative, in one place.</p>
+        </div>
+      </header>
+      <div class="more-grid">
+        <section class="more-card" aria-labelledby="moreCreateTitle">
+          <h2 id="moreCreateTitle">Create &amp; organize</h2>
+          <div class="more-items">
+            ${item('new-project', 'plus', 'New design', 'Start a blank presentation', 'data-type="presentation"')}
+            ${item('nav-projects', 'folder', 'Projects', `Browse all ${count} design${count === 1 ? '' : 's'}`)}
+            ${item('nav-templates', 'templates', 'Templates', 'Start from a ready-made layout')}
+            ${item('nav-brand', 'brand', 'Brand kits', `${kitCount} saved kit${kitCount === 1 ? '' : 's'} — colors, fonts and logos`)}
+            ${item('nav-dream-lab', 'magic', 'Dream Lab', 'Turn an idea into an editable design concept')}
+          </div>
+        </section>
+        <section class="more-card" aria-labelledby="moreFilesTitle">
+          <h2 id="moreFilesTitle">Files &amp; backup</h2>
+          <div class="more-items">
+            ${item('custom-size', 'crop', 'Custom size', 'Create a design at any pixel size')}
+            ${item('import-project', 'uploads', 'Import project or backup', 'Open a .sheshat project or a Sheshat backup JSON')}
+            ${item('export-backup', 'download', 'Export backup', 'Download every design and brand kit as JSON')}
+            ${item('keyboard-shortcuts', 'list', 'Keyboard shortcuts', 'Every shortcut for home and the editor')}
+          </div>
+        </section>
+        <section class="more-card" aria-labelledby="moreSyncTitle">
+          <h2 id="moreSyncTitle">Account &amp; sync</h2>
+          <div class="more-account">
+            <span class="more-status-dot" aria-hidden="true"></span>
+            <div><strong data-connection-label>Checking cloud status…</strong><small>Designs save on this device and sync to Sheshat Cloud when you sign in.</small></div>
+          </div>
+          <div class="more-card-actions">
+            <button class="btn primary small" data-action="more-sync-now">${icon('refresh')} Sync now</button>
+            <button class="btn outline small" data-action="cloud-account">${icon('user')} Account settings</button>
+          </div>
+        </section>
+        <section class="more-card" aria-labelledby="moreStorageTitle">
+          <h2 id="moreStorageTitle">On this device</h2>
+          <div class="more-stats">
+            <div><strong>${count}</strong><span>Design${count === 1 ? '' : 's'}</span></div>
+            <div><strong>${kitCount}</strong><span>Brand kit${kitCount === 1 ? '' : 's'}</span></div>
+            <div><strong>${esc(storageLabel)}</strong><span>Local storage</span></div>
+          </div>
+        </section>
+      </div>
+    </section>`;
+  }
+
+  function exportBackup() {
+    const projects = state.projects.map(p => {
+      const copy = JSON.parse(JSON.stringify(p));
+      Object.keys(copy).forEach(key => { if (key.startsWith('_cloud') || key === 'preview_path') delete copy[key]; });
+      delete copy.preview;
+      return copy;
+    });
+    const payload = { format: 'sheshat-backup', version: 1, exportedAt: new Date().toISOString(), projects, brandKits: loadBrandKits() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    download(`sheshat-backup-${new Date().toISOString().slice(0, 10)}.json`, url);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(`Backup exported with ${projects.length} design${projects.length === 1 ? '' : 's'}`);
+  }
+
+  function showShortcutsModal() {
+    const rows = [
+      ['Home', '/', 'Focus the search box'],
+      ['Home', 'Ctrl / ⌘ + Alt + Shift + ← / →', 'Switch between Home and Templates'],
+      ['Editor', 'Ctrl / ⌘ + S', 'Save the current design'],
+      ['Editor', 'Ctrl / ⌘ + Z / Shift + Z', 'Undo / redo'],
+      ['Editor', 'Ctrl / ⌘ + + / − / 0', 'Zoom in / out / fit to screen'],
+      ['Editor', 'Ctrl / ⌘ + A', 'Select all objects'],
+      ['Editor', 'Ctrl / ⌘ + G / Shift + G', 'Group / ungroup selection'],
+      ['Editor', 'Ctrl / ⌘ + C / V / D', 'Copy / paste / duplicate'],
+      ['Editor', 'T / R / C / L', 'Add text / rectangle / circle / line'],
+      ['Editor', 'Delete / Backspace', 'Delete selected objects'],
+      ['Editor', 'Arrow keys (Shift = 10 px)', 'Nudge selected objects']
+    ];
+    showModal('Keyboard shortcuts', `<div class="shortcut-list">${rows.map(([where, keys, what]) => `<div class="shortcut-row"><span class="shortcut-where">${esc(where)}</span><kbd>${esc(keys)}</kbd><span>${esc(what)}</span></div>`).join('')}</div>`, '<button class="btn primary" data-close-modal>Done</button>');
+  }
+
+  function syncFromMore() {
+    const cloud = window.SheshatCloud;
+    if (!cloud || !cloud.syncNow) { toast('Cloud sync is not available'); return; }
+    const signedIn = cloud.isSignedIn ? cloud.isSignedIn() : false;
+    if (!signedIn) { toast('Sign in with Account settings to sync. Designs are saved on this device for now.'); return; }
+    toast('Syncing designs…');
+    Promise.resolve(cloud.syncNow()).then(() => {
+      if (!cloud.isSignedIn || cloud.isSignedIn()) toast('Sync complete');
+    }).catch(err => { console.error(err); toast('Sync failed — your local designs are still saved'); });
+  }
+
   function bindHome(recent) {
     const root = $('#app');
     root.onclick = e => {
@@ -1212,71 +2032,169 @@
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
-      if (action === 'new-project') createProject(btn.dataset.type || 'presentation');
-      if (action === 'use-template') createProject(btn.dataset.type || 'presentation', btn.dataset.id);
-      if (action === 'open-project') openEditor(btn.dataset.id);
-      if (action === 'show-templates' || action === 'nav-home') {
-        const hash = action === 'show-templates' ? '#templates' : '#/';
-        if (location.hash !== hash) history.pushState(null, '', hash);
-        changeView();
+      const id = btn.dataset.id;
+      if (action === 'new-project') { createProject(btn.dataset.type || 'presentation'); return; }
+      if (action === 'use-template') { createProject(btn.dataset.type || 'presentation', id); return; }
+      if (action === 'open-project') { openEditor(id); return; }
+      if (action === 'import-project') { $('#projectImportInput').click(); return; }
+      if (action === 'custom-size') { openCustomSizeModal(); return; }
+      if (action === 'show-templates' || action === 'nav-templates') { goLibrary('#templates'); return; }
+      if (action === 'nav-home') { goLibrary('#/'); return; }
+      if (action === 'nav-projects' || action === 'show-projects') { navigateHome('#projects'); return; }
+      if (action === 'nav-brand') { navigateHome('#brand'); return; }
+      if (action === 'nav-dream-lab' || action === 'nav-magic') { navigateHome('#dream-lab'); return; }
+      if (action === 'nav-more') { navigateHome('#more'); return; }
+      if (action === 'nav-maat') {
+        createProject('presentation');
+        state.activePanel = 'magic';
+        state.panelOpen = true;
+        syncEditorChrome();
+        renderPanel();
         return;
       }
-      if (action === 'show-projects') toast('Recent designs are already shown here');
-      if (action === 'import-project') $('#projectImportInput').click();
-      if (action === 'custom-size') openCustomSizeModal();
+      if (action === 'star-project') {
+        const project = state.projects.find(p => p.id === id);
+        if (!project) return;
+        project.starred = !project.starred;
+        persistProjects();
+        if (window.SheshatCloud && window.SheshatCloud.saveProject) window.SheshatCloud.saveProject(project);
+        toast(project.starred ? 'Design starred' : 'Design unstarred');
+        if (state.homeView === 'projects') renderProjectsGrid(); else renderHome();
+        return;
+      }
+      if (action === 'duplicate-project') { duplicateProjectById(id); return; }
+      if (action === 'rename-project') { renameProjectById(id); return; }
+      if (action === 'delete-project') { deleteProjectById(id); return; }
+      if (action === 'projects-toggle-starred') {
+        homeState.projectStarred = !homeState.projectStarred;
+        btn.classList.toggle('is-on', homeState.projectStarred);
+        btn.setAttribute('aria-pressed', String(homeState.projectStarred));
+        renderProjectsGrid();
+        return;
+      }
+      if (action === 'projects-clear-filters') {
+        homeState.projectQuery = '';
+        homeState.projectType = 'all';
+        homeState.projectStarred = false;
+        const searchInput = $('#projectsSearch');
+        if (searchInput) searchInput.value = '';
+        const typeSelect = $('#projectsType');
+        if (typeSelect) typeSelect.value = 'all';
+        const starToggle = $('#projectsStarred');
+        if (starToggle) { starToggle.classList.remove('is-on'); starToggle.setAttribute('aria-pressed', 'false'); }
+        renderProjectsGrid();
+        return;
+      }
+      if (action === 'brand-new-kit') { openBrandKitModal(null); return; }
+      if (action === 'brand-edit-kit') { openBrandKitModal(id); return; }
+      if (action === 'brand-activate') {
+        const kit = findBrandKit(id);
+        if (!kit) return;
+        setActiveBrandKit(kit.id);
+        renderHome();
+        toast(`${kit.name} is now active`);
+        return;
+      }
+      if (action === 'brand-delete-kit') {
+        const kit = findBrandKit(id);
+        if (!kit) return;
+        if (!confirm(`Delete the brand kit “${kit.name}”? Designs already created with it are not changed.`)) return;
+        brandKits = loadBrandKits().filter(k => k.id !== id);
+        if (activeBrandKitId() === id || !activeBrandKitId()) setActiveBrandKit((brandKits[0] || {}).id || '');
+        persistBrandKits();
+        renderHome();
+        toast('Brand kit deleted');
+        return;
+      }
+      if (action === 'brand-use-kit') { brandUseKit(id); return; }
+      if (action === 'dream-vibe') {
+        homeState.dream.vibe = btn.dataset.vibe || 'bold';
+        root.querySelectorAll('.dream-vibe').forEach(el => {
+          const on = el === btn;
+          el.classList.toggle('is-active', on);
+          el.setAttribute('aria-pressed', String(on));
+        });
+        if (homeState.dream.concept) refreshDream(false);
+        return;
+      }
+      if (action === 'dream-regenerate') { refreshDream(true); return; }
+      if (action === 'dream-surprise') { surpriseDream(); return; }
+      if (action === 'dream-open-editor') { openDreamInEditor(); return; }
+      if (action === 'more-sync-now') { syncFromMore(); return; }
+      if (action === 'export-backup') { exportBackup(); return; }
+      if (action === 'keyboard-shortcuts') { showShortcutsModal(); return; }
       if (action === 'filter-cat') {
         category = btn.dataset.cat;
         for (const chip of root.querySelectorAll('[data-cat]')) chip.setAttribute('aria-pressed', String(chip === btn));
         updateResults();
         return;
       }
-      if (action.startsWith('nav-')) {
-        const key = action.slice(4);
-        if (key === 'projects') toast('Your projects appear in Recent designs');
-        else if (key === 'magic') {
-          createProject('presentation');
-          state.activePanel = 'magic';
-          state.panelOpen = true;
-          syncEditorChrome();
-          renderPanel();
-        }
-        else toast(`${key[0].toUpperCase() + key.slice(1)} is available inside the editor`);
-      }
+    };
+    const projectsSearch = $('#projectsSearch');
+    if (projectsSearch) projectsSearch.oninput = () => { homeState.projectQuery = projectsSearch.value; renderProjectsGrid(); };
+    const projectsType = $('#projectsType');
+    if (projectsType) projectsType.onchange = () => { homeState.projectType = projectsType.value; renderProjectsGrid(); };
+    const projectsSort = $('#projectsSort');
+    if (projectsSort) projectsSort.onchange = () => { homeState.projectSort = projectsSort.value; renderProjectsGrid(); };
+    const dreamPrompt = $('#dreamPrompt');
+    if (dreamPrompt) dreamPrompt.oninput = () => { homeState.dream.prompt = dreamPrompt.value; };
+    const dreamFormat = $('#dreamFormat');
+    if (dreamFormat) dreamFormat.onchange = () => {
+      homeState.dream.format = dreamFormat.value;
+      if (homeState.dream.concept) refreshDream(false);
+    };
+    const dreamForm = $('#dreamForm');
+    if (dreamForm) dreamForm.onsubmit = e => {
+      e.preventDefault();
+      homeState.dream.prompt = dreamPrompt ? dreamPrompt.value : homeState.dream.prompt;
+      homeState.dream.format = dreamFormat ? dreamFormat.value : homeState.dream.format;
+      refreshDream(false);
     };
     const formats = $('.quick-strip');
-    const [prev, next] = document.querySelectorAll('.quick-pager button');
-    const syncPager = () => {
-      prev.disabled = formats.scrollLeft <= 1;
-      next.disabled = formats.scrollLeft + formats.clientWidth >= formats.scrollWidth - 1;
-    };
-    formats.addEventListener('scroll', syncPager, { passive: true });
-    const resize = new ResizeObserver(syncPager);
-    resize.observe(formats);
-    [prev, next].forEach((button, index) => {
-      button.onclick = () => {
-        const item = formats.children[1].offsetLeft - formats.children[0].offsetLeft;
-        formats.scrollBy({
-          left: (index ? 1 : -1) * item * Math.max(1, Math.round((formats.clientWidth + 8) / item)),
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-        });
+    const formatButtons = document.querySelectorAll('.quick-pager button');
+    const [prev, next] = formatButtons;
+    if (formats && prev && next) {
+      const syncPager = () => {
+        prev.disabled = formats.scrollLeft <= 1;
+        next.disabled = formats.scrollLeft + formats.clientWidth >= formats.scrollWidth - 1;
       };
-    });
+      formats.addEventListener('scroll', syncPager, { passive: true });
+      const resize = new ResizeObserver(syncPager);
+      resize.observe(formats);
+      [prev, next].forEach((button, index) => {
+        button.onclick = () => {
+          const item = formats.children[1].offsetLeft - formats.children[0].offsetLeft;
+          formats.scrollBy({
+            left: (index ? 1 : -1) * item * Math.max(1, Math.round((formats.clientWidth + 8) / item)),
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+          });
+        };
+      });
+    }
     const search = $('#homeSearch');
     const tabs = $('.hero-tabs');
     const page = $('#creativePage');
-    const homeSections = Array.from(page.children);
+    const homeSections = page ? Array.from(page.children) : [];
     const categories = ['All', ...new Set(templates.map(t => t.cat))];
     let category = 'All';
     let browsing;
     let query = '';
 
+    function goLibrary(hash) {
+      if (location.hash !== hash) history.pushState(null, '', hash);
+      if (search && tabs && page) changeView();
+      else renderHome();
+    }
+
     function updateResults() {
+      if (!search) return;
       const q = search.value.trim().toLowerCase();
       if (browsing) {
         query = search.value;
         const matches = templates.filter(t => (category === 'All' || t.cat === category)
           && `${t.name} ${t.cat} ${t.type}`.toLowerCase().includes(q));
-        $('#templateResults').innerHTML = matches.map(templateCard).join('')
+        const results = $('#templateResults');
+        if (results) results.innerHTML = matches.map(templateCard).join('')
           || '<p role="status">No templates found. Try another category or search.</p>';
       } else {
         state.search = search.value;
@@ -1287,6 +2205,7 @@
     }
 
     function changeView() {
+      if (!search || !tabs || !page) return;
       const next = location.hash === '#templates';
       if (browsing === next) return;
       const switching = browsing !== undefined;
@@ -1320,10 +2239,11 @@
       search.parentElement.setAttribute('aria-label', search.placeholder);
       search.value = browsing ? query : state.search;
       updateResults();
-      $('.home-canvas-card').scrollTop = 0;
+      const card = $('.home-canvas-card');
+      if (card) card.scrollTop = 0;
     }
-    search.oninput = updateResults;
-    changeView();
+    if (search) search.oninput = updateResults;
+    if (search && tabs && page) changeView();
   }
 
   function openCustomSizeModal() {
@@ -1369,8 +2289,41 @@
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const p = JSON.parse(reader.result);
-        if (!p.width || !p.height || !Array.isArray(p.pages)) throw new Error('Invalid project');
+        const data = JSON.parse(reader.result);
+        if (data && data.format === 'sheshat-backup' && Array.isArray(data.projects)) {
+          const incoming = data.projects.filter(p => p && p.width && p.height && Array.isArray(p.pages));
+          const kits = Array.isArray(data.brandKits) ? data.brandKits.filter(k => k && Array.isArray(k.colors)).map(normalizeBrandKit) : [];
+          if (!incoming.length && !kits.length) throw new Error('Empty backup');
+          if (!confirm(`Import ${incoming.length} design${incoming.length === 1 ? '' : 's'} and ${kits.length} brand kit${kits.length === 1 ? '' : 's'}? They are added alongside your existing items.`)) { e.target.value = ''; return; }
+          const imported = incoming.map(p => {
+            p.id = uid();
+            p.created = p.created || Date.now();
+            p.modified = Date.now();
+            delete p.preview_path;
+            Object.keys(p).forEach(key => { if (key.startsWith('_cloud')) delete p[key]; });
+            return p;
+          });
+          if (imported.length) {
+            state.projects.unshift(...imported);
+            persistProjects();
+            if (window.SheshatCloud && window.SheshatCloud.saveProject) imported.forEach(p => window.SheshatCloud.saveProject(p));
+          }
+          if (kits.length) {
+            const existing = loadBrandKits();
+            kits.forEach(kit => {
+              const at = existing.findIndex(k => k.id === kit.id);
+              if (at >= 0) existing[at] = kit; else existing.unshift(kit);
+            });
+            brandKits = existing;
+            persistBrandKits();
+          }
+          toast(`Backup imported: ${imported.length} design${imported.length === 1 ? '' : 's'}, ${kits.length} brand kit${kits.length === 1 ? '' : 's'}`);
+          e.target.value = '';
+          if (state.screen === 'home') renderHome();
+          return;
+        }
+        const p = data;
+        if (!p || !p.width || !p.height || !Array.isArray(p.pages)) throw new Error('Invalid project');
         p.id = uid();
         p.title = (p.title || 'Imported design') + ' copy';
         p.modified = Date.now();
@@ -1572,6 +2525,11 @@
     } else {
       state.undoStack = [];
       captureHistory(true);
+    }
+    if (afterOpenAction) {
+      const run = afterOpenAction;
+      afterOpenAction = null;
+      try { run(); } catch (err) { console.error(err); }
     }
     fitCanvasToViewport();
     updatePageThumbs();
@@ -2391,9 +3349,30 @@
     const section = state.brandSection || 'All assets';
     const sections = ['All assets','Guidelines','Brand Templates','Logos','Colors','Fonts','Brand voice','Photos','Components','Graphics','Icons','Charts'];
     const nav = sections.map(x => `<button class="brand-nav-item ${x === section ? 'active' : ''}" data-panel-action="brand-section" data-kind="${x}">${x}</button>`).join('');
+    const kit = activeBrandKit();
+    const kits = loadBrandKits();
     let content = '';
     if (section === 'Colors' || section === 'All assets') {
-      content += `<div class="brand-hero-card"><svg viewBox="0 0 210 122" aria-hidden="true"><rect width="210" height="122" rx="10" fill="#00a9b7"/><text x="24" y="76" font-size="66" fill="#9ff7ff" font-family="Georgia,serif">Ag</text><circle cx="160" cy="58" r="34" fill="#f024c8"/><circle cx="160" cy="58" r="22" fill="#6830c9"/><path d="M145 82c13-24 30-24 43 0" fill="#ff7a45"/><rect x="22" y="91" width="105" height="13" rx="4" fill="#2437c9"/><rect x="68" y="91" width="34" height="13" fill="#ef5de8"/><rect x="102" y="91" width="34" height="13" fill="#ffc900"/></svg><p>Apply your brand colors, fonts, logo, and much more effortlessly to every design</p><button class="brand-upgrade" data-panel-action="brand-free-colors">Apply brand kit</button><button class="brand-free-colors" data-panel-action="brand-free-colors">${icon('plus')} Start with 3 free colors</button></div>`;
+      if (kit) {
+        const [heading = 'Inter', body = heading] = kit.fonts;
+        const primary = kit.colors[0] || '#1e4239';
+        const ink = contrastInk(primary);
+        const monogram = (kit.name || 'S').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'S';
+        content += `<div class="brand-kit-active" style="background:${primary};color:${ink}">
+          <div class="brand-kit-active-head">
+            <div><small>Active brand kit</small><strong style="font-family:'${esc(heading)}'">${esc(kit.name)}</strong></div>
+            ${kit.logo ? `<img src="${esc(kit.logo)}" alt="${esc(kit.name)} logo">` : `<span class="brand-kit-active-mark" style="font-family:'${esc(heading)}'">${esc(monogram)}</span>`}
+          </div>
+          <div class="brand-kit-active-block"><span>Colors — click to apply</span><div class="brand-kit-color-row">${kit.colors.map(c => `<button data-panel-action="brand-kit-color" data-color="${c}" style="background:${c}" title="${c}" aria-label="Apply color ${c}"></button>`).join('')}</div></div>
+          <div class="brand-kit-active-block"><span>Fonts — click to apply to selected text</span><div class="brand-kit-font-row">${kit.fonts.map(f => `<button data-panel-action="brand-kit-font" data-font="${esc(f)}" style="font-family:'${esc(f)}'">${esc(f)}</button>`).join('')}</div></div>
+          <div class="brand-kit-active-actions">
+            <button class="brand-upgrade" data-panel-action="brand-apply-kit">Apply brand kit</button>
+            ${kit.logo ? `<button class="brand-free-colors" data-panel-action="brand-add-logo">${icon('image')} Add logo</button>` : ''}
+          </div>
+        </div>`;
+      } else {
+        content += `<div class="brand-hero-card"><svg viewBox="0 0 210 122" aria-hidden="true"><rect width="210" height="122" rx="10" fill="#00a9b7"/><text x="24" y="76" font-size="66" fill="#9ff7ff" font-family="Georgia,serif">Ag</text><circle cx="160" cy="58" r="34" fill="#f024c8"/><circle cx="160" cy="58" r="22" fill="#6830c9"/><path d="M145 82c13-24 30-24 43 0" fill="#ff7a45"/><rect x="22" y="91" width="105" height="13" rx="4" fill="#2437c9"/><rect x="68" y="91" width="34" height="13" fill="#ef5de8"/><rect x="102" y="91" width="34" height="13" fill="#ffc900"/></svg><p>Save your colors, fonts and logo as a brand kit, then apply them to every design in a click.</p><button class="brand-upgrade" data-panel-action="brand-apply-kit">Create a brand kit</button><button class="brand-free-colors" data-panel-action="brand-free-colors">${icon('plus')} Start with 3 free colors</button></div>`;
+      }
       content += `<div class="panel-label">Color palettes</div>${palettes.map((p, i) => `<button class="panel-item brand-palette" data-panel-action="palette" data-index="${i}"><div>${p.map(c => `<span style="background:${c}"></span>`).join('')}</div></button>`).join('')}`;
     }
     if (section === 'Fonts' || section === 'All assets') {
@@ -2402,7 +3381,12 @@
     if (!['Colors','Fonts','All assets'].includes(section)) {
       content += `<div class="panel-note">${esc(section)} uses Sheshat's editable assets. Choose matching graphics, photos, tables, charts and templates from the relevant panel.</div>`;
     }
-    content += `<div class="panel-label manage-brand-label">Manage Brand Kit</div><div class="brand-manage-row"><button data-panel-action="brand-rename">${icon('draw')} Rename</button><button data-panel-action="brand-clear">${icon('trash')} Delete</button></div>`;
+    if (kit) {
+      content += `<div class="panel-label manage-brand-label">Manage “${esc(kit.name)}”</div><div class="brand-manage-row"><button data-panel-action="brand-rename">${icon('draw')} Rename</button><button data-panel-action="brand-clear">${icon('trash')} Delete</button></div>`;
+    } else {
+      content += `<div class="panel-label manage-brand-label">Manage Brand Kit</div><div class="brand-manage-row"><button data-panel-action="brand-new-kit">${icon('plus')} New brand kit</button></div>`;
+    }
+    content += `<button class="brand-manage-link" data-panel-action="brand-open-manager">${icon('brand')} Manage brand kits<span>${kits.length}</span></button>`;
     return `<div class="brand-split"><nav>${nav}</nav><div class="brand-content">${content}</div></div>`;
   }
 
@@ -2749,15 +3733,54 @@
         state.brandSection = d.kind;
         renderPanel();
       }
+      if (a === 'brand-new-kit') openBrandKitModal(null);
+      if (a === 'brand-apply-kit') {
+        const kit = activeBrandKit();
+        if (!kit) { openBrandKitModal(null); return; }
+        applyBrandKitStyles(kit);
+        toast(`${kit.name} applied`);
+      }
+      if (a === 'brand-add-logo') {
+        const kit = activeBrandKit();
+        if (!kit || !kit.logo) { toast('Add a logo to your brand kit first'); return; }
+        addBrandLogo(kit);
+      }
+      if (a === 'brand-kit-color') applyBrandColor(d.color);
+      if (a === 'brand-kit-font') { if (applyFont(d.font)) toast(`${d.font} applied`); }
       if (a === 'brand-free-colors') {
-        applyPalette(palettes[0]);
-        toast('Three brand colors added');
+        const kit = activeBrandKit();
+        applyPalette(kit ? kit.colors : palettes[0]);
+        toast(kit ? `${kit.name} colors added` : 'Three brand colors added');
       }
       if (a === 'brand-rename') {
-        const name = prompt('Brand kit name', 'Sheshat Brand Kit');
-        if (name) toast(`Brand kit renamed to ${name}`);
+        const kit = activeBrandKit();
+        if (!kit) { openBrandKitModal(null); return; }
+        const name = prompt('Brand kit name', kit.name);
+        const next = name == null ? '' : name.trim().slice(0, 60);
+        if (next && next !== kit.name) {
+          kit.name = next;
+          kit.updated = Date.now();
+          persistBrandKits();
+          renderPanel();
+          toast(`Brand kit renamed to ${next}`);
+        }
       }
-      if (a === 'brand-clear') toast('Local brand kit reset');
+      if (a === 'brand-clear') {
+        const kit = activeBrandKit();
+        if (!kit) { toast('No brand kit to delete'); return; }
+        if (!confirm(`Delete the brand kit “${kit.name}”? Designs already created with it are not changed.`)) return;
+        brandKits = loadBrandKits().filter(k => k.id !== kit.id);
+        if (activeBrandKitId() === kit.id || !activeBrandKitId()) setActiveBrandKit((brandKits[0] || {}).id || '');
+        persistBrandKits();
+        state.brandSection = 'All assets';
+        renderPanel();
+        toast('Brand kit deleted');
+      }
+      if (a === 'brand-open-manager') {
+        saveProject(true);
+        history.replaceState(null, '', '#brand');
+        renderHome();
+      }
       if (a === 'brand-color') applyBrandColor(d.color);
       if (a === 'palette') applyPalette(palettes[+d.index]);
       if (a === 'font') applyFont(d.font);
@@ -3032,11 +4055,56 @@
 
   function applyFont(font) {
     const objs = selectedObjects().filter(o => o.type === 'textbox' || o.type === 'text' || o.type === 'i-text');
-    if (!objs.length) { toast('Select a text object first'); return; }
+    if (!objs.length) { toast('Select a text object first'); return false; }
     objs.forEach(o => o.set('fontFamily', font));
     state.canvas.renderAll();
     captureHistory();
     updateSelectionToolbar();
+    return true;
+  }
+
+  function applyBrandKitStyles(kit) {
+    if (!state.canvas || !state.project || !kit) return;
+    const colors = kit.colors.length ? kit.colors : palettes[0];
+    const [heading = 'Inter', body = heading] = kit.fonts || [];
+    const ink = contrastInk(colors[0]);
+    setCanvasBackground(colors, false);
+    const objs = state.canvas.getObjects().filter(o => o.evented !== false && !o.isBackground);
+    let textIndex = 0;
+    let shapeIndex = 0;
+    objs.forEach(o => {
+      if (isTextObject(o)) {
+        o.set('fill', ink);
+        o.set('fontFamily', textIndex === 0 ? heading : body);
+        textIndex += 1;
+      } else if ('fill' in o && o.fill && typeof o.fill === 'string') {
+        o.set('fill', colors[(shapeIndex + 1) % colors.length]);
+        shapeIndex += 1;
+      }
+    });
+    state.canvas.renderAll();
+    captureHistory();
+    updatePageThumbs();
+  }
+
+  function addBrandLogo(kit) {
+    if (!kit || !kit.logo || !state.canvas || !state.project) { toast('This brand kit has no logo yet'); return; }
+    const projectId = state.project.id;
+    const w = state.project.width;
+    const h = state.project.height;
+    fabric.Image.fromURL(kit.logo, img => {
+      if (!state.canvas || !state.project || state.project.id !== projectId) return;
+      const maxW = w * .24;
+      const maxH = h * .16;
+      const scale = Math.min(maxW / (img.width || maxW), maxH / (img.height || maxH), 1);
+      img.set({ left: (w - img.width * scale) / 2, top: (h - img.height * scale) / 2, scaleX: scale, scaleY: scale, cornerStyle: 'circle' });
+      state.canvas.add(img);
+      state.canvas.setActiveObject(img);
+      state.canvas.renderAll();
+      captureHistory();
+      updateSelectionToolbar();
+      toast('Logo added to the design');
+    }, { crossOrigin: 'anonymous' });
   }
 
   function toggleDrawing() {
@@ -3844,16 +4912,13 @@
 
   /* ---------- Keyboard shortcuts ---------- */
   document.addEventListener('keydown', e => {
-    if (state.screen === 'home' && e.key === '/' && !e.target.matches('input,textarea,select')) {
-      e.preventDefault();
-      const input = $('#homeSearch');
-      if (input) input.focus();
-      return;
+    if (state.screen === 'home' && e.key === '/' && !(e.target instanceof Element && e.target.matches('input,textarea,select'))) {
+      const input = $('#homeSearch') || $('#projectsSearch');
+      if (input) { e.preventDefault(); input.focus(); return; }
     }
     if (state.screen === 'home' && e.ctrlKey && e.altKey && e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-      e.preventDefault();
-      $(e.key === 'ArrowRight' ? '.hero-tabs [data-action="show-templates"]' : '.hero-tabs [data-action="nav-home"]').click();
-      return;
+      const button = $(e.key === 'ArrowRight' ? '.hero-tabs [data-action="show-templates"]' : '.hero-tabs [data-action="nav-home"]');
+      if (button) { e.preventDefault(); button.click(); return; }
     }
     if (state.screen !== 'editor' || !state.canvas) return;
     const editing = e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
@@ -3907,18 +4972,30 @@
   });
 
   /* ---------- Boot ---------- */
+  let booted = false;
+  function route() {
+    const share = location.hash.match(/^#\/?share\/([^/]+)/);
+    if (share && window.SheshatCloud && window.SheshatCloud.renderShare) {
+      window.SheshatCloud.renderShare(share[1]);
+      return;
+    }
+    const match = location.hash.match(/#project\/([^/]+)/);
+    if (match && state.projects.some(p => p.id === match[1])) {
+      openEditor(match[1]);
+    } else {
+      if (match) history.replaceState(null, '', '#/');
+      else if (!['', '#', '#/', '#templates', '#projects', '#brand', '#dream-lab', '#more'].includes(location.hash)) history.replaceState(null, '', '#/');
+      renderHome();
+    }
+  }
   function boot() {
+    if (booted) { route(); return; }
     const start = () => {
+      if (booted) { route(); return; }
+      booted = true;
       loadStoredProjects();
       if (window.SheshatCloud && window.SheshatCloud.mergeCachedProjects) window.SheshatCloud.mergeCachedProjects(state);
-      const share = location.hash.match(/^#\/?share\/([^/]+)/);
-      if (share && window.SheshatCloud && window.SheshatCloud.renderShare) {
-        window.SheshatCloud.renderShare(share[1]);
-        return;
-      }
-      const match = location.hash.match(/#project\/([^/]+)/);
-      if (match && state.projects.some(p => p.id === match[1])) openEditor(match[1]);
-      else renderHome();
+      route();
     };
     if (window.SheshatCloud && window.SheshatCloud.ready) window.SheshatCloud.ready.then(start, start);
     else start();

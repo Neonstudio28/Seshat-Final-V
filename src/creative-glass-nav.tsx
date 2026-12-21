@@ -87,34 +87,22 @@ function RailMotion({ rail }: { rail: HTMLElement }) {
       const item = (event.target as Element).closest<HTMLElement>('.home-rail-item')
       if (item && current !== item) move(item)
     }
-    let selected = active
-    selected.setAttribute('aria-current', 'true')
-    const select = (event: MouseEvent) => {
-      const item = (event.target as Element).closest<HTMLElement>('.home-rail-item')
-      if (!item) return
-      selected.classList.remove('active')
-      selected.removeAttribute('aria-current')
-      selected = item
-      selected.classList.add('active')
-      selected.setAttribute('aria-current', 'true')
-      move(selected)
-    }
+    const selected = active
     const reset = () => move(rail.querySelector<HTMLElement>('.home-rail-item:focus-visible') ?? selected)
     const observer = new ResizeObserver(() => move(current))
     observer.observe(rail)
     move(active)
-    rail.addEventListener('click', select)
     rail.addEventListener('pointerover', follow)
     rail.addEventListener('pointerleave', reset)
     rail.addEventListener('focusin', follow)
     rail.addEventListener('focusout', reset)
-    const entrance = reduced ? null : animate('.quick-item', {
+    const quickItems = document.querySelectorAll('.quick-item')
+    const entrance = reduced || !quickItems.length ? null : animate(Array.from(quickItems), {
       opacity: [0, 1], y: [10, 0], duration: 420, delay: stagger(32), ease: 'outCubic',
     })
     return () => {
       observer.disconnect()
       entrance?.revert()
-      rail.removeEventListener('click', select)
       rail.removeEventListener('pointerover', follow)
       rail.removeEventListener('pointerleave', reset)
       rail.removeEventListener('focusin', follow)
