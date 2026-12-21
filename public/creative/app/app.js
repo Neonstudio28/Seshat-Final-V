@@ -1098,7 +1098,6 @@
           ${homeRailItem('more', 'More', false)}
           <div class="rail-spacer"></div>
           <button class="home-rail-item" data-action="nav-bell">${icon('bell')}<span>Alerts</span></button>
-          <button class="home-rail-item avatar-rail" data-action="cloud-account"><span class="avatar cloud-avatar">S</span><span>Profile</span></button>
         </aside>
         <main class="home-canvas-shell">
           <div class="home-canvas-card">

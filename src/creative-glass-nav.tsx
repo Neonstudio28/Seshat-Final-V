@@ -46,7 +46,7 @@ function CreativeProductNav() {
         className="creative-product-switch"
       />
       <div className="creative-product-actions">
-        <button className="creative-product-profile" data-glass-host="" type="button" data-action="nav-account" aria-label="Open profile">
+        <button className="creative-product-profile" data-glass-host="" type="button" data-action="nav-account" aria-label="Account" title="Account">
           <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
           {userIcon}
         </button>
