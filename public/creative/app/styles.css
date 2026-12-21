@@ -1793,7 +1793,11 @@ button{font-family:inherit}
 .canva-home .home-hero {
   height: auto;
   min-height: 365px;
-  padding: 94px clamp(12px, 3vw, 32px) 36px;
+  padding: 248px clamp(12px, 3vw, 32px) 36px;
+}
+/* Keep the original wave canvas size independent of the greeting offset. */
+.canva-home .home-hero-waves {
+  height: 365px;
 }
 @media (max-width: 760px) {
   .creative-product-nav { top: 8px; left: 8px; right: 8px; }
