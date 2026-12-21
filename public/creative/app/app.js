@@ -1048,13 +1048,14 @@
   }
 
   /* ---------- Home ---------- */
-  function cleanupHomeWaves() {
+  function cleanupHomeEffects() {
+    window.unmountCreativeGlassNav?.();
     if (typeof state.cleanupSlicedWaves === 'function') state.cleanupSlicedWaves();
     state.cleanupSlicedWaves = null;
   }
 
   function renderHome() {
-    cleanupHomeWaves();
+    cleanupHomeEffects();
     state.screen = 'home';
     document.title = 'Creative suite — Design anything';
     const meaningfulProjects = state.projects.filter(p => p._cloudNeedsHydration || p._cloudRevision || (p.pages || []).some(pg => {
@@ -1086,18 +1087,22 @@
       <div class="home-shell canva-home">
         <div id="creativeProductGlassNav"></div>
         <div class="home-body">
-        <aside class="home-rail" aria-label="Main navigation">
-          <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
-          <span class="rail-create-label">Create</span>
-          <button class="home-rail-item ai" data-action="nav-magic">${maatMark()}<span>Ma'at</span></button>
-          ${homeRailItem('home', 'Home', true)}
-          ${homeRailItem('folder', 'Projects', false)}
-          ${homeRailItem('templates', 'Templates', false)}
-          ${homeRailItem('brand', 'Brand', false)}
-          ${homeRailItem('magic', 'Dream Lab', false)}
-          ${homeRailItem('more', 'More', false)}
-          <div class="rail-spacer"></div>
-          <button class="home-rail-item" data-action="nav-bell">${icon('bell')}<span>Alerts</span></button>
+        <aside class="rail-shell" aria-label="Main navigation">
+          <div id="railGlass" data-glass-host aria-hidden="true"></div>
+          <div class="home-rail">
+            <div id="railIndicator" aria-hidden="true"></div>
+            <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
+            <span class="rail-create-label">Create</span>
+            <button class="home-rail-item ai" data-action="nav-magic">${maatMark()}<span>Ma'at</span></button>
+            ${homeRailItem('home', 'Home', true)}
+            ${homeRailItem('folder', 'Projects', false)}
+            ${homeRailItem('templates', 'Templates', false)}
+            ${homeRailItem('brand', 'Brand', false)}
+            ${homeRailItem('magic', 'Dream Lab', false)}
+            ${homeRailItem('more', 'More', false)}
+            <div class="rail-spacer"></div>
+            <button class="home-rail-item" data-action="nav-bell">${icon('bell')}<span>Alerts</span></button>
+          </div>
         </aside>
         <main class="home-canvas-shell">
           <div class="home-canvas-card">
@@ -1462,6 +1467,7 @@
   }
 
   function renderEditor() {
+    cleanupHomeEffects();
     document.title = `${state.project.title || 'Untitled design'} — Creative suite`;
     $('#app').innerHTML = `<div class="editor-shell">
       ${editorTopbar()}

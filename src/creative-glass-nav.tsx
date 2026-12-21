@@ -1,11 +1,17 @@
 import { createRoot } from 'react-dom/client'
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { motion, useReducedMotion } from 'motion/react'
+import { animate, stagger } from 'animejs'
+import Magnetic from './components/sona/Magnetic'
 
+import { GlassLayer } from './components/liquid-glass/glass-layer'
 import { GlassTabs } from './components/liquid-glass/glass-tabs'
 
 declare global {
   interface Window {
     mountCreativeGlassNav: () => void
+    unmountCreativeGlassNav?: () => void
   }
 }
 
@@ -24,7 +30,8 @@ function CreativeProductNav() {
   const [productView, setProductView] = useState<'classroom' | 'creative'>('creative')
 
   return (
-    <header className="creative-product-nav" aria-label="Sheshat products">
+    <header className="creative-product-nav creative-product-nav--real-glass" data-glass-host="" aria-label="Sheshat products">
+      <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
       <a className="creative-product-brand" href="/home" aria-label="Sheshat home">
         <img src="/sheshat-logo-transparent.webp" alt="Sheshat" />
       </a>
@@ -44,19 +51,78 @@ function CreativeProductNav() {
         className="creative-product-switch"
       />
       <div className="creative-product-actions">
-        <button className="creative-product-profile" type="button" data-action="nav-account" aria-label="Account" title="Account">
+        <Magnetic magneticIntensity={0.22} magneticRange={48} className="account-magnet">
+        <button className="creative-product-profile" data-glass-host="" type="button" data-action="nav-account" aria-label="Account" title="Account">
+          <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
           {userIcon}
         </button>
+        </Magnetic>
       </div>
     </header>
   )
+}
+
+function RailMotion({ rail }: { rail: HTMLElement }) {
+  const reduced = useReducedMotion()
+  const [position, setPosition] = useState<{ y: number, height: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const active = rail.querySelector<HTMLElement>('.active')
+    if (!active) return
+    let current = active
+    const move = (item: HTMLElement) => {
+      current = item
+      setPosition({ y: item.offsetTop, height: item.offsetHeight })
+    }
+    const follow = (event: Event) => {
+      const item = (event.target as Element).closest<HTMLElement>('.home-rail-item')
+      if (item && current !== item) move(item)
+    }
+    const reset = () => move(rail.querySelector<HTMLElement>('.home-rail-item:focus-visible') ?? active)
+    const observer = new ResizeObserver(() => move(current))
+    observer.observe(rail)
+    move(active)
+    rail.addEventListener('pointerover', follow)
+    rail.addEventListener('pointerleave', reset)
+    rail.addEventListener('focusin', follow)
+    rail.addEventListener('focusout', reset)
+    const entrance = reduced ? null : animate('.quick-item', {
+      opacity: [0, 1], y: [10, 0], duration: 420, delay: stagger(32), ease: 'outCubic',
+    })
+    return () => {
+      observer.disconnect()
+      entrance?.revert()
+      rail.removeEventListener('pointerover', follow)
+      rail.removeEventListener('pointerleave', reset)
+      rail.removeEventListener('focusin', follow)
+      rail.removeEventListener('focusout', reset)
+    }
+  }, [rail, reduced])
+
+  return position && <motion.div className="rail-lens" initial={false} animate={position}
+    transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 480, damping: 36, mass: 0.8 }} />
 }
 
 function mountCreativeGlassNav() {
   const mount = document.getElementById('creativeProductGlassNav')
   if (!mount || mount.dataset.mounted === 'true') return
   mount.dataset.mounted = 'true'
-  createRoot(mount).render(<CreativeProductNav />)
+  const glass = document.getElementById('railGlass')
+  const indicator = document.getElementById('railIndicator')
+  const rail = indicator?.parentElement
+  const root = createRoot(mount)
+  window.unmountCreativeGlassNav = () => {
+    root.unmount()
+    delete window.unmountCreativeGlassNav
+  }
+  root.render(<>
+    <CreativeProductNav />
+    {glass && createPortal(
+      <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />,
+      glass
+    )}
+    {indicator && rail && createPortal(<RailMotion rail={rail} />, indicator)}
+  </>)
 }
 
 window.mountCreativeGlassNav = mountCreativeGlassNav
