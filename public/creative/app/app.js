@@ -1063,7 +1063,6 @@
     }));
     const recent = meaningfulProjects.slice(0, 8);
     const quick = [
-      ['templates', 'Templates', 'show-templates'],
       ['card', 'Business Card', 'new-project'],
       ['presentation', 'Presentation', 'new-project'],
       ['instagram', 'Social media', 'new-project'],
@@ -1078,10 +1077,6 @@
       ['custom', 'Magic Layers', 'custom-size'],
       ['custom', 'Custom size', 'custom-size'],
       ['uploads', 'Upload', 'import-project'],
-      ['custom', 'More', 'show-templates']
-    ];
-    const cats = [
-      ['presentation','Presentation'],['doc','Document'],['youtube','YouTube Thumbnail'],['story','YouTube Shorts'],['logo','Logo'],['instagram','Facebook Post'],['resume','Resume'],['doc','Doc'],['story','Your Story'],['whiteboard','Whiteboard'],['instagram','Instagram Post'],['flyer','Flyer'],['youtube','Landscape Video'],['website','Website'],['invitation','Invitation'],['poster','Poster'],['story','Mobile Video'],['card','Desktop Wallpaper'],['card','Business Card']
     ];
     $('#app').innerHTML = `
       <div class="home-shell canva-home">
@@ -1096,12 +1091,10 @@
             <button class="home-rail-item ai" data-action="nav-magic">${maatMark()}<span>Ma'at</span></button>
             ${homeRailItem('home', 'Home', true)}
             ${homeRailItem('folder', 'Projects', false)}
-            ${homeRailItem('templates', 'Templates', false)}
             ${homeRailItem('brand', 'Brand', false)}
             ${homeRailItem('magic', 'Dream Lab', false)}
             ${homeRailItem('more', 'More', false)}
             <div class="rail-spacer"></div>
-            <button class="home-rail-item" data-action="nav-bell">${icon('bell')}<span>Alerts</span></button>
           </div>
         </aside>
         <main class="home-canvas-shell">
@@ -1109,7 +1102,8 @@
             <section class="home-hero">
               <div class="home-hero-waves" aria-hidden="true"></div>
               <h1>Hi there, nice to see ya!</h1>
-              <nav class="hero-tabs" aria-label="Home sections">
+              <nav class="hero-tabs" data-glass-skip aria-label="Home sections">
+                <span id="tabGlass" data-glass-host aria-hidden="true"></span>
                 <button class="active" data-action="nav-home">${icon('home')} Home</button>
                 <button data-action="show-templates">${icon('templates')} Templates</button>
               </nav>
@@ -1131,48 +1125,12 @@
               <div class="home-section-head"><h2>Continue designing</h2><button data-action="show-projects">See all</button></div>
               ${recent.length ? `<div class="recent-strip" id="homeRecentRow">${recent.map(projectCard).join('')}</div>` : `<div class="empty-inline">Create a design and it will appear here.</div>`}
             </section>
-            <section class="home-section templates-featured" id="templatesSection">
-              <div class="home-section-head"><h2>Templates for you</h2><button data-action="show-templates">See all</button></div>
-              <div class="template-carousel" id="homeTemplateRow">
-                ${templates.map(templateCard).join('')}
-              </div>
-            </section>
-            <section class="home-section">
-              <div class="home-section-head"><h2>Browse template categories</h2></div>
-              <div class="category-tile-grid">
-                ${cats.map(([type,label],i)=>`<button class="category-tile ct-${i%8}" data-action="new-project" data-type="${type}"><span>${esc(label)}</span><i>${categoryThumb(type,i)}</i></button>`).join('')}
-              </div>
-            </section>
-            <section class="home-section">
-              <div class="home-section-head"><h2>Frequently used</h2><button data-action="show-templates">See all</button></div>
-              <div class="popular-grid compact-row">
-                ${designTypes.slice(0,12).map((t,i)=>`<button class="popular-card" data-action="new-project" data-type="${t.key}"><span class="popular-thumb pt-${i%8}">${popularThumb(t.key)}</span><strong>${esc(t.name)}</strong></button>`).join('')}
-              </div>
-            </section>
-            <section class="home-section">
-              <div class="home-section-head"><h2>Popular on Creative suite</h2><button data-action="show-templates">See all</button></div>
-              <div class="popular-grid">
-                ${designTypes.map((t,i)=>`<button class="popular-card" data-action="new-project" data-type="${t.key}"><span class="popular-thumb pt-${i%8}">${popularThumb(t.key)}</span><strong>${esc(t.name)}</strong></button>`).join('')}
-              </div>
-            </section>
-            <section class="home-section local-capabilities">
-              <div class="home-section-head"><h2>Design, edit and export</h2></div>
-              <div class="capability-grid">
-                ${[
-                  ['image','Editable photos','Free stock and uploads'],
-                  ['text','Text and brand','Fonts, styles and color kits'],
-                  ['elements','Elements','Shapes, charts, frames and grids'],
-                  ['download','Exports','PNG, JPG, SVG, PDF and project files'],
-                  ['pages','Multi-page','Duplicate, reorder and present pages'],
-                  ['save','Autosave','Reopens automatically']
-                ].map(([ic,t,d])=>`<button class="capability-card" data-action="new-project" data-type="presentation">${icon(ic)}<strong>${t}</strong><span>${d}</span></button>`).join('')}
-              </div>
-            </section>
+            <div id="templateView"></div>
           </div>
         </main>
         </div>
       </div>`;
-    bindHome();
+    bindHome(recent);
     if (window.mountCreativeGlassNav) window.mountCreativeGlassNav();
     const wavesHost = $('.home-hero-waves');
     if (wavesHost && window.mountSlicedWaves) {
@@ -1220,37 +1178,6 @@
     return reicon('layout');
   }
 
-  function categoryThumb(type,i) {
-    const colors = ['#eadcff','#dff5ff','#ffe6ef','#fff3c9','#e4ffe8','#e8e9ff','#ffe9db','#e6f0ff'];
-    const photo = {presentation:'meeting',doc:'workspace',youtube:'portrait',story:'fashion',logo:'designer',instagram:'fashion',resume:'portrait',whiteboard:'team',flyer:'food',website:'designer',invitation:'wedding',poster:'music',card:'coffee'}[type] || 'workspace';
-    const vector = type === 'logo' ? 'color-wheel' : type === 'whiteboard' ? 'creator-tools' : type === 'doc' || type === 'website' ? 'editor-scene' : '';
-    return `<span class="cat-thumb" style="background:${colors[i%colors.length]}"><img src="assets/stock/${photo}.jpg" alt="">${vector ? `<img class="cat-vector" src="assets/illustrations/${vector}.svg" alt="">` : ''}<b></b><i></i></span>`;
-  }
-
-  function popularThumb(type) {
-    if (type === 'instagram') return '<span class="brand-thumb brand-thumb-post"><img src="assets/brands/instagram-official.svg" alt="Instagram"></span>';
-    if (type === 'story') return '<span class="brand-thumb brand-thumb-story"><img src="assets/brands/instagram-official.svg" alt="Instagram"></span>';
-    if (type === 'youtube') return '<span class="brand-thumb brand-thumb-youtube"><img src="assets/brands/youtube-official.svg" alt="YouTube"></span>';
-    const [a, b, c] = getType(type).colors;
-    const common = `<rect width="132" height="84" rx="8" fill="#f0f1f4"/>`;
-    const shadow = 'filter="drop-shadow(0 2px 4px rgba(15,16,21,.16))"';
-    const art = {
-      presentation: `${common}<g ${shadow}><rect x="22" y="15" width="88" height="54" rx="5" fill="#fff"/><rect x="30" y="24" width="34" height="5" rx="2.5" fill="${b}"/><rect x="30" y="34" width="24" height="20" rx="3" fill="${a}" opacity=".88"/><rect x="60" y="42" width="36" height="4" rx="2" fill="#d7dce3"/><rect x="60" y="50" width="28" height="4" rx="2" fill="#e5e8ed"/><circle cx="98" cy="28" r="8" fill="${c}" opacity=".82"/></g>`,
-      instagram: `${common}<g ${shadow}><rect x="43" y="8" width="46" height="68" rx="8" fill="#fff"/><rect x="49" y="15" width="34" height="34" rx="5" fill="${a}"/><circle cx="60" cy="30" r="7" fill="${b}" opacity=".82"/><path d="M49 43l10-9 8 7 7-5 9 13H49z" fill="${c}" opacity=".8"/><path d="M66 60c-4-3-7-5.4-7-8.2 0-2 1.5-3.5 3.4-3.5 1.5 0 2.8.8 3.6 2 .8-1.2 2.1-2 3.6-2 1.9 0 3.4 1.5 3.4 3.5 0 2.8-3 5.2-7 8.2z" fill="${b}"/></g>`,
-      story: `${common}<g ${shadow}><rect x="49" y="4" width="34" height="76" rx="8" fill="#111827"/><rect x="53" y="9" width="26" height="66" rx="5" fill="${a}"/><circle cx="66" cy="29" r="10" fill="${b}" opacity=".86"/><path d="M53 61c8-15 17-18 26-28v42H53z" fill="${c}" opacity=".72"/><rect x="60" y="14" width="12" height="3" rx="1.5" fill="#fff" opacity=".82"/></g>`,
-      poster: `${common}<g ${shadow}><rect x="45" y="7" width="42" height="70" rx="4" fill="${a}"/><circle cx="66" cy="30" r="15" fill="${b}"/><path d="M45 54c12-13 25-6 42-20v43H45z" fill="${c}" opacity=".9"/><rect x="52" y="59" width="28" height="4" rx="2" fill="#fff"/><rect x="56" y="66" width="20" height="3" rx="1.5" fill="#fff" opacity=".72"/></g>`,
-      youtube: `${common}<g ${shadow}><rect x="18" y="18" width="96" height="50" rx="8" fill="${a}"/><rect x="18" y="18" width="96" height="50" rx="8" fill="#111827" opacity=".28"/><path d="M61 32v22l20-11z" fill="#fff"/><rect x="27" y="25" width="24" height="5" rx="2.5" fill="#fff" opacity=".8"/><rect x="87" y="56" width="18" height="5" rx="2.5" fill="${b}"/></g>`,
-      logo: `${common}<g ${shadow}><rect x="38" y="10" width="56" height="56" rx="12" fill="#fff"/><circle cx="66" cy="38" r="18" fill="${b}"/><path d="M66 20a18 18 0 0 1 0 36c6-5 10-11 10-18s-4-13-10-18z" fill="${c}" opacity=".9"/><circle cx="60" cy="32" r="5" fill="#fff"/><rect x="49" y="69" width="34" height="4" rx="2" fill="#c9ced7"/></g>`,
-      flyer: `${common}<g ${shadow}><rect x="42" y="7" width="48" height="70" rx="4" fill="#fff"/><rect x="48" y="13" width="36" height="24" rx="3" fill="${a}"/><path d="M48 33l12-10 9 7 8-5 7 12H48z" fill="${b}"/><rect x="49" y="44" width="28" height="5" rx="2.5" fill="${b}"/><rect x="49" y="54" width="34" height="3" rx="1.5" fill="#d7dce3"/><rect x="49" y="61" width="26" height="3" rx="1.5" fill="#e3e6eb"/><circle cx="83" cy="70" r="4" fill="${c}"/></g>`,
-      card: `${common}<g ${shadow}><rect x="18" y="23" width="96" height="42" rx="6" fill="#fff"/><rect x="18" y="23" width="96" height="42" rx="6" fill="${a}" opacity=".08"/><rect x="29" y="34" width="29" height="6" rx="3" fill="${b}"/><rect x="29" y="46" width="38" height="3" rx="1.5" fill="#cfd5dd"/><rect x="29" y="53" width="30" height="3" rx="1.5" fill="#e0e4ea"/><circle cx="94" cy="39" r="9" fill="${c}" opacity=".9"/><path d="M82 63h32v2H18v-2z" fill="${b}" opacity=".55"/></g>`,
-      invitation: `${common}<g ${shadow}><rect x="43" y="7" width="46" height="70" rx="5" fill="${a}"/><rect x="48" y="12" width="36" height="60" rx="4" fill="none" stroke="${b}" stroke-width="1.5" opacity=".7"/><circle cx="66" cy="29" r="9" fill="${c}"/><path d="M58 29c4-8 12-8 16 0-4 8-12 8-16 0z" fill="${b}" opacity=".75"/><rect x="55" y="46" width="22" height="4" rx="2" fill="${b}"/><rect x="52" y="55" width="28" height="3" rx="1.5" fill="#b98f62" opacity=".7"/></g>`,
-      resume: `${common}<g ${shadow}><rect x="42" y="7" width="48" height="70" rx="4" fill="#fff"/><circle cx="56" cy="22" r="8" fill="${b}"/><rect x="68" y="16" width="15" height="4" rx="2" fill="${a}"/><rect x="68" y="24" width="12" height="3" rx="1.5" fill="#cfd5dd"/><rect x="49" y="38" width="34" height="4" rx="2" fill="${c}" opacity=".78"/><rect x="49" y="48" width="15" height="22" rx="2" fill="#e5e8ed"/><rect x="69" y="48" width="14" height="3" rx="1.5" fill="#cfd5dd"/><rect x="69" y="56" width="14" height="3" rx="1.5" fill="#dfe3e9"/><rect x="69" y="64" width="10" height="3" rx="1.5" fill="#e5e8ed"/></g>`,
-      doc: `${common}<g ${shadow}><rect x="42" y="7" width="48" height="70" rx="4" fill="#fff"/><rect x="50" y="15" width="22" height="5" rx="2.5" fill="${b}"/><rect x="50" y="27" width="32" height="3" rx="1.5" fill="#d7dce3"/><rect x="50" y="34" width="32" height="3" rx="1.5" fill="#e0e4ea"/><rect x="50" y="41" width="25" height="3" rx="1.5" fill="#d7dce3"/><rect x="50" y="52" width="32" height="3" rx="1.5" fill="#e5e8ed"/><rect x="50" y="59" width="29" height="3" rx="1.5" fill="#e0e4ea"/><rect x="50" y="66" width="20" height="3" rx="1.5" fill="${c}" opacity=".55"/></g>`,
-      whiteboard: `${common}<g ${shadow}><rect x="14" y="14" width="104" height="56" rx="7" fill="#fff"/><rect x="23" y="24" width="22" height="16" rx="3" fill="${c}" opacity=".9"/><rect x="55" y="22" width="24" height="18" rx="3" fill="${b}" opacity=".86"/><rect x="87" y="31" width="20" height="16" rx="3" fill="#facc15" opacity=".9"/><path d="M45 32h10M79 32l8 4M34 40v12h28v-12" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/><circle cx="67" cy="58" r="4" fill="${b}"/><path d="M22 65h88" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></g>`
-    };
-    return `<svg class="popular-art popular-art-${type}" viewBox="0 0 132 84" aria-hidden="true">${art[type] || art.presentation}</svg>`;
-  }
-
   function sideNavItem(ic, label, active) {
     return `<button class="side-nav-item ${active ? 'active' : ''}" data-action="nav-${ic}" aria-label="${esc(label)}" title="${esc(label)}">${icon(ic)}<span class="label">${label}</span></button>`;
   }
@@ -1273,7 +1200,7 @@
     </button>`;
   }
 
-  function bindHome() {
+  function bindHome(recent) {
     const root = $('#app');
     root.onclick = e => {
       const toolBtn = e.target.closest('[data-tool]');
@@ -1287,20 +1214,24 @@
       if (action === 'new-project') createProject(btn.dataset.type || 'presentation');
       if (action === 'use-template') createProject(btn.dataset.type || 'presentation', btn.dataset.id);
       if (action === 'open-project') openEditor(btn.dataset.id);
-      if (action === 'show-templates') $('#templatesSection').scrollIntoView({ behavior: 'smooth' });
+      if (action === 'show-templates' || action === 'nav-home') {
+        const hash = action === 'show-templates' ? '#templates' : '#/';
+        if (location.hash !== hash) history.pushState(null, '', hash);
+        changeView();
+        return;
+      }
       if (action === 'show-projects') toast('Recent designs are already shown here');
       if (action === 'import-project') $('#projectImportInput').click();
       if (action === 'custom-size') openCustomSizeModal();
       if (action === 'filter-cat') {
-        $$('.pill', root).forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        const cat = btn.dataset.cat;
-        $('#homeTemplateRow').innerHTML = templates.filter(t => cat === 'All' || t.cat === cat).map(templateCard).join('');
+        category = btn.dataset.cat;
+        for (const chip of root.querySelectorAll('[data-cat]')) chip.setAttribute('aria-pressed', String(chip === btn));
+        updateResults();
+        return;
       }
       if (action.startsWith('nav-')) {
         const key = action.slice(4);
-        if (key === 'templates') $('#templatesSection').scrollIntoView({ behavior: 'smooth' });
-        else if (key === 'projects') toast('Your projects appear in Recent designs');
+        if (key === 'projects') toast('Your projects appear in Recent designs');
         else if (key === 'magic') {
           createProject('presentation');
           state.activePanel = 'magic';
@@ -1330,17 +1261,56 @@
       };
     });
     const search = $('#homeSearch');
-    if (search) search.oninput = e => {
-      state.search = e.target.value;
-      const q = state.search.trim().toLowerCase();
-      const templateMatches = templates.filter(t => !q || `${t.name} ${t.cat} ${t.type}`.toLowerCase().includes(q));
-      $('#homeTemplateRow').innerHTML = templateMatches.length ? templateMatches.map(templateCard).join('') : `<div class="empty-state" style="min-width:320px"><strong>No templates found</strong><p>Try a different format, style, or keyword.</p></div>`;
-      const recentRow = $('#homeRecentRow');
-      if (recentRow) {
-        const projectMatches = state.projects.slice(0, 10).filter(p => !q || `${p.title} ${p.type}`.toLowerCase().includes(q));
-        recentRow.innerHTML = projectMatches.length ? projectMatches.map(projectCard).join('') : `<div class="empty-state" style="min-width:320px"><strong>No matching designs</strong><p>Your saved designs will appear here.</p></div>`;
+    const tabs = $('.hero-tabs');
+    const browser = $('#templateView');
+    const categories = ['All', ...new Set(templates.map(t => t.cat))];
+    let category = 'All';
+    let browsing = false;
+    let query = '';
+
+    function updateResults() {
+      const q = search.value.trim().toLowerCase();
+      if (browsing) {
+        query = search.value;
+        const matches = templates.filter(t => (category === 'All' || t.cat === category)
+          && `${t.name} ${t.cat} ${t.type}`.toLowerCase().includes(q));
+        $('#templateResults').innerHTML = matches.map(templateCard).join('')
+          || '<p role="status">No templates found. Try another category or search.</p>';
+      } else {
+        state.search = search.value;
+        const row = $('#homeRecentRow');
+        if (row) row.innerHTML = recent.filter(p => `${p.title} ${p.type}`.toLowerCase().includes(q))
+          .map(projectCard).join('') || '<p role="status">No matching designs.</p>';
       }
-    };
+    }
+
+    function changeView() {
+      browsing = location.hash === '#templates';
+      document.title = browsing ? 'Browse templates — Creative' : 'Creative suite — Design anything';
+      tabs.classList.toggle('browsing', browsing);
+      for (const button of tabs.querySelectorAll('button')) {
+        const active = (button.dataset.action === 'show-templates') === browsing;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+      $('.quick-create').hidden = browsing;
+      $('.continue-section').hidden = browsing;
+      browser.innerHTML = browsing ? `
+        <section class="home-section template-library">
+          <div class="home-section-head"><h2>Browse templates</h2></div>
+          <div class="template-filters" role="group" aria-label="Template categories">
+            ${categories.map(cat => `<button data-action="filter-cat" data-cat="${esc(cat)}" aria-pressed="${cat === category}">${esc(cat)}</button>`).join('')}
+          </div>
+          <div id="templateResults" class="template-carousel"></div>
+        </section>` : '';
+      search.placeholder = browsing ? 'Search templates' : 'Search your designs';
+      search.parentElement.setAttribute('aria-label', search.placeholder);
+      search.value = browsing ? query : state.search;
+      updateResults();
+      $('.home-canvas-card').scrollTop = 0;
+    }
+    search.oninput = updateResults;
+    changeView();
   }
 
   function openCustomSizeModal() {
@@ -3790,8 +3760,7 @@
     }
     if (state.screen === 'home' && e.ctrlKey && e.altKey && e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       e.preventDefault();
-      const target = e.key === 'ArrowRight' ? $('#templatesSection') : $('.home-content');
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $(e.key === 'ArrowRight' ? '.hero-tabs [data-action="show-templates"]' : '.hero-tabs [data-action="nav-home"]').click();
       return;
     }
     if (state.screen !== 'editor' || !state.canvas) return;

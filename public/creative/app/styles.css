@@ -2241,3 +2241,73 @@ button.cloud-avatar {
   .quick-item:hover .quick-icon { transform: translateY(-3px) scale(1.08); }
   .quick-item:active .quick-icon { transform: scale(.96); }
 }
+
+/* Creative sections share a single sliding glass lens. */
+.hero-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(276px, 100%);
+  background: rgba(240,244,240,.8);
+  border-radius: 24px;
+}
+.hero-tabs button {
+  position: relative;
+  justify-content: center;
+  border-radius: 20px;
+  padding: 0 6px;
+}
+.hero-tabs button.active { color: var(--sheshat-green); background: transparent; font-weight: 720; }
+.hero-tabs button:not(.active):hover { background: #ffffff55; }
+#tabGlass {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 4px);
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 2px 6px #1e42391c;
+  pointer-events: none;
+}
+.hero-tabs.browsing #tabGlass { transform: translateX(calc(100% + 2px)); }
+@media (prefers-reduced-motion: no-preference) {
+  #tabGlass { transition: transform .43s cubic-bezier(.22,1.18,.36,1); }
+  .template-library { animation: reveal-library .25s ease-out; }
+}
+@keyframes reveal-library { from { opacity: 0; transform: translateY(6px); } }
+.template-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.template-filters button {
+  padding: 8px 14px;
+  border: 1px solid #d5dfd8;
+  border-radius: 20px;
+  font-size: 14px;
+  color: var(--sheshat-green);
+}
+.template-filters button:hover { background: var(--sheshat-sage); }
+.template-filters button[aria-pressed="true"] { color: white; background: var(--sheshat-green); }
+#templateResults { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(220px,100%),1fr)); gap: 24px 16px; overflow: visible; }
+#templateResults .template-card { min-width: 0; }
+#creative-account-menu {
+  position: fixed;
+  inset: 80px 16px auto auto;
+  margin: 0;
+  width: 218px;
+  padding: 6px;
+  border: 1px solid #d5dfd8;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 12px 36px #1e42391c;
+}
+#creative-account-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: var(--sheshat-green);
+  font-size: 15px;
+  border-radius: 12px;
+}
+#creative-account-menu button:hover { background: var(--sheshat-sage); }
+@media (max-width: 360px) {
+  .hero-tabs .icon { display: none; }
+}
