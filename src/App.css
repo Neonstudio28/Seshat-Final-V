@@ -2114,6 +2114,11 @@ textarea::placeholder {
 }
 
 .home-page > .home-topbar,
+.home-page > .home-main {
+  position: relative;
+  z-index: 1;
+}
+
 .home-page > .home-cloud-signin,
 .home-account-menu__cloud {
   margin-top: 12px;
@@ -2243,11 +2248,6 @@ textarea::placeholder {
 
 .save-state--error {
   color: #b45309 !important;
-}
-
-.home-main {
-  position: relative;
-  z-index: 1;
 }
 
 .home-page > .home-topbar {
