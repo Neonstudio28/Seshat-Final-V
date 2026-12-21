@@ -160,7 +160,7 @@ For production authentication, configure Supabase Auth redirect URLs for the dep
 
 ### Auth0 third-party authentication
 
-Auth0 is additive: existing magic-link users keep their UUID `sub` ownership, while Auth0 users receive a deterministic UUID owner claim through the post-login Action template in [`auth0/actions/sheshat-post-login.cjs`](./auth0/actions/sheshat-post-login.cjs). The shared browser integration lives in `public/creative/app/sheshat-auth0.js`; `src/sheshatCloud.ts` dynamically loads the same session helper for Classroom so both products share the Auth0 session on one origin.
+Auth0 is additive: existing magic-link users keep their UUID `sub` ownership, while Auth0 users receive a deterministic UUID owner claim through the post-login Action template in [`auth0/actions/sheshat-post-login.cjs`](./auth0/actions/sheshat-post-login.cjs). The shared browser integration lives in `public/creative/app/sheshat-auth0.js`; `src/sheshatCloud.ts` dynamically loads the same session helper for Classroom so both products share the Auth0 session on one origin. Sheshat uses the official lower-level Auth0 SPA SDK rather than the React-only provider because Creative is a static non-React application and both products must share one browser session.
 
 Setup requirements for an Auth0 single-page application:
 
