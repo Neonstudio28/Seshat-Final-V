@@ -10,7 +10,6 @@ import {
 import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import ArrowRight from 'reicon-react/icons/ArrowRight'
 import ArrowUpRight from 'reicon-react/icons/ArrowUpRight'
-import ArrowsRotate from 'reicon-react/icons/ArrowsRotate'
 import Cpu from 'reicon-react/icons/Cpu'
 import Check from 'reicon-react/icons/Check'
 import AlertCircle from 'reicon-react/icons/AlertCircle'
@@ -25,7 +24,6 @@ import Checklist from 'reicon-react/icons/Checklist'
 import LockKeyhole from 'reicon-react/icons/LockKeyhole'
 import Messages3 from 'reicon-react/icons/Messages3'
 import Display from 'reicon-react/icons/Display'
-import Cursor from 'reicon-react/icons/Cursor'
 import PenLine from 'reicon-react/icons/PenLine'
 import Printer from 'reicon-react/icons/Printer'
 import Route from 'reicon-react/icons/Route'
@@ -37,7 +35,6 @@ const CircleAlert = AlertCircle
 const ListChecks = Checklist
 const MessagesSquare = Messages3
 const MonitorPlay = Display
-const MousePointer2 = Cursor
 const ScanEye = EyeScan
 import Aurora from './Aurora/Aurora'
 import GradientBlinds from './GradientBlinds/GradientBlinds'
@@ -47,14 +44,13 @@ import CountUp from './ReactBits/CountUp/CountUp'
 import DecryptedText from './ReactBits/DecryptedText/DecryptedText'
 import GradientText from './ReactBits/GradientText/GradientText'
 import ShinyText from './ReactBits/ShinyText/ShinyText'
-import TextType from './ReactBits/TextType/TextType'
 import { registerLandingTools } from '../webmcp'
-import { appUrl, creativeUrl, demoWorkspaceOrigin } from '../siteUrls'
+import { appUrl, creativeUrl } from '../siteUrls'
 import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion'
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -103,10 +99,6 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
     title: 'Creative suite · Included with Sheshat',
     description: 'A creative suite for presentations, classroom visuals, documents, exports, and editable design assets.',
   },
-  demo: {
-    title: 'Demo · Sheshat',
-    description: 'Use an interactive Sheshat worksheet workspace from source material to a printable board.',
-  },
   privacy: {
     title: 'Privacy · Sheshat',
     description: 'What Sheshat collects, how your worksheets and designs are stored, and the choices you have.',
@@ -121,7 +113,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   changelog: {
     title: 'Changelog · Sheshat',
-    description: 'Current product changes across the worksheet workspace, demo, WebMCP tools, and Creative suite.',
+    description: 'Current product changes across the worksheet workspace, WebMCP tools, and Creative suite.',
   },
   blog: {
     title: 'Blog · Sheshat',
@@ -133,7 +125,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   support: {
     title: 'Support · Sheshat',
-    description: 'Support paths for the Sheshat worksheet workspace, WebMCP tools, demo, and Creative suite.',
+    description: 'Support paths for the Sheshat worksheet workspace, WebMCP tools, and Creative suite.',
   },
   unavailable: {
     title: 'Service Unavailable · Sheshat',
@@ -145,7 +137,6 @@ const navigation: Array<{ href: string; label: string; page: MarketingPageKind }
   { href: '/', label: 'Product', page: 'overview' },
   { href: '/creative', label: 'Creative', page: 'creative' },
   { href: '/webmcp', label: 'WebMCP', page: 'webmcp' },
-  { href: '/demo', label: 'Demo', page: 'demo' },
 ]
 
 const sheshatEmails = {
@@ -346,7 +337,6 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             <strong>Product</strong>
             <Link href="/">Sheshat Worksheets</Link>
             <Link href="/creative">Sheshat Creative</Link>
-            <Link href="/demo">Demo</Link>
             <Link href="/support">Support</Link>
           </nav>
           <nav aria-label="Company">
@@ -474,7 +464,7 @@ function Hero({
   ground,
   compact = false,
   primary = { href: appUrl('/'), label: 'Open workspace' },
-  secondary = { href: '/demo', label: 'Try the interactive demo' },
+  secondary = { href: creativeUrl('/'), label: 'Try Creative suite' },
 }: {
   title: string
   lead: string
@@ -729,7 +719,7 @@ function OverviewPage() {
             <AnimatedLead text="WebMCP agents edit the same board you do." />
             <div className="hpl-actions">
               <Link href={appUrl('/')} className="hpl-button hpl-button--dark">Open workspace</Link>
-              <Link href="/demo" className="hpl-button hpl-button--light">Try the interactive demo</Link>
+              <Link href={creativeUrl('/')} className="hpl-button hpl-button--light">Try Creative suite</Link>
             </div>
           </div>
           <HeroAppFrame />
@@ -872,21 +862,6 @@ const workflowSteps = [
 ]
 
 
-const demoWorkspaceStorageKey = 'sheshat-demo-workspace-id'
-const demoWorkspaceIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-function getDemoWorkspaceId() {
-  try {
-    const existing = window.localStorage.getItem(demoWorkspaceStorageKey) || ''
-    if (demoWorkspaceIdPattern.test(existing)) return existing
-    const id = window.crypto.randomUUID()
-    window.localStorage.setItem(demoWorkspaceStorageKey, id)
-    return id
-  } catch {
-    return '00000000-0000-4000-8000-000000000001'
-  }
-}
-
 const toolGroups = [
   {
     title: 'Stage and generate',
@@ -917,7 +892,7 @@ function WebmcpPage() {
         compact
         title="Tools bound to the page the teacher sees."
         primary={{ href: appUrl('/'), label: 'Open workspace' }}
-        secondary={{ href: '/demo', label: 'Try the interactive demo' }}
+        secondary={{ href: creativeUrl('/'), label: 'Try Creative suite' }}
         lead="Sheshat registers imperative document tools client-side, so an agent can read and mutate the live worksheet instead of inferring state from the DOM."
       />
       <Section className="marketing-section--white">
@@ -994,7 +969,7 @@ function CreativePage() {
         title="Creative suite, included with Sheshat."
         lead="A design studio for class visuals, presentations, document covers, and export-ready creative assets — opened directly in the browser."
         primary={{ href: creativeUrl('/'), label: 'Launch creative suite' }}
-        secondary={{ href: '/demo', label: 'See the teaching workflow' }}
+        secondary={{ href: appUrl('/'), label: 'Open workspace' }}
         ground={(
           <div className="marketing-hero__ground creative-waves" aria-hidden="true">
             <SlicedWaves
@@ -1115,102 +1090,6 @@ function CreativePage() {
   )
 }
 
-function DemoPage() {
-  const demoFrame = useRef<HTMLIFrameElement>(null)
-  const [demoReady, setDemoReady] = useState(false)
-  const [demoFeedback, setDemoFeedback] = useState('Loading the seeded workspace…')
-  const workspaceOrigin = demoWorkspaceOrigin()
-  const demoWorkspacePath = `/workspace/${getDemoWorkspaceId()}?demo=1`
-
-  useEffect(() => {
-    const handleWorkspaceMessage = (event: MessageEvent) => {
-      if (event.origin !== workspaceOrigin) return
-      const data = event.data as { source?: string; type?: string; message?: string }
-      if (data?.source !== 'sheshat-workspace-demo' || data.type !== 'complete' || !data.message) return
-      setDemoFeedback(data.message)
-    }
-    window.addEventListener('message', handleWorkspaceMessage)
-    return () => window.removeEventListener('message', handleWorkspaceMessage)
-  }, [workspaceOrigin])
-
-  const sendDemoCommand = (action: 'fit' | 'swap' | 'reset') => {
-    const frameWindow = demoFrame.current?.contentWindow
-    if (!frameWindow) return
-    if (action === 'reset') {
-      frameWindow.postMessage({ source: 'sheshat-marketing-demo', type: 'reset' }, workspaceOrigin)
-      setDemoFeedback('Resetting the live board…')
-      return
-    }
-    frameWindow.postMessage({
-      source: 'sheshat-marketing-demo',
-      type: 'instruction',
-      action,
-      instruction: action === 'fit'
-        ? 'Make the practice shorter'
-        : 'Swap the fractions question for a decimals question',
-    }, workspaceOrigin)
-    setDemoFeedback(action === 'fit'
-      ? 'Running the real revision agent against the visible board…'
-      : 'Swapping a question through the live workspace state…')
-  }
-
-  return (
-    <>
-      <Section className="marketing-section--white marketing-section--demo">
-        <div className="real-demo" data-reveal>
-          <div className="real-demo__intro">
-            <h1>Try the worksheet loop.</h1>
-            <AnimatedLead text="Start with a real Grade 4 board that fails two checks. Run a guided revision, watch the workspace mutate, then open the same board full size." />
-          </div>
-          <div className="real-demo__controls" data-ui="true" aria-label="Guided demo actions">
-            <div className="real-demo__start"><span aria-hidden="true" />Start point <strong>2 of 4 checks</strong></div>
-            <button type="button" disabled={!demoReady} onClick={() => sendDemoCommand('fit')}><Clock3 size={14} /> Make it fit 15 minutes</button>
-            <button type="button" disabled={!demoReady} onClick={() => sendDemoCommand('swap')}><PenLine size={14} /> Swap a question</button>
-            <button type="button" disabled={!demoReady} onClick={() => sendDemoCommand('reset')}><ArrowsRotate size={14} /> Reset</button>
-          </div>
-          <p className="real-demo__feedback" aria-live="polite">{demoFeedback}</p>
-          <motion.div
-            className="real-demo__frame"
-            data-ui="true"
-            whileHover={{ scale: 1.006 }}
-            transition={{ type: 'spring', duration: 0.45, bounce: 0 }}
-          >
-            <div className="real-demo__chrome">
-              <span>Live Sheshat workspace</span>
-              <Link href={appUrl(`${demoWorkspacePath}&continue=1`)}>Open full size <ArrowUpRight size={14} /></Link>
-            </div>
-            <div className="real-demo__viewport">
-              <iframe
-                ref={demoFrame}
-                title="Seeded Sheshat worksheet workspace"
-                src={appUrl(demoWorkspacePath)}
-                onLoad={() => {
-                  setDemoReady(true)
-                  setDemoFeedback('Ready. Start with a guided revision or edit the board directly.')
-                }}
-              />
-            </div>
-          </motion.div>
-          <TextType as="p" className="real-demo__note" text="These controls send real instructions into the embedded workspace. Nothing is mocked: the same deterministic revision path, board state, and constraint checks used by Sheshat run in place." typingSpeed={14} initialDelay={250} loop={false} showCursor={false} startOnVisible />
-        </div>
-      </Section>
-      <Section className="marketing-section--sage">
-        <SectionHeading title="One shared worksheet state." align="center">
-          A teacher edit and a WebMCP mutation write to the same structured board, so every check describes the worksheet the class will receive.
-        </SectionHeading>
-        <div className="lookfor-grid">
-          <article data-reveal><MousePointer2 size={20} /><h3>Edit directly</h3><p>The teacher changes a prompt or removes a question in the visible board.</p></article>
-          <article data-reveal><Bot size={20} /><h3>Mutate through WebMCP</h3><p>The revision agent calls a tool against stable question IDs and visible state.</p></article>
-          <article data-reveal><Gauge size={20} /><h3>Recheck immediately</h3><p>Both paths rerun the same four deterministic checks.</p></article>
-        </div>
-        <div className="hpl-actions hpl-actions--center" data-reveal>
-          <Link href={appUrl('/')} className="hpl-button hpl-button--dark">Open workspace</Link>
-        </div>
-      </Section>
-    </>
-  )
-}
-
 function PrivacyPage() {
   return (
     <div className="legal-content">
@@ -1220,7 +1099,7 @@ function PrivacyPage() {
           <span className="legal-kicker">Legal</span>
           <h1>Privacy Policy<span>.</span></h1>
           <p className="legal-updated">Last updated 22 December 2026</p>
-          <p className="legal-intro">This Privacy Policy explains how Sheshat ("we," "us," or "our") collects, uses, discloses, and safeguards your information when you use our services: the marketing site at sheshat.tech, the worksheet workspace at app.sheshat.tech, the Creative studio at creative.sheshat.tech, and the demo environment. It also describes your privacy rights and choices.</p>
+          <p className="legal-intro">This Privacy Policy explains how Sheshat ("we," "us," or "our") collects, uses, discloses, and safeguards your information when you use our services: the marketing site at sheshat.tech, the worksheet workspace at app.sheshat.tech, and the Creative studio at creative.sheshat.tech. It also describes your privacy rights and choices.</p>
 
           <h2>1. Controller and contact</h2>
           <p>The data controller for Sheshat is Sheshat (operator details confirmed at <a href="/contact">contact page</a>). You can contact us regarding this policy or your data at <a href={mailto(sheshatEmails.contact, 'Sheshat privacy request')}>{sheshatEmails.contact}</a>.</p>
@@ -1372,7 +1251,7 @@ function TermsPage() {
           <span className="legal-kicker">Legal</span>
           <h1>Terms of Use<span>.</span></h1>
           <p className="legal-updated">Last updated 22 December 2026</p>
-          <p className="legal-intro">These Terms of Use ("Terms") govern your access to and use of Sheshat — the marketing site (<strong>sheshat.tech</strong>), the worksheet workspace (<strong>app.sheshat.tech</strong>), the Creative studio (<strong>creative.sheshat.tech</strong>), and the demo environment (collectively, the "Services"). By using the Services, you agree to these Terms. If you do not agree, do not use the Services.</p>
+          <p className="legal-intro">These Terms of Use ("Terms") govern your access to and use of Sheshat — the marketing site (<strong>sheshat.tech</strong>), the worksheet workspace (<strong>app.sheshat.tech</strong>), and the Creative studio (<strong>creative.sheshat.tech</strong>) (collectively, the "Services"). By using the Services, you agree to these Terms. If you do not agree, do not use the Services.</p>
 
           <h2>1. Parties and definitions</h2>
           <p><strong>"Sheshat," "we," "us," "our"</strong> refers to the operator of the Services (see <a href="/contact">contact page</a> for legal entity details). <strong>"You," "your"</strong> means the individual or entity accessing the Services. <strong>"Content"</strong> means any text, images, designs, data, or other material you upload, create, or generate through the Services. <strong>"Subprocessors"</strong> means Auth0, Vercel, Supabase, Google, NVIDIA, and any successors.</p>
@@ -1540,7 +1419,7 @@ function AboutPage() {
           <p>Completion time, reading level, question balance, and standards coverage stay visible while the worksheet changes.</p>
 
           <h2>One product surface</h2>
-          <p>Worksheets, agent tools, the interactive demo, and Creative suite are connected parts of the same product.</p>
+          <p>Worksheets, agent tools, and Creative suite are connected parts of the same product.</p>
 
           <h2>Contact</h2>
           <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat inquiry')}>{sheshatEmails.contact}</a></address>
@@ -1733,8 +1612,8 @@ function ContactPage() {
           <p><a href={mailto(sheshatEmails.sales, 'Sheshat classroom pilot')} className="info-card__link">Email {sheshatEmails.sales} <ArrowRight size={14} /></a></p>
 
           <h2>Try before writing</h2>
-          <p>The seeded demo uses the real workspace and can be reset at any time, so you can inspect the product loop first.</p>
-          <p><a href="/demo" className="info-card__link">Open demo <ArrowRight size={14} /></a></p>
+          <p>The seeded workspace can be reset at any time, so you can inspect the product loop first.</p>
+          <p><a href={appUrl('/')} className="info-card__link">Open workspace <ArrowRight size={14} /></a></p>
 
           <h2>Contact</h2>
           <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat inquiry')}>{sheshatEmails.contact}</a></address>
@@ -1753,7 +1632,7 @@ function SupportPage() {
           <span className="legal-kicker">Support</span>
           <h1>Support for the worksheet loop.<span>.</span></h1>
           <p className="legal-updated">Last updated 22 December 2026</p>
-          <p className="legal-intro">Use these paths when something in the workspace, demo, WebMCP surface, or Creative suite needs attention.</p>
+          <p className="legal-intro">Use these paths when something in the workspace, WebMCP surface, or Creative suite needs attention.</p>
 
           <h2>Workspace support</h2>
           <p>Send a worksheet workspace issue with the visible board state, browser, and the action you expected Sheshat to take.</p>
@@ -1764,8 +1643,8 @@ function SupportPage() {
           <p><a href="/webmcp" className="info-card__link">Read WebMCP <ArrowRight size={14} /></a></p>
 
           <h2>Demo help</h2>
-          <p>Reset the seeded workspace or open it full size when you want a clean deterministic starting board.</p>
-          <p><a href="/demo" className="info-card__link">Open demo <ArrowRight size={14} /></a></p>
+          <p>Use the workspace to test the product loop. The seeded workspace can be reset at any time.</p>
+          <p><a href={appUrl('/')} className="info-card__link">Open workspace <ArrowRight size={14} /></a></p>
 
           <h2>Privacy questions</h2>
           <p>Review the privacy model and the exact boundary for configured generation.</p>
@@ -1843,11 +1722,11 @@ function BlogPage() {
           <span className="legal-kicker">Blog</span>
           <h1>Notes from the worksheet loop.<span>.</span></h1>
           <p className="legal-updated">Last updated 22 December 2026</p>
-          <p className="legal-intro">Short product notes explaining the decisions behind Sheshat's real demo, inspectable agent tools, and included Creative suite.</p>
+          <p className="legal-intro">Short product notes explaining the decisions behind Sheshat's workspace, inspectable agent tools, and included Creative suite.</p>
 
-          <h2>Why the demo is a real workspace</h2>
-          <p>A credible worksheet product demo should expose live state, real constraints, and reversible actions rather than a video or static mockup.</p>
-          <p><a href="/demo" className="info-card__link">Open the demo <ArrowRight size={14} /></a></p>
+          <h2>Why the workspace is real</h2>
+          <p>A credible worksheet product should expose live state, real constraints, and reversible actions rather than a video or static mockup.</p>
+          <p><a href={appUrl('/')} className="info-card__link">Open workspace <ArrowRight size={14} /></a></p>
 
           <h2>WebMCP makes agent work inspectable</h2>
           <p>Browser tools need stable identifiers and visible state so a teacher can see what changed instead of trusting a hidden automation layer.</p>
@@ -1872,7 +1751,6 @@ export function MarketingPage({ page }: { page: MarketingPageKind }) {
   else if (page === 'terms') content = <TermsPage />
   else if (page === 'webmcp') content = <WebmcpPage />
   else if (page === 'creative') content = <CreativePage />
-  else if (page === 'demo') content = <DemoPage />
   else if (page === 'about') content = <AboutPage />
   else if (page === 'changelog') content = <ChangelogPage />
   else if (page === 'blog') content = <BlogPage />

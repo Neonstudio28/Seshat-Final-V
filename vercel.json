@@ -594,28 +594,6 @@
       "statusCode": 307
     },
     {
-      "source": "/demo",
-      "has": [
-        {
-          "type": "host",
-          "value": "app.sheshat.tech"
-        }
-      ],
-      "destination": "https://sheshat.tech/demo",
-      "statusCode": 307
-    },
-    {
-      "source": "/demo",
-      "has": [
-        {
-          "type": "host",
-          "value": "creative.sheshat.tech"
-        }
-      ],
-      "destination": "https://sheshat.tech/demo",
-      "statusCode": 307
-    },
-    {
       "source": "/privacy",
       "has": [
         {
