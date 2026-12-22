@@ -3,8 +3,8 @@ import { TogglePricingCards, type PricingPlan } from './vendor/TogglePricingCard
 import './PricingPage.css'
 import { appUrl } from '../siteUrls'
 
-const images = import.meta.glob('./pricing-art/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-const art = (name: string) => images['./pricing-art/' + name + '.png']
+const images = import.meta.glob('./pricing-art/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const art = (name: string) => images['./pricing-art/' + name + '.webp']
 
 const individualPlans: PricingPlan[] = [
   { name: 'Free', price: 0, yearlyPrice: 0, description: 'For getting started', artwork: art('free'), features: ['Worksheet workspace', 'Live fit checks', 'Creative design tools', 'Standard exports'], action: { label: 'Start free', href: appUrl('/') } },
