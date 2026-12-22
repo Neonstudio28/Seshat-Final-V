@@ -1,1 +1,1 @@
-Place ChatGPT-generated artwork here as free.png, educator.png, scholar.png, school.png and custom.png. The pricing page discovers these files automatically.
+Pricing artwork is loaded automatically from free.webp, educator.webp, scholar.webp, school.webp and custom.webp. Images are optimized for card backgrounds.

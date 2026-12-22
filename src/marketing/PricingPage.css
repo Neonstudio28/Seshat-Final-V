@@ -19,7 +19,7 @@
 .sh-card-heading.has-artwork { min-height: 190px; background-size: cover; background-position: center; color: #fffdf7; }
 .sh-card-heading.has-artwork .sh-card-price span, .sh-card-heading.has-artwork .sh-card-description { color: #f1eee3; }
 .sh-card-heading { padding: 20px 18px; border-radius: 8px; background: #e5eae1; }
-.is-featured .sh-card-heading { background: #17352f; color: #fffdf7; }
+.is-featured .sh-card-heading { background-color: #17352f; color: #fffdf7; }
 .sh-card-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sh-card-name h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; }
 .sh-card-name span { font-size: 11px; color: #efd18a; border: 1px solid #82744d; padding: 3px 7px; border-radius: 4px; }
