@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { TogglePricingCards, type PricingPlan } from './vendor/TogglePricingCards'
 import './PricingPage.css'
 import { appUrl } from '../siteUrls'
@@ -26,7 +26,22 @@ const comparison: Array<[string, string, string, string]> = [
 
 export default function PricingPage() {
   const plans = useMemo(() => individualPlans, [])
+  const notice = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    let acknowledged = false
+    try { acknowledged = sessionStorage.getItem('sheshat-pricing-notice') === 'dismissed' } catch { /* Storage may be unavailable. */ }
+    if (!acknowledged && !notice.current?.open) notice.current?.showModal()
+  }, [])
+  const acknowledgeNotice = () => {
+    try { sessionStorage.setItem('sheshat-pricing-notice', 'dismissed') } catch { /* Storage may be unavailable. */ }
+  }
   return <div className="sh-pricing"><div className="sh-pricing-wrap">
+    <dialog ref={notice} className="sh-pricing-notice" aria-labelledby="pricing-notice-title" aria-describedby="pricing-notice-description" onClose={acknowledgeNotice}>
+      <div className="sh-notice-label"><span aria-hidden="true">!</span> Pricing notice</div>
+      <h2 id="pricing-notice-title">THIS IS A DEMO PAGE</h2>
+      <p id="pricing-notice-description"><strong>Sheshat is currently free for everyone.</strong> The plans and prices shown here are examples only.</p>
+      <button type="button" onClick={() => notice.current?.close()}>Got it</button>
+    </dialog>
     <section className="sh-pricing-hero" aria-labelledby="pricing-title">
       <div className="sh-pricing-kicker"><i /> Sheshat pricing <span>Demo</span></div>
       <h1 id="pricing-title">Plans for teachers<br />and schools.</h1>
