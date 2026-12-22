@@ -1136,11 +1136,11 @@ function PrivacyPage() {
           <h3>2.4 AI feature data</h3>
           <p>When you use AI features, the following are sent to the respective model providers <strong>only when the feature is enabled and you trigger it</strong>:</p>
           <ul>
-            <li><strong>Worksheet generation/revision (Google Gemini):</strong> Source material, constraints, revision instructions, and worksheet context.</li>
-            <li><strong>Ma'at in Creative (NVIDIA):</strong> Your prompt, any selected text, and generation mode (copy/vector).</li>
+            <li><strong>Worksheet generation/revision (AI provided by Alphabet Inc):</strong> Source material, constraints, revision instructions, and worksheet context.</li>
+            <li><strong>Ma'at in Creative (AI provided by Nvidia Corp):</strong> Your prompt, any selected text, and generation mode (copy/vector).</li>
           </ul>
           <p>When AI is not configured, Sheshat uses a built-in offline template in your browser — no data leaves your device for generation.</p>
-          <p>Google privacy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>. NVIDIA privacy: <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">nvidia.com/privacy</a>.</p>
+          <p>Alphabet Inc privacy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>. Nvidia Corp privacy: <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">nvidia.com/privacy</a>.</p>
 
           <h2>3. Legal bases for processing (GDPR Article 6)</h2>
           <table style={{width:'100%', borderCollapse:'collapse', margin:'16px 0', fontSize:'15px'}}>
@@ -1161,8 +1161,8 @@ function PrivacyPage() {
             <li><strong>Auth0 (Okta, Inc.)</strong> — USA — Authentication & identity management. SCCs + UK Addendum.</li>
             <li><strong>Vercel, Inc.</strong> — USA — Hosting, edge functions, analytics. SCCs + UK Addendum.</li>
             <li><strong>Supabase, Inc.</strong> — USA — PostgreSQL database, file storage, realtime. SCCs + UK Addendum.</li>
-            <li><strong>Google LLC</strong> — USA — Gemini API, Google Fonts. SCCs + UK Addendum.</li>
-            <li><strong>NVIDIA Corporation</strong> — USA — Ma'at API (Qwen via NVIDIA NIM). SCCs + UK Addendum.</li>
+            <li><strong>Alphabet Inc</strong> — USA — AI models, Google Fonts. SCCs + UK Addendum.</li>
+            <li><strong>Nvidia Corp</strong> — USA — AI models. SCCs + UK Addendum.</li>
           </ul>
           <p>Data transferred to the US relies on the <strong>EU-US Data Privacy Framework</strong> (where the recipient is certified) and/or SCCs. You can request a copy of the transfer mechanisms by emailing us.</p>
 
@@ -1254,7 +1254,7 @@ function TermsPage() {
           <p className="legal-intro">These Terms of Use ("Terms") govern your access to and use of Sheshat — the marketing site (<strong>sheshat.tech</strong>), the worksheet workspace (<strong>app.sheshat.tech</strong>), and the Creative studio (<strong>creative.sheshat.tech</strong>) (collectively, the "Services"). By using the Services, you agree to these Terms. If you do not agree, do not use the Services.</p>
 
           <h2>1. Parties and definitions</h2>
-          <p><strong>"Sheshat," "we," "us," "our"</strong> refers to the operator of the Services (see <a href="/contact">contact page</a> for legal entity details). <strong>"You," "your"</strong> means the individual or entity accessing the Services. <strong>"Content"</strong> means any text, images, designs, data, or other material you upload, create, or generate through the Services. <strong>"Subprocessors"</strong> means Auth0, Vercel, Supabase, Google, NVIDIA, and any successors.</p>
+          <p><strong>"Sheshat," "we," "us," "our"</strong> refers to the operator of the Services (see <a href="/contact">contact page</a> for legal entity details). <strong>"You," "your"</strong> means the individual or entity accessing the Services. <strong>"Content"</strong> means any text, images, designs, data, or other material you upload, create, or generate through the Services. <strong>"Subprocessors"</strong> means Auth0, Vercel, Supabase, AI provided by Alphabet Inc, AI provided by Nvidia Corp, and any successors.</p>
 
           <h2>2. Eligibility and accounts</h2>
           <ul>
@@ -1287,8 +1287,8 @@ function TermsPage() {
           <h2>4. AI features — important disclosures</h2>
           <h3>4.1 How it works</h3>
           <ul>
-            <li><strong>Worksheet generation/revision:</strong> Uses <strong>Google Gemini API</strong> (when enabled). Your source material, constraints, and instructions are sent to Google to generate structured worksheet JSON.</li>
-            <li><strong>Ma'at in Creative:</strong> Uses <strong>NVIDIA API</strong> (Qwen model via NVIDIA NIM). Your prompt and any selected text are sent to NVIDIA.</li>
+            <li><strong>Worksheet generation/revision:</strong> Uses <strong>AI provided by Alphabet Inc</strong> (when enabled). Your source material, constraints, and instructions are sent to the AI provider to generate structured worksheet JSON.</li>
+            <li><strong>Ma'at in Creative:</strong> Uses <strong>AI provided by Nvidia Corp</strong>. Your prompt and any selected text are sent to the AI provider.</li>
             <li><strong>Offline fallback:</strong> When AI is not configured or fails, Sheshat uses a built-in template in your browser — no data leaves your device.</li>
           </ul>
 
@@ -1301,7 +1301,7 @@ function TermsPage() {
           </ul>
 
           <h3>4.3 Provider terms</h3>
-          <p>Your use of AI features is also subject to <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Google Gemini API Terms</a> and <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-use/" target="_blank" rel="noopener noreferrer">NVIDIA Terms of Use</a>. We are not liable for provider changes, outages, or policy updates.</p>
+          <p>Your use of AI features is also subject to the terms of the AI providers: <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Alphabet Inc AI Terms</a> and <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-use/" target="_blank" rel="noopener noreferrer">Nvidia Corp AI Terms</a>. We are not liable for provider changes, outages, or policy updates.</p>
 
           <h2>5. Acceptable use</h2>
           <p>You agree not to:</p>
@@ -1338,8 +1338,8 @@ function TermsPage() {
             <li><strong>Auth0 (Okta):</strong> Authentication, identity, account emails. <a href="https://auth0.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://auth0.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
             <li><strong>Vercel:</strong> Hosting, edge functions, serverless API routes. <a href="https://vercel.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
             <li><strong>Supabase:</strong> PostgreSQL database, file storage, realtime, auth integration. <a href="https://supabase.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
-            <li><strong>Google:</strong> Gemini API, Google Fonts. <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
-            <li><strong>NVIDIA:</strong> Ma'at API (Qwen via NIM). <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-use/" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+            <li><strong>Alphabet Inc:</strong> AI models, Google Fonts. <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+            <li><strong>Nvidia Corp:</strong> AI models. <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-use/" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy</a></li>
           </ul>
           <p>We may change subprocessors with notice. Provider outages, changes, or terminations may affect Service availability.</p>
 
