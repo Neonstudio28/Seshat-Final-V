@@ -54,7 +54,7 @@ import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable' | 'parental-consent-demo'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -138,6 +138,10 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   unavailable: {
     title: 'Service Unavailable · Sheshat',
     description: 'Sheshat is currently unavailable in your country.',
+  },
+  'parental-consent-demo': {
+    title: 'Parental Consent Demo · Sheshat',
+    description: 'Interactive demo of the parental consent flow for users under 13 (US) / 16 (EEA).',
   },
 }
 
@@ -1328,7 +1332,37 @@ function PrivacyPage() {
           <p>Sheshat is designed for <strong>teachers, educators, and adults</strong>. It is not directed to children under 13 (US) or under 16 (EU/UK, per GDPR-K). We do not knowingly collect personal information from children. If you believe a child has provided us personal information, contact us and we will delete it.</p>
           <p><strong>FERPA note:</strong> If you are a school official using Sheshat with student data, you are responsible for FERPA compliance. Do not upload student personally identifiable information (PII) or education records unless you have written parental/eligible-student consent or a FERPA exception applies.</p>
 
-          <h2>8. Cookies, local storage, and tracking</h2>
+          <h2>8. Age-appropriate privacy protections</h2>
+          <ul>
+            <li><strong>No behavioral advertising to children.</strong> We do not serve personalized ads, build advertising profiles, or use tracking cookies for advertising purposes on any Sheshat surface.</li>
+            <li><strong>No profiling of children.</strong> We do not create user profiles for advertising, recommendation, or behavioral analysis for users under the applicable age threshold.</li>
+            <li><strong>Data minimization for minors.</strong> When accounts are created with parental consent for users under the applicable age, we collect only the minimum data necessary: name, email, and authentication credentials.</li>
+            <li><strong>No third-party data sharing for minors.</strong> Data from accounts created with parental consent is not shared with advertising networks, data brokers, or third-party analytics providers.</li>
+            <li><strong>Retention limits.</strong> Data from minor accounts is deleted within 30 days of account deletion or when the user reaches the age of majority and does not re-consent.</li>
+          </ul>
+
+          <h2>9. Parental consent flow</h2>
+          <p>For users under the applicable age (13 in US/16 in EEA/UK), Sheshat requires verifiable parental consent before account creation:</p>
+          <ol>
+            <li><strong>Age gate.</strong> During signup, users enter their date of birth. If under the applicable age, the flow routes to parental consent.</li>
+            <li><strong>Parent notification.</strong> The child provides a parent/guardian email. We send a consent request with a unique, time-limited link (expires in 7 days).</li>
+            <li><strong>Verifiable consent.</strong> The parent clicks the link, reviews the data practices summary, and confirms consent via a signed declaration (name, email, date, IP recorded). We verify the parent's identity via email confirmation + optional SMS/ID verification.</li>
+            <li><strong>Account creation.</strong> Upon verified consent, the child's account is created with a "minor" flag. The parent receives a copy of the consent record and can revoke at any time.</li>
+            <li><strong>Ongoing controls.</strong> Parents can view the child's account activity, export data, or request deletion via a parent dashboard link sent at consent time.</li>
+          </ol>
+          <p><strong>Demo parental consent flow:</strong> <a href="/parental-consent-demo" className="info-card__link">Try the interactive demo <ArrowRight size={14} /></a></p>
+
+          <h2>10. No behavioral advertising</h2>
+          <p>Sheshat does not serve behavioral or targeted advertising to any user, regardless of age. We do not:</p>
+          <ul>
+            <li>Use tracking pixels, cookies, or device IDs for ad targeting</li>
+            <li>Build interest profiles for advertising purposes</li>
+            <li>Share data with ad networks, DSPs, or data brokers</li>
+            <li>Use Google Analytics, Meta Pixel, or similar advertising analytics</li>
+          </ul>
+          <p>Our only analytics are first-party, aggregate usage metrics (page views, feature adoption) stored in our own infrastructure (Vercel/Supabase) and never shared for advertising purposes.</p>
+
+          <h2>11. Cookies, local storage, and tracking</h2>
           <ul>
             <li><strong>Auth0 session tokens:</strong> Stored in <code>localStorage</code> (keys prefixed <code>@@auth0spajs@@</code>) to keep you signed in. Essential for authentication.</li>
             <li><strong>Cross-surface sign-out cookie:</strong> <code>sheshat_auth_logout</code> on <code>.sheshat.tech</code> (Path=/, SameSite=Lax, Secure). Synchronizes sign-out between app.sheshat.tech and creative.sheshat.tech.</li>
@@ -1339,7 +1373,7 @@ function PrivacyPage() {
           </ul>
           <p>You can clear all Sheshat data via your browser's "Clear site data" for sheshat.tech, app.sheshat.tech, and creative.sheshat.tech.</p>
 
-          <h2>9. Security</h2>
+          <h2>12. Security</h2>
           <ul>
             <li>TLS 1.2+ for all traffic (enforced by Vercel and Supabase).</li>
             <li>Auth0 handles password hashing (bcrypt/argon2), MFA, breached-password detection.</li>
@@ -1349,13 +1383,13 @@ function PrivacyPage() {
             <li>Content Security Policy headers on workspace routes; <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code> globally.</li>
           </ul>
 
-          <h2>10. Data breach notification</h2>
+          <h2>13. Data breach notification</h2>
           <p>If we become aware of a personal data breach likely to result in a risk to your rights and freedoms, we will notify you and the relevant supervisory authority within 72 hours (GDPR Art. 33–34) or as required by applicable US state laws.</p>
 
-          <h2>11. Changes to this policy</h2>
+          <h2>14. Changes to this policy</h2>
           <p>We may update this policy. The "Last updated" date at the top reflects the latest revision. Material changes will be announced via in-app notice or email. Continued use after the effective date constitutes acceptance.</p>
 
-          <h2>12. Contact</h2>
+          <h2>15. Contact</h2>
           <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat privacy request')}>{sheshatEmails.contact}</a></address>
         </article>
       </div>
@@ -1379,7 +1413,7 @@ function TermsPage() {
 
           <h2>2. Eligibility and accounts</h2>
           <ul>
-            <li>You must be <strong>18 years or older</strong> (or the age of majority in your jurisdiction) to create an account.</li>
+            <li>You must be <strong>13 years or older</strong> to create an account. If you are in the <strong>European Economic Area (EEA), UK, or Switzerland</strong>, you must be <strong>16 years or older</strong> (or the age of digital consent in your member state, which may be 13–16). If you are under the applicable age, your parent or legal guardian must create the account and provide consent on your behalf.</li>
             <li>If you are an educator using Sheshat for a school or organization, you represent you have authority to bind that organization.</li>
             <li>Accounts are personal and non-transferable. You are responsible for all activity under your credentials.</li>
             <li>Authentication is provided by <strong>Auth0</strong>. We never see or store your password. Keep your credentials secure and notify us immediately at <a href={mailto(sheshatEmails.contact, 'Sheshat account security')}>{sheshatEmails.contact}</a> of any unauthorized access.</li>
@@ -1834,6 +1868,408 @@ function UnavailablePage() {
   )
 }
 
+function ParentalConsentDemoPage() {
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
+  const [formData, setFormData] = useState({
+    childEmail: '',
+    childDob: '',
+    parentEmail: '',
+    parentName: '',
+    consentGiven: false,
+  })
+  const [consentRecord, setConsentRecord] = useState<{
+    childEmail: string
+    parentEmail: string
+    parentName: string
+    consentDate: string
+    ipAddress: string
+    consentId: string
+  } | null>(null)
+
+  const isUnderAge = (dob: string) => {
+    const birth = new Date(dob)
+    const today = new Date()
+    let age = today.getFullYear() - birth.getFullYear()
+    const m = today.getMonth() - birth.getMonth()
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--
+    return age < 13 // US threshold; EEA would be 16
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (step === 1) {
+      if (isUnderAge(formData.childDob)) {
+        setStep(2)
+      } else {
+        setStep(5) // Old enough, skip to success
+      }
+    } else if (step === 2) {
+      setStep(3)
+    } else if (step === 3) {
+      setStep(4)
+    } else if (step === 4) {
+      const record = {
+        childEmail: formData.childEmail,
+        parentEmail: formData.parentEmail,
+        parentName: formData.parentName,
+        consentDate: new Date().toISOString(),
+        ipAddress: '192.0.2.1 (demo)',
+        consentId: 'PC-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+      }
+      setConsentRecord(record)
+      setStep(5)
+    }
+  }
+
+  const progressSteps = [
+    { num: 1, label: 'Child\'s Info' },
+    { num: 2, label: 'Parent Invite' },
+    { num: 3, label: 'Review Consent' },
+    { num: 4, label: 'Verify & Sign' },
+    { num: 5, label: 'Complete' },
+  ]
+
+  return (
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article" style={{ maxWidth: '720px' }}>
+          <span className="legal-kicker">Demo</span>
+          <h1>Parental Consent Flow<span>.</span></h1>
+          <p className="legal-updated">Interactive demo — no real data is stored</p>
+          <p className="legal-intro">This demo shows the parental consent flow for users under 13 (US) / 16 (EEA). In production, this integrates with email verification, identity checks, and secure consent records.</p>
+
+          {/* Progress indicator */}
+          <div style={{ margin: '32px 0', display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            {progressSteps.map((s, i) => (
+              <div key={s.num} style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '6px',
+                position: 'relative',
+                opacity: i + 1 <= step ? 1 : 0.4,
+                transition: 'opacity 0.3s',
+              }}>
+                <div style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  border: '2px solid var(--lg-accent)',
+                  background: i + 1 < step ? 'var(--lg-accent)' : i + 1 === step ? 'var(--lg-bg)' : 'transparent',
+                  color: i + 1 <= step ? 'var(--lg-white)' : 'var(--lg-accent)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  fontFamily: 'var(--lg-mono)',
+                }}>
+                  {i + 1 < step ? '✓' : s.num}
+                </div>
+                <span style={{ fontSize: '11px', fontFamily: 'var(--lg-mono)', color: 'var(--lg-muted)', whiteSpace: 'nowrap' }}>
+                  {s.label}
+                </span>
+                {i < progressSteps.length - 1 && (
+                  <div style={{
+                    position: 'absolute',
+                    top: '15px',
+                    left: '50%',
+                    width: '100%',
+                    height: '2px',
+                    background: i + 1 < step ? 'var(--lg-accent)' : 'var(--lg-line)',
+                    zIndex: -1,
+                  }} />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Step 1: Child's Info */}
+          {step === 1 && (
+            <form onSubmit={handleSubmit} style={{ maxWidth: '480px', margin: '0 auto' }}>
+              <div style={{ marginBottom: '24px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: 'var(--lg-fg)' }}>
+                  Child's Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={formData.childEmail}
+                  onChange={e => setFormData({ ...formData, childEmail: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '12px 16px',
+                    border: '1px solid var(--lg-line)',
+                    borderRadius: '8px',
+                    background: 'var(--lg-panel)',
+                    color: 'var(--lg-fg)',
+                    fontSize: '16px',
+                    fontFamily: 'var(--lg-font)',
+                  }}
+                  placeholder="child@example.com"
+                />
+              </div>
+              <div style={{ marginBottom: '24px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: 'var(--lg-fg)' }}>
+                  Child's Date of Birth
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={formData.childDob}
+                  onChange={e => setFormData({ ...formData, childDob: e.target.value })}
+                  max={new Date().toISOString().split('T')[0]}
+                  style={{
+                    width: '100%',
+                    padding: '12px 16px',
+                    border: '1px solid var(--lg-line)',
+                    borderRadius: '8px',
+                    background: 'var(--lg-panel)',
+                    color: 'var(--lg-fg)',
+                    fontSize: '16px',
+                    fontFamily: 'var(--lg-font)',
+                  }}
+                />
+                <p style={{ marginTop: '8px', fontSize: '13px', color: 'var(--lg-dim)' }}>
+                  Users under 13 (US) or 16 (EEA/UK) require parental consent.
+                </p>
+              </div>
+              <button
+                type="submit"
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  background: 'var(--lg-accent)',
+                  color: 'var(--lg-white)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  fontFamily: 'var(--lg-font)',
+                  cursor: 'pointer',
+                }}
+              >
+                Continue
+              </button>
+            </form>
+          )}
+
+          {/* Step 2: Parent Invite */}
+          {step === 2 && (
+            <form onSubmit={handleSubmit} style={{ maxWidth: '480px', margin: '0 auto' }}>
+              <div style={{ marginBottom: '16px', padding: '16px', background: 'var(--lg-panel)', borderRadius: '8px', border: '1px solid var(--lg-line)' }}>
+                <p style={{ margin: 0, color: 'var(--lg-fg)' }}>
+                  <strong>Age gate triggered.</strong> The child ({formData.childEmail}) is under 13.
+                  Parental consent is required.
+                </p>
+              </div>
+              <div style={{ marginBottom: '24px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: 'var(--lg-fg)' }}>
+                  Parent/Guardian Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={formData.parentEmail}
+                  onChange={e => setFormData({ ...formData, parentEmail: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '12px 16px',
+                    border: '1px solid var(--lg-line)',
+                    borderRadius: '8px',
+                    background: 'var(--lg-panel)',
+                    color: 'var(--lg-fg)',
+                    fontSize: '16px',
+                    fontFamily: 'var(--lg-font)',
+                  }}
+                  placeholder="parent@example.com"
+                />
+              </div>
+              <div style={{ marginBottom: '24px' }}>
+                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: 'var(--lg-fg)' }}>
+                  Parent/Guardian Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.parentName}
+                  onChange={e => setFormData({ ...formData, parentName: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '12px 16px',
+                    border: '1px solid var(--lg-line)',
+                    borderRadius: '8px',
+                    background: 'var(--lg-panel)',
+                    color: 'var(--lg-fg)',
+                    fontSize: '16px',
+                    fontFamily: 'var(--lg-font)',
+                  }}
+                  placeholder="Alex Johnson"
+                />
+              </div>
+              <p style={{ marginBottom: '24px', fontSize: '14px', color: 'var(--lg-muted)' }}>
+                We'll send a consent request to <strong>{formData.parentEmail || 'parent@example.com'}</strong> with a secure link (expires in 7 days).
+              </p>
+              <button
+                type="submit"
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  background: 'var(--lg-accent)',
+                  color: 'var(--lg-white)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  fontFamily: 'var(--lg-font)',
+                  cursor: 'pointer',
+                }}
+              >
+                Send Consent Request
+              </button>
+            </form>
+          )}
+
+          {/* Step 3: Review Consent */}
+          {step === 3 && (
+            <div style={{ maxWidth: '480px', margin: '0 auto' }}>
+              <div style={{ marginBottom: '24px', padding: '16px', background: 'var(--lg-panel)', borderRadius: '8px', border: '1px solid var(--lg-line)' }}>
+                <h3 style={{ marginBottom: '12px', color: 'var(--lg-fg)' }}>Consent Request Sent</h3>
+                <p style={{ marginBottom: '8px', color: 'var(--lg-muted)' }}>
+                  A consent request has been sent to <strong>{formData.parentEmail}</strong>.
+                </p>
+                <p style={{ marginBottom: '8px', color: 'var(--lg-muted)', fontSize: '14px' }}>
+                  The parent will review what data Sheshat collects and how it's used.
+                </p>
+              </div>
+              <div style={{ marginBottom: '24px', padding: '16px', background: 'var(--lg-panel)', borderRadius: '8px', border: '1px solid var(--lg-line)', fontSize: '14px', color: 'var(--lg-muted)' }}>
+                <strong>What the parent will review:</strong>
+                <ul style={{ marginTop: '8px', paddingLeft: '1.2em', lineHeight: '1.8' }}>
+                  <li>Account data: email, name, authentication logs</li>
+                  <li>Worksheet & Creative content created by the child</li>
+                  <li>AI feature usage (when enabled by school/teacher)</li>
+                  <li>IP address and device info (security only)</li>
+                  <li>No behavioral ads, no profiling, no third-party ad sharing</li>
+                </ul>
+              </div>
+              <button
+                onClick={() => setStep(4)}
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  background: 'var(--lg-accent)',
+                  color: 'var(--lg-white)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  fontFamily: 'var(--lg-font)',
+                  cursor: 'pointer',
+                }}
+              >
+                Review Consent Details →
+              </button>
+            </div>
+          )}
+
+          {/* Step 4: Verify & Sign */}
+          {step === 4 && (
+            <form onSubmit={handleSubmit} style={{ maxWidth: '480px', margin: '0 auto' }}>
+              <div style={{ marginBottom: '24px', padding: '16px', background: 'var(--lg-panel)', borderRadius: '8px', border: '1px solid var(--lg-line)' }}>
+                <h3 style={{ marginBottom: '12px', color: 'var(--lg-fg)' }}>Parent Verification & Consent</h3>
+                <p style={{ marginBottom: '16px', color: 'var(--lg-muted)', fontSize: '14px' }}>
+                  In production: email link click + optional SMS/ID verification.
+                </p>
+              </div>
+              <div style={{ marginBottom: '24px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', color: 'var(--lg-fg)' }}>
+                  <input
+                    type="checkbox"
+                    required
+                    checked={formData.consentGiven}
+                    onChange={e => setFormData({ ...formData, consentGiven: e.target.checked })}
+                    style={{ width: '20px', height: '20px', accentColor: 'var(--lg-accent)' }}
+                  />
+                  <span style={{ fontSize: '14px', lineHeight: '1.5' }}>
+                    I am the parent/guardian of <strong>{formData.childEmail}</strong>. I have reviewed Sheshat's data practices and consent to my child's account creation and data processing as described in the Privacy Policy.
+                  </span>
+                </label>
+              </div>
+              <div style={{ marginBottom: '24px', padding: '12px', background: 'var(--lg-panel)', borderRadius: '8px', border: '1px solid var(--lg-line)', fontSize: '13px', fontFamily: 'var(--lg-mono)', color: 'var(--lg-dim)' }}>
+                Consent record will include: parent name, email, date/time, IP address, consent ID.
+              </div>
+              <button
+                type="submit"
+                disabled={!formData.consentGiven}
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  background: formData.consentGiven ? 'var(--lg-accent)' : 'var(--lg-line)',
+                  color: formData.consentGiven ? 'var(--lg-white)' : 'var(--lg-dim)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  fontFamily: 'var(--lg-font)',
+                  cursor: formData.consentGiven ? 'pointer' : 'not-allowed',
+                }}
+              >
+                {formData.consentGiven ? 'Submit Consent' : 'Check the box to enable'}
+              </button>
+            </form>
+          )}
+
+          {/* Step 5: Complete */}
+          {step === 5 && consentRecord && (
+            <div style={{ maxWidth: '480px', margin: '0 auto', textAlign: 'center' }}>
+              <div style={{ marginBottom: '24px', padding: '24px', background: 'var(--lg-panel)', borderRadius: '12px', border: '1px solid var(--lg-accent)' }}>
+                <div style={{ fontSize: '48px', marginBottom: '16px' }}>✓</div>
+                <h2 style={{ marginBottom: '16px', color: 'var(--lg-fg)' }}>Consent Recorded</h2>
+                <p style={{ color: 'var(--lg-muted)', marginBottom: '24px' }}>
+                  Parental consent has been verified and recorded.
+                </p>
+              </div>
+              <div style={{ textAlign: 'left', padding: '20px', background: 'var(--lg-panel)', borderRadius: '8px', border: '1px solid var(--lg-line)', fontFamily: 'var(--lg-mono)', fontSize: '13px', color: 'var(--lg-fg)' }}>
+                <div style={{ marginBottom: '8px' }}><strong>Consent ID:</strong> {consentRecord.consentId}</div>
+                <div style={{ marginBottom: '8px' }}><strong>Child:</strong> {consentRecord.childEmail}</div>
+                <div style={{ marginBottom: '8px' }}><strong>Parent:</strong> {consentRecord.parentName} ({consentRecord.parentEmail})</div>
+                <div style={{ marginBottom: '8px' }}><strong>Date:</strong> {new Date(consentRecord.consentDate).toLocaleString()}</div>
+                <div style={{ marginBottom: '8px' }}><strong>IP:</strong> {consentRecord.ipAddress}</div>
+              </div>
+              <div style={{ marginTop: '24px', display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button
+                  onClick={() => { setStep(1); setFormData({ childEmail: '', childDob: '', parentEmail: '', parentName: '', consentGiven: false }); setConsentRecord(null); }}
+                  style={{
+                    padding: '12px 24px',
+                    background: 'transparent',
+                    color: 'var(--lg-accent)',
+                    border: '1px solid var(--lg-accent)',
+                    borderRadius: '8px',
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    fontFamily: 'var(--lg-font)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Try Again
+                </button>
+                <a href="/privacy" className="info-card__link" style={{ textDecoration: 'none' }}>
+                  Read Privacy Policy <ArrowRight size={14} />
+                </a>
+              </div>
+            </div>
+          )}
+
+          <p style={{ marginTop: '48px', color: 'var(--lg-dim)', fontSize: '14px', fontFamily: 'var(--lg-mono)' }}>
+            Demo only — no emails sent, no data stored. Production flow uses email verification, optional SMS/ID verification, and secure consent record storage.
+          </p>
+        </article>
+      </div>
+    </div>
+  )
+}
+
 function BlogPage() {
   return (
     <div className="legal-content">
@@ -1878,6 +2314,7 @@ export function MarketingPage({ page }: { page: MarketingPageKind }) {
   else if (page === 'blog') content = <BlogPage />
   else if (page === 'contact') content = <ContactPage />
   else if (page === 'support') content = <SupportPage />
+  else if (page === 'parental-consent-demo') content = <ParentalConsentDemoPage />
   else content = <OverviewPage />
   return <MarketingShell page={page}>{content}</MarketingShell>
 }

@@ -834,6 +834,28 @@
       ],
       "destination": "https://sheshat.tech/support",
       "statusCode": 307
+    },
+    {
+      "source": "/parental-consent-demo",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/parental-consent-demo",
+      "statusCode": 307
+    },
+    {
+      "source": "/parental-consent-demo",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/parental-consent-demo",
+      "statusCode": 307
     }
   ]
 }
