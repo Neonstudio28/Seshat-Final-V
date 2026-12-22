@@ -120,6 +120,29 @@ test('configured deployment host rejects a different browser origin', async () =
   assert.equal(response.payload.code, 'CROSS_ORIGIN_REQUEST')
 })
 
+test('Sheshat production subdomains accept same-origin API requests', async () => {
+  for (const host of ['sheshat.tech', 'www.sheshat.tech', 'app.sheshat.tech', 'creative.sheshat.tech']) {
+    const response = await requestWithHost(`${baseUrl}/api/health`, {
+      host,
+      origin: `https://${host}`,
+    })
+    assert.equal(response.status, 200, host)
+    assert.equal(response.payload.ok, true, host)
+  }
+})
+
+test('Sheshat production subdomains still reject cross-origin API requests', async () => {
+  const response = await requestWithHost(`${baseUrl}/api/generate`, {
+    method: 'POST',
+    host: 'app.sheshat.tech',
+    origin: 'https://evil.example',
+    contentType: 'application/json',
+    body: '{}',
+  })
+  assert.equal(response.status, 403)
+  assert.equal(response.payload.code, 'CROSS_ORIGIN_REQUEST')
+})
+
 test('API mutations require JSON', async () => {
   const response = await fetch(`${baseUrl}/api/generate`, {
     method: 'POST',

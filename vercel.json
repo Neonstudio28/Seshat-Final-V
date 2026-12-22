@@ -4,6 +4,96 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/styles.css",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/styles.css"
+    },
+    {
+      "source": "/app.js",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/app.js"
+    },
+    {
+      "source": "/cloud.js",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/cloud.js"
+    },
+    {
+      "source": "/sheshat-auth0.js",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/sheshat-auth0.js"
+    },
+    {
+      "source": "/sliced-waves.js",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/sliced-waves.js"
+    },
+    {
+      "source": "/assets/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/assets/:path*"
+    },
+    {
+      "source": "/fonts/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/fonts/:path*"
+    },
+    {
+      "source": "/vendor/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/vendor/:path*"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "/creative/app/index.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
@@ -60,7 +150,7 @@
       ]
     },
     {
-      "source": "/((?!sheshat-logo\\.png|sheshat-mark\\.png|sheshat-logo-transparent\\.webp|auth0-login-background-animated\\.webp|auth0-login-background\\.jpg).*)",
+      "source": "/((?!sheshat-logo\\.png|sheshat-mark\\.png|sheshat-logo-transparent\\.webp|auth0-login-background-animated\\.webp|auth0-login-background\\.jpg|workspace/).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
@@ -79,6 +169,583 @@
           "value": "same-origin"
         }
       ]
+    },
+    {
+      "source": "/workspace/:path*",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self' https://sheshat.tech https://www.sheshat.tech"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^.*\\.vercel\\.app$"
+        }
+      ],
+      "destination": "https://sheshat.tech/$1",
+      "statusCode": 307
+    },
+    {
+      "source": "/home",
+      "has": [
+        {
+          "type": "host",
+          "value": "sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/home",
+      "statusCode": 307
+    },
+    {
+      "source": "/home",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/home",
+      "statusCode": 307
+    },
+    {
+      "source": "/home",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/home",
+      "statusCode": 307
+    },
+    {
+      "source": "/workspace",
+      "has": [
+        {
+          "type": "host",
+          "value": "sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/workspace",
+      "statusCode": 307
+    },
+    {
+      "source": "/workspace",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/workspace",
+      "statusCode": 307
+    },
+    {
+      "source": "/workspace",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/workspace",
+      "statusCode": 307
+    },
+    {
+      "source": "/workspace/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/workspace/:path*",
+      "statusCode": 307
+    },
+    {
+      "source": "/workspace/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/workspace/:path*",
+      "statusCode": 307
+    },
+    {
+      "source": "/workspace/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/workspace/:path*",
+      "statusCode": 307
+    },
+    {
+      "source": "/auth0/callback",
+      "has": [
+        {
+          "type": "host",
+          "value": "sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/auth0/callback",
+      "statusCode": 307
+    },
+    {
+      "source": "/auth0/callback",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/auth0/callback",
+      "statusCode": 307
+    },
+    {
+      "source": "/auth0/callback",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/auth0/callback",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/:path*",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/:path*",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app/",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative/app/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://creative.sheshat.tech/:path*",
+      "statusCode": 307
+    },
+    {
+      "source": "/landing",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/landing",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/workflow",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/workflow",
+      "statusCode": 307
+    },
+    {
+      "source": "/workflow",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/workflow",
+      "statusCode": 307
+    },
+    {
+      "source": "/checks",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/checks",
+      "statusCode": 307
+    },
+    {
+      "source": "/checks",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/checks",
+      "statusCode": 307
+    },
+    {
+      "source": "/webmcp",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/webmcp",
+      "statusCode": 307
+    },
+    {
+      "source": "/webmcp",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/webmcp",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/creative",
+      "statusCode": 307
+    },
+    {
+      "source": "/creative",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/creative",
+      "statusCode": 307
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/demo",
+      "statusCode": 307
+    },
+    {
+      "source": "/demo",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/demo",
+      "statusCode": 307
+    },
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/privacy",
+      "statusCode": 307
+    },
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/privacy",
+      "statusCode": 307
+    },
+    {
+      "source": "/about",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/about",
+      "statusCode": 307
+    },
+    {
+      "source": "/about",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/about",
+      "statusCode": 307
+    },
+    {
+      "source": "/terms",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/terms",
+      "statusCode": 307
+    },
+    {
+      "source": "/terms",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/terms",
+      "statusCode": 307
+    },
+    {
+      "source": "/changelog",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/changelog",
+      "statusCode": 307
+    },
+    {
+      "source": "/changelog",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/changelog",
+      "statusCode": 307
+    },
+    {
+      "source": "/blog",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/blog",
+      "statusCode": 307
+    },
+    {
+      "source": "/blog",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/blog",
+      "statusCode": 307
+    },
+    {
+      "source": "/contact",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/contact",
+      "statusCode": 307
+    },
+    {
+      "source": "/contact",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/contact",
+      "statusCode": 307
+    },
+    {
+      "source": "/support",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/support",
+      "statusCode": 307
+    },
+    {
+      "source": "/support",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/support",
+      "statusCode": 307
     }
   ]
 }

@@ -99,8 +99,18 @@ function normalizeHostname(value) {
   }
 }
 
+// Sheshat production hosts share one deployment, so the API accepts them alongside
+// Vercel's own deployment hostnames and any CLASSWORK_ALLOWED_HOSTS entries.
+const SHESHAT_PRODUCTION_HOSTNAMES = [
+  'sheshat.tech',
+  'www.sheshat.tech',
+  'app.sheshat.tech',
+  'creative.sheshat.tech',
+]
+
 function configuredDeploymentHostnames() {
   return new Set([
+    ...SHESHAT_PRODUCTION_HOSTNAMES,
     process.env.VERCEL_URL,
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
     process.env.VERCEL_BRANCH_URL,

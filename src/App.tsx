@@ -99,6 +99,13 @@ import {
   workspaceActions,
   workspaceStore,
 } from './workspaceStore'
+import {
+  appUrl,
+  creativeUrl,
+  demoParentOrigins,
+  landingUrl,
+  siteSurface,
+} from './siteUrls'
 
 type CheckStatus = 'satisfied' | 'needs-attention' | 'idle'
 
@@ -554,12 +561,14 @@ function WorkspaceEditor() {
 
   useEffect(() => {
     if (!demoMode) return
+    const parentOrigins = new Set(demoParentOrigins())
     const handleDemoMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return
+      if (!parentOrigins.has(event.origin)) return
       const data = event.data as { source?: string; type?: string; action?: string; instruction?: string }
       if (data?.source !== 'sheshat-marketing-demo') return
+      const parentOrigin = event.origin
       const notifyParent = (message: string) => {
-        window.parent?.postMessage({ source: 'sheshat-workspace-demo', type: 'complete', message }, window.location.origin)
+        window.parent?.postMessage({ source: 'sheshat-workspace-demo', type: 'complete', message }, parentOrigin)
       }
       if (data.type === 'reset') {
         workspaceActions.loadRecordingCheckpoint()
@@ -1092,6 +1101,7 @@ function navigate(path: string) {
 }
 
 function handleInternalLink(event: MouseEvent<HTMLAnchorElement>, path: string) {
+  if (!path.startsWith('/')) return
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
   navigate(path)
@@ -1298,6 +1308,10 @@ function HomeDashboard() {
       .finally(() => setCloudBusy(false))
   }
 
+  const creativeHref = creativeUrl('/')
+  const webmcpHref = landingUrl('/webmcp')
+  const privacyHref = landingUrl('/privacy')
+
   return (
     <div className="app-frame app-frame--entered home-page">
       <div className="home-heatwave" aria-hidden="true">
@@ -1328,7 +1342,7 @@ function HomeDashboard() {
           value={productView}
           onValueChange={(value) => {
             setProductView(value)
-            if (value === 'creative') window.setTimeout(() => { window.location.href = '/creative/app/' }, 260)
+            if (value === 'creative') window.setTimeout(() => { window.location.href = creativeUrl('/') }, 260)
           }}
           options={[
             { value: 'classroom', label: 'Classroom' },
@@ -1347,9 +1361,9 @@ function HomeDashboard() {
                 <div className="home-account-menu__profile"><div className="home-account-menu__avatar"><ReUser size={18} weight="Outline" /></div><div><span>{cloudAuth.status === 'signed-in' ? 'Signed in as' : 'Workspace mode'}</span><strong>{cloudAuth.status === 'signed-in' ? 'Sheshat account' : cloudAuth.status === 'loading' ? 'Checking cloud account' : 'Browser workspace'}</strong><small>{cloudAuth.status === 'signed-in' ? cloudAuth.email : cloudAuth.status === 'loading' ? 'One account opens Classroom and Creative' : 'Sign in once for Classroom and Creative'}</small></div></div>
                 <div className="home-account-menu__options" aria-label="Workspace options">
                   <button type="button" onClick={() => { setAccountOpen(false); createWorksheet() }}><ReAdd size={16} weight="Outline" /><span>New worksheet<small>Start a blank workspace</small></span></button>
-                  <a href="/creative/app/" onClick={() => setAccountOpen(false)}><RePalette size={16} weight="Outline" /><span>Creative suite<small>Open the design studio</small></span></a>
-                  <a href="/webmcp" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/webmcp') }}><ReCpu size={16} weight="Outline" /><span>WebMCP tools<small>How agents edit worksheets</small></span></a>
-                  <a href="/privacy" onClick={(event) => { setAccountOpen(false); handleInternalLink(event, '/privacy') }}><ReLock size={16} weight="Outline" /><span>Privacy and data<small>Data controls</small></span></a>
+                  <a href={creativeHref} onClick={() => setAccountOpen(false)}><RePalette size={16} weight="Outline" /><span>Creative suite<small>Open the design studio</small></span></a>
+                  <a href={webmcpHref} onClick={(event) => { setAccountOpen(false); handleInternalLink(event, webmcpHref) }}><ReCpu size={16} weight="Outline" /><span>WebMCP tools<small>How agents edit worksheets</small></span></a>
+                  <a href={privacyHref} onClick={(event) => { setAccountOpen(false); handleInternalLink(event, privacyHref) }}><ReLock size={16} weight="Outline" /><span>Privacy and data<small>Data controls</small></span></a>
                 </div>
                 {cloudAuth.status === 'signed-in' && (
                   <div className="home-account-menu__cloud">
@@ -1447,7 +1461,7 @@ function Auth0Redirect({ error }: { error: string }) {
 
   if (!failure) return null
   return <main className="workspace-access">
-    <section role="alert"><p>{failure}</p><a href="/">Back to Sheshat</a></section>
+    <section role="alert"><p>{failure}</p><a href={landingUrl('/')}>Back to Sheshat</a></section>
   </main>
 }
 
@@ -1481,6 +1495,7 @@ function getRoute(): AppRoute {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const recordingMode = new URLSearchParams(window.location.search).get('recording') === '1'
   if (path === '/' && recordingMode) return { kind: 'workspace', id: workspaceStore.getActiveWorksheetId() }
+  if (path === '/' && siteSurface() === 'app') return { kind: 'home' }
   if (path === '/home') return { kind: 'home' }
   const match = path.match(/^\/workspace\/([0-9a-f-]{20,64})$/i)
   if (match) return { kind: 'workspace', id: match[1] }
@@ -1502,6 +1517,16 @@ function getRoute(): AppRoute {
 function App() {
   const auth = useSheshatAuth()
   const [route, setRoute] = useState<AppRoute>(() => getRoute())
+  const surface = siteSurface()
+  const pathname = window.location.pathname
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
+  const suffix = `${window.location.search}${window.location.hash}`
+  const isAuthCallbackPath = pathname === '/auth0/callback'
+  const needsSurfaceRedirect = !isAuthCallbackPath && (
+    surface === 'app'
+      ? route.kind === 'marketing' && normalizedPath !== '/'
+      : surface === 'landing' && (normalizedPath === '/home' || route.kind === 'workspace')
+  )
 
   useEffect(() => {
     const handleRouteChange = () => setRoute(getRoute())
@@ -1509,9 +1534,20 @@ function App() {
     return () => window.removeEventListener('popstate', handleRouteChange)
   }, [])
 
-  if (window.location.pathname === '/auth0/callback') {
+  useEffect(() => {
+    if (!needsSurfaceRedirect) return
+    if (surface === 'app') {
+      const target = normalizedPath === '/landing' ? '/' : `${pathname}${suffix}`
+      window.location.replace(landingUrl(target))
+      return
+    }
+    window.location.replace(appUrl(`${pathname}${suffix}`))
+  }, [needsSurfaceRedirect, surface, normalizedPath, pathname, suffix])
+
+  if (isAuthCallbackPath) {
     return auth.error ? <Auth0Redirect error={auth.error} /> : null
   }
+  if (needsSurfaceRedirect) return null
   if (route.kind === 'marketing') return <MarketingPage page={route.page} />
   if (auth.status === 'loading') return null
   const params = new URLSearchParams(window.location.search)

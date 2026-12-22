@@ -1,6 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
-const issuer = 'https://sheshat.eu.auth0.com/'
+const issuer = 'https://auth.sheshat.tech/'
 const audience = 'Zu1mt9Esj0A1pjQaN9FGfaHdTP58wK04'
 const keys = createRemoteJWKSet(new URL('.well-known/jwks.json', issuer))
 const model = 'qwen/qwen4-35b-a3b'

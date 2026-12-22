@@ -16,6 +16,7 @@ import {
   workspaceActions,
   workspaceStore,
 } from './workspaceStore'
+import { appUrl, isSplitProductionHost, landingUrl, siteSurface } from './siteUrls'
 
 import type {
   InputSchema,
@@ -130,6 +131,18 @@ function asOptionalStandardList(value: unknown, field = 'standards') {
 }
 
 function navigate(path: string) {
+  if (isSplitProductionHost()) {
+    const target = path.split(/[?#]/)[0]
+    const surface = siteSurface()
+    if ((target === '/home' || target === '/workspace' || target.startsWith('/workspace/')) && surface !== 'app') {
+      window.location.assign(appUrl(path))
+      return
+    }
+    if ((target === '/landing' || target === '/') && surface !== 'landing') {
+      window.location.assign(landingUrl('/'))
+      return
+    }
+  }
   window.history.pushState({}, '', path)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }

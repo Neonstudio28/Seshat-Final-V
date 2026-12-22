@@ -50,6 +50,7 @@ import GradientText from './ReactBits/GradientText/GradientText'
 import ShinyText from './ReactBits/ShinyText/ShinyText'
 import TextType from './ReactBits/TextType/TextType'
 import { registerLandingTools } from '../webmcp'
+import { appUrl, creativeUrl, demoWorkspaceOrigin } from '../siteUrls'
 import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion'
 import './Marketing.css'
 import './Hoplite.css'
@@ -329,7 +330,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
           </div>
         </nav>
         <div className="marketing-nav__actions">
-          <Link href="/home" className="button-arrow">Open workspace <ArrowUpRight size={15} /></Link>
+          <Link href={appUrl('/home')} className="button-arrow">Open workspace <ArrowUpRight size={15} /></Link>
           <button type="button" ref={menuButtonRef} className="marketing-menu" aria-expanded={menuOpen} aria-controls="marketing-links" aria-label="Toggle navigation" onClick={() => setMenuOpen((open) => !open)}>
             <span /><span />
           </button>
@@ -469,7 +470,7 @@ function Hero({
   children,
   ground,
   compact = false,
-  primary = { href: '/home', label: 'Open workspace' },
+  primary = { href: appUrl('/home'), label: 'Open workspace' },
   secondary = { href: '/demo', label: 'Try the interactive demo' },
 }: {
   title: string
@@ -488,7 +489,7 @@ function Hero({
           <h1>{title}</h1>
           <AnimatedLead text={lead} className="hero-lead" />
           <div className="hero-actions">
-            {primary.href.startsWith('/creative/app/')
+            {primary.href.startsWith('/creative/app/') || primary.href.startsWith('https://creative.sheshat.tech')
               ? <a href={primary.href} className="button-arrow">{primary.label} <ArrowRight size={15} /></a>
               : <Link href={primary.href} className="button-arrow">{primary.label} <ArrowRight size={15} /></Link>}
             <Link href={secondary.href} className="button-text">{secondary.label}</Link>
@@ -601,7 +602,7 @@ function HeroAppFrame() {
           <li><Check size={13} /> Question balance</li>
           <li><Check size={13} /> Standards coverage</li>
         </ul>
-        <Link href="/home" className="hpl-review-card__button">Open workspace</Link>
+        <Link href={appUrl('/home')} className="hpl-review-card__button">Open workspace</Link>
       </motion.aside>
     </motion.div>
   )
@@ -716,7 +717,7 @@ function OverviewPage() {
             <h1>A workstation for your classroom worksheets.</h1>
             <AnimatedLead text="WebMCP agents edit the same board you do." />
             <div className="hpl-actions">
-              <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
+              <Link href={appUrl('/home')} className="hpl-button hpl-button--dark">Open workspace</Link>
               <Link href="/demo" className="hpl-button hpl-button--light">Try the interactive demo</Link>
             </div>
           </div>
@@ -822,8 +823,8 @@ function OverviewPage() {
           <h2>Start fitting worksheets to real classes today.</h2>
           <p>Use the worksheet board, then open the Creative suite for the material around the lesson.</p>
           <div className="hpl-actions hpl-actions--center">
-            <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
-            <a href="/creative/app/" className="hpl-button hpl-button--light">Launch Creative suite</a>
+            <Link href={appUrl('/home')} className="hpl-button hpl-button--dark">Open workspace</Link>
+            <a href={creativeUrl('/')} className="hpl-button hpl-button--light">Launch Creative suite</a>
           </div>
         </div>
       </section>
@@ -904,7 +905,7 @@ function WebmcpPage() {
       <Hero
         compact
         title="Tools bound to the page the teacher sees."
-        primary={{ href: '/home', label: 'Open workspace' }}
+        primary={{ href: appUrl('/home'), label: 'Open workspace' }}
         secondary={{ href: '/demo', label: 'Try the interactive demo' }}
         lead="Sheshat registers imperative document tools client-side, so an agent can read and mutate the live worksheet instead of inferring state from the DOM."
       />
@@ -981,7 +982,7 @@ function CreativePage() {
       <Hero
         title="Creative suite, included with Sheshat."
         lead="A design studio for class visuals, presentations, document covers, and export-ready creative assets — opened directly in the browser."
-        primary={{ href: '/creative/app/', label: 'Launch creative suite' }}
+        primary={{ href: creativeUrl('/'), label: 'Launch creative suite' }}
         secondary={{ href: '/demo', label: 'See the teaching workflow' }}
         ground={(
           <div className="marketing-hero__ground creative-waves" aria-hidden="true">
@@ -1088,7 +1089,7 @@ function CreativePage() {
             <div><dt>Exports</dt><dd>PNG, JPG, SVG, PDF, and project file</dd></div>
             <div><dt>Brand</dt><dd>Creative suite</dd></div>
           </dl>
-          <a className="button-arrow creative-system-card__button" href="/creative/app/">Open Creative suite <ArrowRight size={15} /></a>
+          <a className="button-arrow creative-system-card__button" href={creativeUrl('/')}>Open Creative suite <ArrowRight size={15} /></a>
         </div>
       </Section>
 
@@ -1096,7 +1097,7 @@ function CreativePage() {
         <div className="closing-word" data-reveal>
           <img className="closing-mark" src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
           <h2>Design the material around the lesson.</h2>
-          <a href="/creative/app/" className="button-arrow">Launch Creative suite <ArrowRight size={15} /></a>
+          <a href={creativeUrl('/')} className="button-arrow">Launch Creative suite <ArrowRight size={15} /></a>
         </div>
       </Section>
     </>
@@ -1107,23 +1108,25 @@ function DemoPage() {
   const demoFrame = useRef<HTMLIFrameElement>(null)
   const [demoReady, setDemoReady] = useState(false)
   const [demoFeedback, setDemoFeedback] = useState('Loading the seeded workspace…')
+  const workspaceOrigin = demoWorkspaceOrigin()
+  const demoWorkspacePath = `/workspace/${getDemoWorkspaceId()}?demo=1`
 
   useEffect(() => {
     const handleWorkspaceMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return
+      if (event.origin !== workspaceOrigin) return
       const data = event.data as { source?: string; type?: string; message?: string }
       if (data?.source !== 'sheshat-workspace-demo' || data.type !== 'complete' || !data.message) return
       setDemoFeedback(data.message)
     }
     window.addEventListener('message', handleWorkspaceMessage)
     return () => window.removeEventListener('message', handleWorkspaceMessage)
-  }, [])
+  }, [workspaceOrigin])
 
   const sendDemoCommand = (action: 'fit' | 'swap' | 'reset') => {
     const frameWindow = demoFrame.current?.contentWindow
     if (!frameWindow) return
     if (action === 'reset') {
-      frameWindow.postMessage({ source: 'sheshat-marketing-demo', type: 'reset' }, window.location.origin)
+      frameWindow.postMessage({ source: 'sheshat-marketing-demo', type: 'reset' }, workspaceOrigin)
       setDemoFeedback('Resetting the live board…')
       return
     }
@@ -1134,7 +1137,7 @@ function DemoPage() {
       instruction: action === 'fit'
         ? 'Make the practice shorter'
         : 'Swap the fractions question for a decimals question',
-    }, window.location.origin)
+    }, workspaceOrigin)
     setDemoFeedback(action === 'fit'
       ? 'Running the real revision agent against the visible board…'
       : 'Swapping a question through the live workspace state…')
@@ -1163,13 +1166,13 @@ function DemoPage() {
           >
             <div className="real-demo__chrome">
               <span>Live Sheshat workspace</span>
-              <Link href={`/workspace/${getDemoWorkspaceId()}?demo=1&continue=1`}>Open full size <ArrowUpRight size={14} /></Link>
+              <Link href={appUrl(`${demoWorkspacePath}&continue=1`)}>Open full size <ArrowUpRight size={14} /></Link>
             </div>
             <div className="real-demo__viewport">
               <iframe
                 ref={demoFrame}
                 title="Seeded Sheshat worksheet workspace"
-                src={`/workspace/${getDemoWorkspaceId()}?demo=1`}
+                src={appUrl(demoWorkspacePath)}
                 onLoad={() => {
                   setDemoReady(true)
                   setDemoFeedback('Ready. Start with a guided revision or edit the board directly.')
@@ -1190,7 +1193,7 @@ function DemoPage() {
           <article data-reveal><Gauge size={20} /><h3>Recheck immediately</h3><p>Both paths rerun the same four deterministic checks.</p></article>
         </div>
         <div className="hpl-actions hpl-actions--center" data-reveal>
-          <Link href="/home" className="hpl-button hpl-button--dark">Open workspace</Link>
+          <Link href={appUrl('/home')} className="hpl-button hpl-button--dark">Open workspace</Link>
         </div>
       </Section>
     </>
@@ -1203,7 +1206,7 @@ function PrivacyPage() {
       <Hero
         compact
         title="Classroom material stays deliberately bounded."
-        primary={{ href: '/home', label: 'Open workspace' }}
+        primary={{ href: appUrl('/home'), label: 'Open workspace' }}
         secondary={{ href: '/webmcp', label: 'Read WebMCP model' }}
         lead="Sheshat is designed so teachers can see what stays private, when generation is configured, and what never becomes enumerable."
       />
@@ -1293,7 +1296,7 @@ const infoPages: Record<InfoPageKind, {
     cards: [
       { title: 'Guided interactive demo', body: 'The demo now embeds the real seeded workspace with Make it fit, Swap a question, and Reset controls that mutate live board state.', href: '/demo', linkLabel: 'Try the demo' },
       { title: 'Creative suite included', body: 'Creative now includes a Fabric.js studio, templates, multi-page editing, and document export paths.', href: '/creative', linkLabel: 'See Creative' },
-      { title: 'Workspace display modes', body: 'The teacher dashboard supports rectangle cards, square-grid cards, compact list mode, and grouped sorting controls.', href: '/home', linkLabel: 'Open workspace' },
+      { title: 'Workspace display modes', body: 'The teacher dashboard supports rectangle cards, square-grid cards, compact list mode, and grouped sorting controls.', href: appUrl('/home'), linkLabel: 'Open workspace' },
       { title: 'WebMCP tool surface', body: 'Registered browser tools expose visible worksheet state, stable question mutations, print output, and verification loops to compatible agents.', href: '/webmcp', linkLabel: 'Read WebMCP' },
     ],
   },

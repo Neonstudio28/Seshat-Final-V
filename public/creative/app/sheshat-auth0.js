@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const AUTH0_DOMAIN = 'sheshat.eu.auth0.com';
+  const AUTH0_DOMAIN = 'auth.sheshat.tech';
   const AUTH0_CLIENT_ID = 'Zu1mt9Esj0A1pjQaN9FGfaHdTP58wK04';
   const OWNER_CLAIMS = ['sheshat_user_id', 'https://seshatwebmcp.vercel.app/user_id'];
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,15 +15,24 @@
     return Boolean(AUTH0_DOMAIN && AUTH0_CLIENT_ID && window.auth0 && window.auth0.createAuth0Client);
   }
 
+  function isCreativeHost() {
+    return window.location.hostname.toLowerCase() === 'creative.sheshat.tech';
+  }
+
   function isCreativePath() {
-    return window.location.pathname.replace(/\/+$/, '').endsWith('/creative/app');
+    return isCreativeHost() || window.location.pathname.replace(/\/+$/, '').endsWith('/creative/app');
   }
 
   function productPath() {
-    return isCreativePath() ? '/creative/app/' : '/home';
+    if (isCreativeHost()) return '/';
+    if (isCreativePath()) return '/creative/app/';
+    return '/home';
   }
 
   function redirectUri() {
+    // Creative is served from the root of its own subdomain, so its relative
+    // asset paths resolve correctly on the callback URL.
+    if (isCreativeHost()) return `${window.location.origin}/`;
     return `${window.location.origin}/auth0/callback`;
   }
 

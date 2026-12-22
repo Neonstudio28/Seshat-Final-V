@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Cloud, CloudOff, CloudAlert, RefreshCw } from 'lucide-react'
 import { animate, stagger } from 'animejs'
 import Magnetic from './components/sona/Magnetic'
+import { appUrl } from './siteUrls'
 
 import { GlassLayer } from './components/liquid-glass/glass-layer'
 import { GlassTabs } from './components/liquid-glass/glass-tabs'
@@ -29,11 +30,12 @@ const userIcon = (
 
 function CreativeProductNav() {
   const [productView, setProductView] = useState<'classroom' | 'creative'>('creative')
+  const classroomUrl = appUrl('/home')
 
   return (
     <header className="creative-product-nav creative-product-nav--real-glass" data-glass-host="" aria-label="Sheshat products">
       <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
-      <a className="creative-product-brand" href="/home" aria-label="Sheshat home">
+      <a className="creative-product-brand" href={classroomUrl} aria-label="Sheshat home">
         <img src="/sheshat-logo-transparent.webp" alt="Sheshat" />
       </a>
       <GlassTabs
@@ -41,7 +43,7 @@ function CreativeProductNav() {
         value={productView}
         onValueChange={(value) => {
           setProductView(value)
-          if (value === 'classroom') window.setTimeout(() => { window.location.href = '/home' }, 260)
+          if (value === 'classroom') window.setTimeout(() => { window.location.href = classroomUrl }, 260)
         }}
         options={[
           { value: 'classroom', label: 'Classroom' },

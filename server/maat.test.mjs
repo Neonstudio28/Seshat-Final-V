@@ -5,7 +5,7 @@ import { generateMaat } from './maat.mjs'
 
 const { publicKey, privateKey } = await generateKeyPair('RS256')
 const jwt = await new SignJWT({}).setProtectedHeader({ alg: 'RS256' })
-  .setIssuer('https://sheshat.eu.auth0.com/').setAudience('Zu1mt9Esj0A1pjQaN9FGfaHdTP58wK04')
+  .setIssuer('https://auth.sheshat.tech/').setAudience('Zu1mt9Esj0A1pjQaN9FGfaHdTP58wK04')
   .setSubject('test').setIssuedAt().setExpirationTime('5m').sign(privateKey)
 const auth = 'Bearer ' + jwt
 const copy = { prompt: 'write a poster', mode: 'copy' }
