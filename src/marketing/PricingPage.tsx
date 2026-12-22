@@ -15,8 +15,8 @@ type Plan = {
 
 const individualPlans: Plan[] = [
   { name: 'Free', price: 0, description: 'For getting started', features: ['Worksheet workspace', 'Live fit checks', 'Creative design tools', 'Standard exports'], action: 'Start free' },
-  { name: 'Plus', price: 4, description: 'For everyday teaching', features: ['Everything in Free', 'Expanded worksheet library', 'Cloud workspace sync', 'More Creative templates'], action: 'Preview Plus', featured: true },
-  { name: 'Pro', price: 20, description: 'For power users', features: ['Everything in Plus', 'Advanced template tools', 'Expanded AI usage', 'Priority support'], action: 'Preview Pro' },
+  { name: 'Educator', price: 4, description: 'For everyday teaching', features: ['Everything in Free', 'Expanded worksheet library', 'Cloud workspace sync', 'More Creative templates'], action: 'Preview Educator', featured: true },
+  { name: 'Scholar', price: 20, description: 'For power users', features: ['Everything in Educator', 'Advanced template tools', 'Expanded AI usage', 'Priority support'], action: 'Preview Scholar' },
 ]
 
 const schoolPlans: Plan[] = [
