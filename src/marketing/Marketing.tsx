@@ -50,7 +50,7 @@ import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable' | 'pricing'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -130,6 +130,10 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   unavailable: {
     title: 'Service Unavailable · Sheshat',
     description: 'Sheshat is currently unavailable in your country.',
+  },
+  pricing: {
+    title: 'Pricing · Sheshat',
+    description: 'Simple, transparent pricing for teachers and schools. Free tier, individual plans, and unlimited school licenses.',
   },
 }
 
@@ -1658,6 +1662,176 @@ function SupportPage() {
   )
 }
 
+function PricingPage() {
+  return (
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article">
+          <span className="legal-kicker">Pricing</span>
+          <h1>Simple, transparent pricing.<span>.</span></h1>
+          <p className="legal-updated">Effective 22 December 2026</p>
+          <p className="legal-intro">No hidden fees. No seat limits on school plans. All plans include the full Sheshat workspace: worksheet board, fit checks, WebMCP tools, and Creative suite.</p>
+
+          <h2>Individual plans</h2>
+          <div className="pricing-grid">
+            <article className="pricing-card">
+              <header>
+                <h3>Free</h3>
+                <div className="price"><span className="amount">$0</span><span className="period">/month</span></div>
+              </header>
+              <ul className="features">
+                <li>Full worksheet workspace</li>
+                <li>Fit checks (time, reading level, balance, standards)</li>
+                <li>WebMCP agent tools</li>
+                <li>Creative suite access</li>
+                <li>Up to 5 worksheets</li>
+                <li>Local-only storage</li>
+              </ul>
+              <footer>
+                <a href={appUrl('/')} className="button-text">Start free</a>
+              </footer>
+            </article>
+
+            <article className="pricing-card featured">
+              <div className="badge">Most popular</div>
+              <header>
+                <h3>Plus</h3>
+                <div className="price"><span className="amount">$4</span><span className="period">/month</span></div>
+              </header>
+              <ul className="features">
+                <li>Everything in Free</li>
+                <li>Unlimited worksheets</li>
+                <li>Cloud sync across devices</li>
+                <li>Version history (90 days)</li>
+                <li>Priority support</li>
+              </ul>
+              <footer>
+                <a href={appUrl('/')} className="button-arrow">Upgrade to Plus <ArrowRight size={14} /></a>
+              </footer>
+            </article>
+
+            <article className="pricing-card">
+              <header>
+                <h3>Pro</h3>
+                <div className="price"><span className="amount">$20</span><span className="period">/month</span></div>
+              </header>
+              <ul className="features">
+                <li>Everything in Plus</li>
+                <li>AI generation (when configured)</li>
+                <li>Advanced analytics</li>
+                <li>Custom templates</li>
+                <li>API access</li>
+                <li>Version history (unlimited)</li>
+              </ul>
+              <footer>
+                <a href={appUrl('/')} className="button-text">Upgrade to Pro</a>
+              </footer>
+            </article>
+          </div>
+
+          <h2>For schools &amp; districts</h2>
+          <p className="legal-intro">Unlimited seats. No per-student fees. One flat price for the entire organization.</p>
+
+          <div className="pricing-grid school-grid">
+            <article className="pricing-card">
+              <header>
+                <h3>School Unlimited</h3>
+                <div className="price"><span className="amount">$4,000</span><span className="period">/year</span></div>
+              </header>
+              <ul className="features">
+                <li>Unlimited teacher seats</li>
+                <li>Unlimited student access</li>
+                <li>Unlimited worksheets & Creative projects</li>
+                <li>SSO (SAML/OIDC) + SCIM provisioning</li>
+                <li>Dedicated support channel</li>
+                <li>Data residency options</li>
+                <li>Custom data retention policies</li>
+              </ul>
+              <footer>
+                <a href={mailto(sheshatEmails.sales, 'School Unlimited inquiry')} className="button-arrow">Contact sales <ArrowRight size={14} /></a>
+              </footer>
+            </article>
+
+            <article className="pricing-card">
+              <header>
+                <h3>Custom district plan</h3>
+                <div className="price"><span className="amount">Custom</span></div>
+              </header>
+              <ul className="features">
+                <li>Multi-school/district licensing</li>
+                <li>Volume discounts</li>
+                <li>Custom SLA &amp; dedicated success manager</li>
+                <li>On-premise / private cloud deployment</li>
+                <li>Custom integrations (LMS, SIS)</li>
+                <li>Professional development included</li>
+              </ul>
+              <footer>
+                <a href={mailto(sheshatEmails.sales, 'Custom district plan inquiry')} className="button-arrow">Contact sales <ArrowRight size={14} /></a>
+              </footer>
+            </article>
+          </div>
+
+          <h2>What's included in every plan</h2>
+          <div className="included-grid">
+            <article className="included-card">
+              <h3>Worksheet workspace</h3>
+              <p>Source materials, editable questions, live fit checks, revision history, WebMCP agent tools.</p>
+            </article>
+            <article className="included-card">
+              <h3>Creative suite</h3>
+              <p>Presentations, documents, posters, brand kits, multi-page editing, exports (PDF, PNG, SVG).</p>
+            </article>
+            <article className="included-card">
+              <h3>Fit checks</h3>
+              <p>Completion time, reading level, question balance, standards coverage — all live.</p>
+            </article>
+            <article className="included-card">
+              <h3>WebMCP tools</h3>
+              <p>Registered browser tools for agents to inspect, mutate, verify, and print worksheets.</p>
+            </article>
+            <article className="included-card">
+              <h3>Creative exports</h3>
+              <p>PDF, PNG, SVG, reopenable project files, public view links.</p>
+            </article>
+            <article className="included-card">
+              <h3>Standards alignment</h3>
+              <p>NGSS, CCSS, state standards — live coverage tracking per worksheet.</p>
+            </article>
+          </div>
+
+          <h2>FAQ</h2>
+          <div className="faq-list">
+            <details>
+              <summary>Can I switch plans later?</summary>
+              <p>Yes. Upgrades take effect immediately; downgrades take effect at the end of the billing period.</p>
+            </details>
+            <details>
+              <summary>Is there a trial for paid plans?</summary>
+              <p>Plus and Pro include a 14-day trial. School plans include a 30-day pilot period.</p>
+            </details>
+            <details>
+              <summary>What payment methods do you accept?</summary>
+              <p>Credit card, ACH, wire transfer (annual school plans), purchase orders (school/district plans).</p>
+            </details>
+            <details>
+              <summary>What happens to my data if I cancel?</summary>
+              <p>You can export all worksheets, Creative projects, and data before cancellation. Data is retained for 30 days after cancellation, then deleted.</p>
+            </details>
+            <details>
+              <summary>Do you offer discounts for non-profits?</summary>
+              <p>Yes. Verified 501(c)(3) organizations receive 50% off individual plans and custom pricing for school plans.</p>
+            </details>
+          </div>
+
+          <h2>Contact</h2>
+          <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.sales, 'Pricing inquiry')}>{sheshatEmails.sales}</a></address>
+        </article>
+      </div>
+    </div>
+  )
+}
+
 function UnavailablePage() {
   const { searchParams } = new URL(window.location.href)
   const country = searchParams.get('country') || 'your country'
@@ -1756,6 +1930,7 @@ export function MarketingPage({ page }: { page: MarketingPageKind }) {
   else if (page === 'blog') content = <BlogPage />
   else if (page === 'contact') content = <ContactPage />
   else if (page === 'support') content = <SupportPage />
+  else if (page === 'pricing') content = <PricingPage />
   else content = <OverviewPage />
   return <MarketingShell page={page}>{content}</MarketingShell>
 }

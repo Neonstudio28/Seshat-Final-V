@@ -812,6 +812,28 @@
       ],
       "destination": "https://sheshat.tech/support",
       "statusCode": 307
+    },
+    {
+      "source": "/pricing",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/pricing",
+      "statusCode": 307
+    },
+    {
+      "source": "/pricing",
+      "has": [
+        {
+          "type": "host",
+          "value": "creative.sheshat.tech"
+        }
+      ],
+      "destination": "https://sheshat.tech/pricing",
+      "statusCode": 307
     }
   ]
 }

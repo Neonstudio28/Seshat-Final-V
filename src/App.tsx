@@ -1546,6 +1546,7 @@ function getRoute(): AppRoute {
   if (path === '/blog') return { kind: 'marketing', page: 'blog' }
   if (path === '/contact') return { kind: 'marketing', page: 'contact' }
   if (path === '/support') return { kind: 'marketing', page: 'support' }
+  if (path === '/pricing') return { kind: 'marketing', page: 'pricing' }
   return { kind: 'marketing', page: 'overview' }
 }
 
