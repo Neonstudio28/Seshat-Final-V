@@ -9,9 +9,23 @@
 .sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] { justify-content: flex-start; margin: 28px 0 24px; gap: 12px; }
 .sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] > span { font-size: 14px; color: #42594e; }
 .sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] > span:last-child > span { display: inline-block; margin-left: 7px; padding: 3px 7px; border-radius: 4px; background: #dce7d9; color: #244e38; font-size: 11px; }
-.sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] button { background: #17352f; width: 44px; height: 24px; }
-.sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] button[aria-pressed="false"] { background: #a7b4a6; }
-.sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] button > div { left: 0; }
+.sh-pricing-cards .sh-billing-toggle {
+  position: relative; display: block; flex: 0 0 44px; width: 44px; height: 24px;
+  padding: 0; border: 0; border-radius: 999px; background: #a7b4a6;
+  box-shadow: none; cursor: pointer; transition: background-color .2s ease;
+}
+.sh-pricing-cards .sh-billing-toggle[aria-checked="true"] { background: #17352f; }
+.sh-pricing-cards .sh-billing-thumb {
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+  border-radius: 50%; background: #fffdf7; box-shadow: 0 1px 3px rgb(23 53 47 / .2);
+  transform: translateX(0); transition: transform .2s ease;
+}
+.sh-pricing-cards .sh-billing-toggle[aria-checked="true"] .sh-billing-thumb { transform: translateX(20px); }
+.sh-pricing .sh-pricing-cards .sh-billing-toggle:focus:not(:focus-visible) { outline: none; }
+.sh-pricing .sh-pricing-cards .sh-billing-toggle:focus-visible { outline: 2px solid #87631e; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .sh-pricing-cards .sh-billing-toggle, .sh-pricing-cards .sh-billing-thumb { transition: none; }
+}
 .sh-pricing-cards [data-slot="toggle-pricing-cards-plans"] { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; align-items: stretch; }
 .sh-pricing-cards.sh-school-cards [data-slot="toggle-pricing-cards-plans"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .sh-pricing-cards [data-slot="toggle-pricing-cards-plan"] { display: flex; flex-direction: column; padding: 12px; border: 1px solid #cbd4c8; border-radius: 14px; background: #fbfaf6; color: #17352f; box-shadow: 0 3px 12px rgb(23 53 47 / .035); overflow: hidden; }
