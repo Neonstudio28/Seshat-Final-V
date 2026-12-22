@@ -2345,7 +2345,15 @@
     if (!project) return;
     if (window.SheshatCloud && window.SheshatCloud.prepareProject && project._cloudNeedsHydration) {
       toast('Opening cloud design…');
-      window.SheshatCloud.prepareProject(project).then(() => openEditor(projectId)).catch(err => { console.error(err); toast('Could not open this cloud design'); });
+      window.SheshatCloud.prepareProject(project).then(() => openEditor(projectId)).catch(err => {
+        console.error(err);
+        if (err && err.code === 'SIGN_IN_REQUIRED') {
+          toast('Sign in to open this cloud design');
+          if (window.SheshatCloud.openAccount) window.SheshatCloud.openAccount();
+        } else {
+          toast('Could not open this cloud design');
+        }
+      });
       return;
     }
     state.project = project;

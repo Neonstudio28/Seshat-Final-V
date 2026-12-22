@@ -240,9 +240,11 @@
     const epoch = readLogoutEpoch();
     if (epoch && seenLogoutEpoch() !== epoch) {
       // Signed out on another Sheshat surface; drop this origin's cached tokens.
+      const hadSession = hasSession;
       markLogoutEpochSeen(epoch);
       await clearLocalSessionOnly(auth0Client);
       hasSession = false;
+      if (hadSession) notify();
       return null;
     }
     if (!(await auth0Client.isAuthenticated())) {

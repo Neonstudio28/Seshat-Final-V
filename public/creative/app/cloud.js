@@ -285,19 +285,24 @@
     window.prompt(title || 'Copy link', url);
   }
 
-  async function refreshAuth0User() {
-    const nextUser = await getAuth0UserSafely();
-    if (nextUser) {
-      user = nextUser;
+  let authRefreshInFlight = null;
+  function refreshAuth0User() {
+    if (authRefreshInFlight) return authRefreshInFlight;
+    authRefreshInFlight = (async () => {
+      const nextUser = await getAuth0UserSafely();
+      if (nextUser) {
+        user = nextUser;
+        updateAccountUi();
+        return;
+      }
+      if (!user) return;
+      user = null;
+      client = makeClient();
+      setStatus('offline');
       updateAccountUi();
-      return;
-    }
-    if (!user) return;
-    user = null;
-    client = makeClient();
-    setStatus('offline');
-    updateAccountUi();
-    if (S && statusDetail === '') S.toast('Signed out of Sheshat Cloud.');
+      if (S) S.toast('Signed out of Sheshat Cloud.');
+    })().finally(() => { authRefreshInFlight = null; });
+    return authRefreshInFlight;
   }
 
   function bindAuth0Session() {
@@ -305,7 +310,7 @@
     auth0SessionBound = true;
     window.SheshatAuth0.subscribe(() => {
       // Tokens were cleared here or on another Sheshat surface (app.sheshat.tech).
-      if (user) refreshAuth0User().catch(error => console.warn('Auth0 session refresh failed', error));
+      refreshAuth0User().catch(error => console.warn('Auth0 session refresh failed', error));
     });
   }
 
@@ -618,6 +623,11 @@
     if (!project._cloudNeedsHydration) {
       project._cloudLocalReady = true;
       return project;
+    }
+    if (!user) {
+      const error = new Error('Sign in to open this cloud design.');
+      error.code = 'SIGN_IN_REQUIRED';
+      throw error;
     }
     return hydrateProject(project);
   };
