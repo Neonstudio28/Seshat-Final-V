@@ -100,6 +100,7 @@ import {
   workspaceStore,
 } from './workspaceStore'
 import {
+  appHomePath,
   appUrl,
   creativeUrl,
   demoParentOrigins,
@@ -793,7 +794,7 @@ function WorkspaceEditor() {
       <div className="app-frame app-frame--entered">
         <header data-glass-host="" className="topbar workspace-liquid-topbar rounded-full">
           <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
-          <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+          <a className="brand-lockup brand-lockup--link" href={appHomePath()} onClick={(event) => handleInternalLink(event, appHomePath())}>
             <img className="brand-wordmark" src="/sheshat-logo-transparent.webp" alt="Sheshat home" />
             <div><span>{state.profile.subject.trim() ? `Grade ${state.profile.grade} ${state.profile.subject} workspace` : 'Configurable worksheet workspace'}</span></div>
           </a>
@@ -1334,7 +1335,7 @@ function HomeDashboard() {
       </div>
       <header data-glass-host="" className="home-topbar home-liquid-topbar rounded-full">
         <GlassLayer material="clear" tint={0} blur={0} live swell={false} pull={false} optics={{ shadow: 0 }} />
-        <a className="brand-lockup brand-lockup--link" href="/home" onClick={(event) => handleInternalLink(event, '/home')}>
+        <a className="brand-lockup brand-lockup--link" href={appHomePath()} onClick={(event) => handleInternalLink(event, appHomePath())}>
           <img className="brand-wordmark" src="/sheshat-logo-transparent.webp" alt="Sheshat home" />
         </a>
         <GlassTabs
@@ -1486,7 +1487,7 @@ function WorksheetLoader({ id, demo }: { id: string; demo: boolean }) {
   if (status === 'ready') return <WorkspaceEditor />
   return <main className="workspace-access" role="status">{status === 'loading'
     ? 'Opening worksheet…'
-    : <section>Worksheet unavailable. <a href="/home">Back to your worksheets</a></section>}</main>
+    : <section>Worksheet unavailable. <a href={appHomePath()}>Back to your worksheets</a></section>}</main>
 }
 
 type AppRoute = { kind: 'marketing'; page: MarketingPageKind } | { kind: 'home' } | { kind: 'workspace'; id: string }
@@ -1524,7 +1525,7 @@ function App() {
   const isAuthCallbackPath = pathname === '/auth0/callback'
   const needsSurfaceRedirect = !isAuthCallbackPath && (
     surface === 'app'
-      ? route.kind === 'marketing' && normalizedPath !== '/'
+      ? (route.kind === 'marketing' && normalizedPath !== '/') || normalizedPath === '/home' || normalizedPath === '/workspace'
       : surface === 'landing' && (normalizedPath === '/home' || route.kind === 'workspace')
   )
 
@@ -1537,6 +1538,10 @@ function App() {
   useEffect(() => {
     if (!needsSurfaceRedirect) return
     if (surface === 'app') {
+      if (normalizedPath === '/home' || normalizedPath === '/workspace') {
+        window.location.replace(appUrl(`/home${suffix}`))
+        return
+      }
       const target = normalizedPath === '/landing' ? '/' : `${pathname}${suffix}`
       window.location.replace(landingUrl(target))
       return

@@ -142,7 +142,7 @@ export async function signInWithAuth0() {
 
 export async function signOutSheshat() {
   await loadAuth0Bundle()
-  // Auth0 returns to the allowlisted /home URL. Avoid immediately logging back in.
+  // Auth0 returns to the allowlisted app root URL. Avoid immediately logging back in.
   sessionStorage.setItem('sheshat.logout', '1')
   try {
     await (window as any).SheshatAuth0.logout()

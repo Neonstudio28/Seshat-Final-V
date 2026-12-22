@@ -30,7 +30,7 @@ const userIcon = (
 
 function CreativeProductNav() {
   const [productView, setProductView] = useState<'classroom' | 'creative'>('creative')
-  const classroomUrl = appUrl('/home')
+  const classroomUrl = appUrl('/')
 
   return (
     <header className="creative-product-nav creative-product-nav--real-glass" data-glass-host="" aria-label="Sheshat products">

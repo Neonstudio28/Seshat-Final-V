@@ -213,10 +213,32 @@
       "has": [
         {
           "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/workspace",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.sheshat.tech"
+        }
+      ],
+      "destination": "https://app.sheshat.tech/",
+      "statusCode": 307
+    },
+    {
+      "source": "/home",
+      "has": [
+        {
+          "type": "host",
           "value": "sheshat.tech"
         }
       ],
-      "destination": "https://app.sheshat.tech/home",
+      "destination": "https://app.sheshat.tech/",
       "statusCode": 307
     },
     {
@@ -227,7 +249,7 @@
           "value": "www.sheshat.tech"
         }
       ],
-      "destination": "https://app.sheshat.tech/home",
+      "destination": "https://app.sheshat.tech/",
       "statusCode": 307
     },
     {
@@ -238,7 +260,7 @@
           "value": "creative.sheshat.tech"
         }
       ],
-      "destination": "https://app.sheshat.tech/home",
+      "destination": "https://app.sheshat.tech/",
       "statusCode": 307
     },
     {
@@ -249,7 +271,7 @@
           "value": "sheshat.tech"
         }
       ],
-      "destination": "https://app.sheshat.tech/workspace",
+      "destination": "https://app.sheshat.tech/",
       "statusCode": 307
     },
     {
@@ -260,7 +282,7 @@
           "value": "www.sheshat.tech"
         }
       ],
-      "destination": "https://app.sheshat.tech/workspace",
+      "destination": "https://app.sheshat.tech/",
       "statusCode": 307
     },
     {
@@ -271,7 +293,7 @@
           "value": "creative.sheshat.tech"
         }
       ],
-      "destination": "https://app.sheshat.tech/workspace",
+      "destination": "https://app.sheshat.tech/",
       "statusCode": 307
     },
     {

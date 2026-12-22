@@ -27,10 +27,22 @@ export function landingUrl(path = '/'): string {
   return isSplitProductionHost() ? `${LANDING_ORIGIN}${path}` : path
 }
 
-/** Worksheet app links; production always resolves to app.sheshat.tech. */
-export function appUrl(path = '/home'): string {
+/** Worksheet dashboard path: root on the app subdomain, /home on legacy single-origin hosts. */
+export function appHomePath(): string {
+  return isSplitProductionHost() ? '/' : '/home'
+}
+
+/** Worksheet app links; production always resolves to app.sheshat.tech with the dashboard at root. */
+export function appUrl(path = '/'): string {
   if (!path.startsWith('/')) return path
-  return isSplitProductionHost() ? `${APP_ORIGIN}${path}` : path
+  const split = isSplitProductionHost()
+  let normalized = path
+  if (split && (normalized === '/home' || normalized.startsWith('/home?') || normalized.startsWith('/home#'))) {
+    normalized = `/${normalized.slice('/home'.length)}`
+  } else if (!split && (normalized === '/' || normalized.startsWith('/?') || normalized.startsWith('/#'))) {
+    normalized = `/home${normalized.slice(1)}`
+  }
+  return split ? `${APP_ORIGIN}${normalized}` : normalized
 }
 
 /** Creative studio links; production serves the studio from creative.sheshat.tech root. */

@@ -134,7 +134,16 @@ function navigate(path: string) {
   if (isSplitProductionHost()) {
     const target = path.split(/[?#]/)[0]
     const surface = siteSurface()
-    if ((target === '/home' || target === '/workspace' || target.startsWith('/workspace/')) && surface !== 'app') {
+    if (target === '/home') {
+      if (surface === 'app') {
+        window.history.pushState({}, '', path.replace(/^\/home(?=[?#]|$)/, '/'))
+        window.dispatchEvent(new PopStateEvent('popstate'))
+        return
+      }
+      window.location.assign(appUrl(path))
+      return
+    }
+    if ((target === '/workspace' || target.startsWith('/workspace/')) && surface !== 'app') {
       window.location.assign(appUrl(path))
       return
     }

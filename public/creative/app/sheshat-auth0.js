@@ -19,6 +19,10 @@
     return window.location.hostname.toLowerCase() === 'creative.sheshat.tech';
   }
 
+  function isAppHost() {
+    return window.location.hostname.toLowerCase() === 'app.sheshat.tech';
+  }
+
   function isCreativePath() {
     return isCreativeHost() || window.location.pathname.replace(/\/+$/, '').endsWith('/creative/app');
   }
@@ -26,7 +30,16 @@
   function productPath() {
     if (isCreativeHost()) return '/';
     if (isCreativePath()) return '/creative/app/';
+    if (isAppHost()) return '/';
     return '/home';
+  }
+
+  function loginReturnTo() {
+    const url = new URL(window.location.href);
+    if (isAppHost() && url.pathname.replace(/\/+$/, '') === '/home') {
+      return `${url.origin}/${url.search}${url.hash}`;
+    }
+    return url.href;
   }
 
   function redirectUri() {
@@ -155,7 +168,7 @@
     async login() {
       const auth0Client = await createClient();
       await auth0Client.loginWithRedirect({
-        appState: { returnTo: window.location.href },
+        appState: { returnTo: loginReturnTo() },
         authorizationParams: {
           redirect_uri: redirectUri(),
           scope: 'openid profile email'

@@ -330,7 +330,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
           </div>
         </nav>
         <div className="marketing-nav__actions">
-          <Link href={appUrl('/home')} className="button-arrow">Open workspace <ArrowUpRight size={15} /></Link>
+          <Link href={appUrl('/')} className="button-arrow">Open workspace <ArrowUpRight size={15} /></Link>
           <button type="button" ref={menuButtonRef} className="marketing-menu" aria-expanded={menuOpen} aria-controls="marketing-links" aria-label="Toggle navigation" onClick={() => setMenuOpen((open) => !open)}>
             <span /><span />
           </button>
@@ -470,7 +470,7 @@ function Hero({
   children,
   ground,
   compact = false,
-  primary = { href: appUrl('/home'), label: 'Open workspace' },
+  primary = { href: appUrl('/'), label: 'Open workspace' },
   secondary = { href: '/demo', label: 'Try the interactive demo' },
 }: {
   title: string
@@ -602,7 +602,7 @@ function HeroAppFrame() {
           <li><Check size={13} /> Question balance</li>
           <li><Check size={13} /> Standards coverage</li>
         </ul>
-        <Link href={appUrl('/home')} className="hpl-review-card__button">Open workspace</Link>
+        <Link href={appUrl('/')} className="hpl-review-card__button">Open workspace</Link>
       </motion.aside>
     </motion.div>
   )
@@ -717,7 +717,7 @@ function OverviewPage() {
             <h1>A workstation for your classroom worksheets.</h1>
             <AnimatedLead text="WebMCP agents edit the same board you do." />
             <div className="hpl-actions">
-              <Link href={appUrl('/home')} className="hpl-button hpl-button--dark">Open workspace</Link>
+              <Link href={appUrl('/')} className="hpl-button hpl-button--dark">Open workspace</Link>
               <Link href="/demo" className="hpl-button hpl-button--light">Try the interactive demo</Link>
             </div>
           </div>
@@ -823,7 +823,7 @@ function OverviewPage() {
           <h2>Start fitting worksheets to real classes today.</h2>
           <p>Use the worksheet board, then open the Creative suite for the material around the lesson.</p>
           <div className="hpl-actions hpl-actions--center">
-            <Link href={appUrl('/home')} className="hpl-button hpl-button--dark">Open workspace</Link>
+            <Link href={appUrl('/')} className="hpl-button hpl-button--dark">Open workspace</Link>
             <a href={creativeUrl('/')} className="hpl-button hpl-button--light">Launch Creative suite</a>
           </div>
         </div>
@@ -905,7 +905,7 @@ function WebmcpPage() {
       <Hero
         compact
         title="Tools bound to the page the teacher sees."
-        primary={{ href: appUrl('/home'), label: 'Open workspace' }}
+        primary={{ href: appUrl('/'), label: 'Open workspace' }}
         secondary={{ href: '/demo', label: 'Try the interactive demo' }}
         lead="Sheshat registers imperative document tools client-side, so an agent can read and mutate the live worksheet instead of inferring state from the DOM."
       />
@@ -1193,7 +1193,7 @@ function DemoPage() {
           <article data-reveal><Gauge size={20} /><h3>Recheck immediately</h3><p>Both paths rerun the same four deterministic checks.</p></article>
         </div>
         <div className="hpl-actions hpl-actions--center" data-reveal>
-          <Link href={appUrl('/home')} className="hpl-button hpl-button--dark">Open workspace</Link>
+          <Link href={appUrl('/')} className="hpl-button hpl-button--dark">Open workspace</Link>
         </div>
       </Section>
     </>
@@ -1206,7 +1206,7 @@ function PrivacyPage() {
       <Hero
         compact
         title="Classroom material stays deliberately bounded."
-        primary={{ href: appUrl('/home'), label: 'Open workspace' }}
+        primary={{ href: appUrl('/'), label: 'Open workspace' }}
         secondary={{ href: '/webmcp', label: 'Read WebMCP model' }}
         lead="Sheshat is designed so teachers can see what stays private, when generation is configured, and what never becomes enumerable."
       />
@@ -1296,7 +1296,7 @@ const infoPages: Record<InfoPageKind, {
     cards: [
       { title: 'Guided interactive demo', body: 'The demo now embeds the real seeded workspace with Make it fit, Swap a question, and Reset controls that mutate live board state.', href: '/demo', linkLabel: 'Try the demo' },
       { title: 'Creative suite included', body: 'Creative now includes a Fabric.js studio, templates, multi-page editing, and document export paths.', href: '/creative', linkLabel: 'See Creative' },
-      { title: 'Workspace display modes', body: 'The teacher dashboard supports rectangle cards, square-grid cards, compact list mode, and grouped sorting controls.', href: appUrl('/home'), linkLabel: 'Open workspace' },
+      { title: 'Workspace display modes', body: 'The teacher dashboard supports rectangle cards, square-grid cards, compact list mode, and grouped sorting controls.', href: appUrl('/'), linkLabel: 'Open workspace' },
       { title: 'WebMCP tool surface', body: 'Registered browser tools expose visible worksheet state, stable question mutations, print output, and verification loops to compatible agents.', href: '/webmcp', linkLabel: 'Read WebMCP' },
     ],
   },

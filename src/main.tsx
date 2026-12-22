@@ -5,7 +5,9 @@ import App from './App.tsx'
 import { initializeSheshatAuth } from './sheshatCloud'
 import { LANDING_ORIGIN, siteSurface } from './siteUrls'
 
-if (window.location.pathname === '/home' && sessionStorage.getItem('sheshat.logout')) {
+const logoutReturnPath = window.location.pathname
+const returnedFromLogout = logoutReturnPath === '/home' || (logoutReturnPath === '/' && siteSurface() === 'app')
+if (returnedFromLogout && sessionStorage.getItem('sheshat.logout')) {
   sessionStorage.removeItem('sheshat.logout')
   if (siteSurface() === 'app') window.location.replace(`${LANDING_ORIGIN}/`)
   else window.history.replaceState(null, '', '/')
