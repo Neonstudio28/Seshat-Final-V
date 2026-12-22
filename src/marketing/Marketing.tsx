@@ -30,7 +30,6 @@ import PenLine from 'reicon-react/icons/PenLine'
 import Printer from 'reicon-react/icons/Printer'
 import Route from 'reicon-react/icons/Route'
 import EyeScan from 'reicon-react/icons/EyeScan'
-import Server from 'reicon-react/icons/Server'
 import ShieldCheck from 'reicon-react/icons/ShieldCheck'
 
 const Bot = Cpu
@@ -55,7 +54,7 @@ import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'demo' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -110,7 +109,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   privacy: {
     title: 'Privacy · Sheshat',
-    description: 'Classroom source material stays bounded, generation is explicitly controlled, and worksheet state is not publicly enumerable.',
+    description: 'What Sheshat collects, how your worksheets and designs are stored, and the choices you have.',
   },
   about: {
     title: 'About · Sheshat',
@@ -118,7 +117,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   },
   terms: {
     title: 'Terms · Sheshat',
-    description: 'The operating terms and classroom-use boundaries for Sheshat.',
+    description: 'The terms for using the Sheshat website, worksheet workspace, and Creative studio.',
   },
   changelog: {
     title: 'Changelog · Sheshat',
@@ -135,6 +134,10 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
   support: {
     title: 'Support · Sheshat',
     description: 'Support paths for the Sheshat worksheet workspace, WebMCP tools, demo, and Creative suite.',
+  },
+  unavailable: {
+    title: 'Service Unavailable · Sheshat',
+    description: 'Sheshat is currently unavailable in your country.',
   },
 }
 
@@ -498,6 +501,14 @@ function Hero({
         {children}
       </div>
     </section>
+  )
+}
+
+function LegalGround() {
+  return (
+    <div className="legal-ground" aria-hidden="true">
+      <AuroraGround />
+    </div>
   )
 }
 
@@ -1202,167 +1213,671 @@ function DemoPage() {
 
 function PrivacyPage() {
   return (
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article">
+          <span className="legal-kicker">Legal</span>
+          <h1>Privacy Policy<span>.</span></h1>
+          <p className="legal-updated">Last updated 22 December 2026</p>
+          <p className="legal-intro">This Privacy Policy explains how Sheshat ("we," "us," or "our") collects, uses, discloses, and safeguards your information when you use our services: the marketing site at sheshat.tech, the worksheet workspace at app.sheshat.tech, the Creative studio at creative.sheshat.tech, and the demo environment. It also describes your privacy rights and choices.</p>
+
+          <h2>1. Controller and contact</h2>
+          <p>The data controller for Sheshat is Sheshat (operator details confirmed at <a href="/contact">contact page</a>). You can contact us regarding this policy or your data at <a href={mailto(sheshatEmails.contact, 'Sheshat privacy request')}>{sheshatEmails.contact}</a>.</p>
+
+          <h2>2. Information we collect</h2>
+          <h3>2.1 Account and authentication data</h3>
+          <p>When you create an account, authentication is handled by <strong>Auth0</strong> (a subsidiary of Okta, Inc.). We receive:</p>
+          <ul>
+            <li>Email address (verified)</li>
+            <li>Name (if provided via Auth0 profile or social login)</li>
+            <li>Auth0 user identifier (stable UUID)</li>
+            <li>Authentication timestamps and login history (stored by Auth0)</li>
+          </ul>
+          <p><strong>We never receive or store your password.</strong> Auth0 handles credential storage, hashing, and authentication flows. Auth0's privacy policy: <a href="https://auth0.com/privacy" target="_blank" rel="noopener noreferrer">https://auth0.com/privacy</a>.</p>
+
+          <h3>2.2 Content you create</h3>
+          <p>We store the content you provide to Sheshat:</p>
+          <ul>
+            <li><strong>Worksheet workspace:</strong> Source material (pasted text, uploaded images), worksheet titles, questions, constraints (time, reading level, question mix, standards), revision history, fit-check results, and activity logs.</li>
+            <li><strong>Creative studio:</strong> Design projects (pages, layers, text, shapes, images), brand kits (colors, fonts, logos, assets), uploaded media, export history, and public share snapshots.</li>
+            <li><strong>Demo:</strong> A seeded workspace ID stored locally in your browser to restore your session.</li>
+          </ul>
+
+          <h3>2.3 Automatic and technical data</h3>
+          <p>Our hosting provider (<strong>Vercel</strong>) and database provider (<strong>Supabase</strong>) may collect standard request metadata:</p>
+          <ul>
+            <li>IP address (used for security, fraud prevention, and geographic routing)</li>
+            <li>Browser type, version, operating system, device type</li>
+            <li>Pages visited, referral source, timestamps</li>
+            <li>API request/response metadata (status codes, latency, sizes)</li>
+          </ul>
+          <p>Vercel privacy: <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">vercel.com/legal/privacy-policy</a>. Supabase privacy: <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">supabase.com/privacy</a>.</p>
+
+          <h3>2.4 AI feature data</h3>
+          <p>When you use AI features, the following are sent to the respective model providers <strong>only when the feature is enabled and you trigger it</strong>:</p>
+          <ul>
+            <li><strong>Worksheet generation/revision (Google Gemini):</strong> Source material, constraints, revision instructions, and worksheet context.</li>
+            <li><strong>Ma'at in Creative (NVIDIA):</strong> Your prompt, any selected text, and generation mode (copy/vector).</li>
+          </ul>
+          <p>When AI is not configured, Sheshat uses a built-in offline template in your browser — no data leaves your device for generation.</p>
+          <p>Google privacy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>. NVIDIA privacy: <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">nvidia.com/privacy</a>.</p>
+
+          <h2>3. Legal bases for processing (GDPR Article 6)</h2>
+          <table style={{width:'100%', borderCollapse:'collapse', margin:'16px 0', fontSize:'15px'}}>
+            <thead><tr style={{borderBottom:'2px solid var(--lg-line)'}}><th style={{textAlign:'left',padding:'8px'}}>Purpose</th><th style={{textAlign:'left',padding:'8px'}}>Legal basis</th></tr></thead>
+            <tbody>
+              <tr style={{borderBottom:'1px solid var(--lg-line)'}}><td style={{padding:'8px'}}>Account creation & authentication</td><td style={{padding:'8px'}}>Contract performance (Art. 6(1)(b))</td></tr>
+              <tr style={{borderBottom:'1px solid var(--lg-line)'}}><td style={{padding:'8px'}}>Providing worksheet & Creative features</td><td style={{padding:'8px'}}>Contract performance (Art. 6(1)(b))</td></tr>
+              <tr style={{borderBottom:'1px solid var(--lg-line)'}}><td style={{padding:'8px'}}>AI generation (when enabled)</td><td style={{padding:'8px'}}>Consent (Art. 6(1)(a)) — you trigger each request</td></tr>
+              <tr style={{borderBottom:'1px solid var(--lg-line)'}}><td style={{padding:'8px'}}>Security, fraud prevention, abuse detection</td><td style={{padding:'8px'}}>Legitimate interest (Art. 6(1)(f))</td></tr>
+              <tr style={{borderBottom:'1px solid var(--lg-line)'}}><td style={{padding:'8px'}}>Legal compliance, dispute resolution</td><td style={{padding:'8px'}}>Legal obligation (Art. 6(1)(c))</td></tr>
+              <tr style={{borderBottom:'1px solid var(--lg-line)'}}><td style={{padding:'8px'}}>Service improvement (aggregated, anonymized)</td><td style={{padding:'8px'}}>Legitimate interest (Art. 6(1)(f))</td></tr>
+            </tbody>
+          </table>
+
+          <h2>4. Subprocessors and international transfers</h2>
+          <p>We engage the following subprocessors to provide Sheshat. Each has a Data Processing Agreement (DPA) in place incorporating Standard Contractual Clauses (SCCs) where required:</p>
+          <ul>
+            <li><strong>Auth0 (Okta, Inc.)</strong> — USA — Authentication & identity management. SCCs + UK Addendum.</li>
+            <li><strong>Vercel, Inc.</strong> — USA — Hosting, edge functions, analytics. SCCs + UK Addendum.</li>
+            <li><strong>Supabase, Inc.</strong> — USA — PostgreSQL database, file storage, realtime. SCCs + UK Addendum.</li>
+            <li><strong>Google LLC</strong> — USA — Gemini API, Google Fonts. SCCs + UK Addendum.</li>
+            <li><strong>NVIDIA Corporation</strong> — USA — Ma'at API (Qwen via NVIDIA NIM). SCCs + UK Addendum.</li>
+          </ul>
+          <p>Data transferred to the US relies on the <strong>EU-US Data Privacy Framework</strong> (where the recipient is certified) and/or SCCs. You can request a copy of the transfer mechanisms by emailing us.</p>
+
+          <h2>5. Data retention</h2>
+          <ul>
+            <li><strong>Account data:</strong> Retained while your account is active. Deleted within 30 days of account deletion request.</li>
+            <li><strong>Worksheet & Creative content:</strong> Retained while you keep the project. Deleted within 30 days of project deletion (cloud copies). Local browser copies persist until you clear site data.</li>
+            <li><strong>Public share snapshots:</strong> Retained until you revoke the link or delete the design.</li>
+            <li><strong>Authentication logs (Auth0):</strong> Per Auth0's retention policy (typically 12 months for login history).</li>
+            <li><strong>Server access logs (Vercel/Supabase):</strong> Per provider retention (typically 30–90 days).</li>
+            <li><strong>AI request/response logs:</strong> Not stored by Sheshat beyond the request lifecycle. Providers retain per their policies.</li>
+            <li><strong>Legal holds:</strong> Data may be retained longer if required by law, regulation, or valid legal process.</li>
+          </ul>
+
+          <h2>6. Your rights</h2>
+          <h3>6.1 GDPR rights (EU/EEA/UK)</h3>
+          <ul>
+            <li><strong>Access (Art. 15):</strong> Request a copy of your personal data.</li>
+            <li><strong>Rectification (Art. 16):</strong> Correct inaccurate or incomplete data.</li>
+            <li><strong>Erasure / "Right to be forgotten" (Art. 17):</strong> Request deletion, subject to legal obligations.</li>
+            <li><strong>Restriction (Art. 18):</strong> Limit processing in certain circumstances.</li>
+            <li><strong>Data portability (Art. 20):</strong> Receive your data in a structured, commonly used format.</li>
+            <li><strong>Objection (Art. 21):</strong> Object to processing based on legitimate interest.</li>
+            <li><strong>Withdraw consent:</strong> For AI generation, you can simply not use the feature; no separate consent record is kept.</li>
+            <li><strong>Lodge a complaint:</strong> With your national supervisory authority (e.g., CNIL, ICO, Datatilsynet).</li>
+          </ul>
+
+          <h3>6.2 US state privacy rights (CCPA/CPRA, VCDPA, CPA, CTDPA, UCPA, etc.)</h3>
+          <ul>
+            <li><strong>Know:</strong> Categories and specific pieces of personal information collected.</li>
+            <li><strong>Delete:</strong> Request deletion of personal information.</li>
+            <li><strong>Correct:</strong> Request correction of inaccurate personal information.</li>
+            <li><strong>Opt-out of sale/sharing:</strong> Sheshat does not sell personal information and does not share it for cross-context behavioral advertising.</li>
+            <li><strong>Limit use of sensitive personal information:</strong> We do not collect sensitive personal information (racial origin, health, biometrics, precise geolocation, etc.).</li>
+            <li><strong>Non-discrimination:</strong> We will not discriminate for exercising your rights.</li>
+          </ul>
+
+          <h3>6.3 How to exercise rights</h3>
+          <p>Email <a href={mailto(sheshatEmails.contact, 'Sheshat privacy request')}>{sheshatEmails.contact}</a> with "Privacy Request" in the subject. We'll verify your identity (via your Sheshat account email) and respond within the legally required timeframe (30 days GDPR / 45 days CCPA, extendable).</p>
+
+          <h2>7. Children's privacy</h2>
+          <p>Sheshat is designed for <strong>teachers, educators, and adults</strong>. It is not directed to children under 13 (US) or under 16 (EU/UK, per GDPR-K). We do not knowingly collect personal information from children. If you believe a child has provided us personal information, contact us and we will delete it.</p>
+          <p><strong>FERPA note:</strong> If you are a school official using Sheshat with student data, you are responsible for FERPA compliance. Do not upload student personally identifiable information (PII) or education records unless you have written parental/eligible-student consent or a FERPA exception applies.</p>
+
+          <h2>8. Cookies, local storage, and tracking</h2>
+          <ul>
+            <li><strong>Auth0 session tokens:</strong> Stored in <code>localStorage</code> (keys prefixed <code>@@auth0spajs@@</code>) to keep you signed in. Essential for authentication.</li>
+            <li><strong>Cross-surface sign-out cookie:</strong> <code>sheshat_auth_logout</code> on <code>.sheshat.tech</code> (Path=/, SameSite=Lax, Secure). Synchronizes sign-out between app.sheshat.tech and creative.sheshat.tech.</li>
+            <li><strong>Creative local data:</strong> <code>localStorage</code> keys <code>sheshat.projects</code>, <code>sheshat.brandKits</code>, <code>sheshat.activeBrandKit</code>, <code>sheshat.shareTokens.v1</code> for offline editing.</li>
+            <li><strong>Demo workspace ID:</strong> <code>localStorage</code> key <code>sheshat-demo-workspace-id</code> to restore demo session.</li>
+            <li><strong>No advertising cookies, no third-party analytics, no cross-site tracking.</strong> We do not use Google Analytics, Meta Pixel, or similar.</li>
+            <li><strong>Google Fonts:</strong> Your browser requests fonts from <code>fonts.googleapis.com</code>/<code>fonts.gstatic.com</code>; Google receives your IP and browser details per their <a href="https://developers.google.com/fonts/faq/privacy" target="_blank" rel="noopener noreferrer">Fonts FAQ</a>.</li>
+          </ul>
+          <p>You can clear all Sheshat data via your browser's "Clear site data" for sheshat.tech, app.sheshat.tech, and creative.sheshat.tech.</p>
+
+          <h2>9. Security</h2>
+          <ul>
+            <li>TLS 1.2+ for all traffic (enforced by Vercel and Supabase).</li>
+            <li>Auth0 handles password hashing (bcrypt/argon2), MFA, breached-password detection.</li>
+            <li>Supabase Row Level Security (RLS) enforces per-account data isolation at the database level.</li>
+            <li>File storage buckets are private by default; public shares use unguessable tokens (SHA-256).</li>
+            <li>Serverless functions (Vercel) run with least-privilege IAM; API keys stored in Vercel Environment Variables (encrypted at rest).</li>
+            <li>Content Security Policy headers on workspace routes; <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code> globally.</li>
+          </ul>
+
+          <h2>10. Data breach notification</h2>
+          <p>If we become aware of a personal data breach likely to result in a risk to your rights and freedoms, we will notify you and the relevant supervisory authority within 72 hours (GDPR Art. 33–34) or as required by applicable US state laws.</p>
+
+          <h2>11. Changes to this policy</h2>
+          <p>We may update this policy. The "Last updated" date at the top reflects the latest revision. Material changes will be announced via in-app notice or email. Continued use after the effective date constitutes acceptance.</p>
+
+          <h2>12. Contact</h2>
+          <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat privacy request')}>{sheshatEmails.contact}</a></address>
+        </article>
+      </div>
+    </div>
+  )
+}
+
+function TermsPage() {
+  return (
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article">
+          <span className="legal-kicker">Legal</span>
+          <h1>Terms of Use<span>.</span></h1>
+          <p className="legal-updated">Last updated 22 December 2026</p>
+          <p className="legal-intro">These Terms of Use ("Terms") govern your access to and use of Sheshat — the marketing site (<strong>sheshat.tech</strong>), the worksheet workspace (<strong>app.sheshat.tech</strong>), the Creative studio (<strong>creative.sheshat.tech</strong>), and the demo environment (collectively, the "Services"). By using the Services, you agree to these Terms. If you do not agree, do not use the Services.</p>
+
+          <h2>1. Parties and definitions</h2>
+          <p><strong>"Sheshat," "we," "us," "our"</strong> refers to the operator of the Services (see <a href="/contact">contact page</a> for legal entity details). <strong>"You," "your"</strong> means the individual or entity accessing the Services. <strong>"Content"</strong> means any text, images, designs, data, or other material you upload, create, or generate through the Services. <strong>"Subprocessors"</strong> means Auth0, Vercel, Supabase, Google, NVIDIA, and any successors.</p>
+
+          <h2>2. Eligibility and accounts</h2>
+          <ul>
+            <li>You must be <strong>18 years or older</strong> (or the age of majority in your jurisdiction) to create an account.</li>
+            <li>If you are an educator using Sheshat for a school or organization, you represent you have authority to bind that organization.</li>
+            <li>Accounts are personal and non-transferable. You are responsible for all activity under your credentials.</li>
+            <li>Authentication is provided by <strong>Auth0</strong>. We never see or store your password. Keep your credentials secure and notify us immediately at <a href={mailto(sheshatEmails.contact, 'Sheshat account security')}>{sheshatEmails.contact}</a> of any unauthorized access.</li>
+          </ul>
+
+          <h2>3. Your Content and license</h2>
+          <h3>3.1 Ownership</h3>
+          <p>You retain all intellectual property rights in your Content. We claim no ownership.</p>
+
+          <h3>3.2 License to us</h3>
+          <p>By uploading or creating Content, you grant us a <strong>worldwide, non-exclusive, royalty-free, sublicensable (to subprocessors solely to provide the Services), limited-term license</strong> to: host, store, copy, process, transmit, display, and export your Content as needed to operate the Services. This license ends when you delete the Content or your account, except for:</p>
+          <ul>
+            <li>Anonymized/aggregated data used for service improvement.</li>
+            <li>Backups retained per our retention schedule (up to 30 days post-deletion).</li>
+            <li>Public share snapshots you created (revocable by you).</li>
+          </ul>
+
+          <h3>3.3 Your responsibilities</h3>
+          <ul>
+            <li>You only upload Content you have the right to use (copyright, license, fair use, public domain).</li>
+            <li>No illegal content, malware, spam, hate speech, harassment, or material that infringes third-party rights.</li>
+            <li>No student PII or education records unless you have valid FERPA/COPPA/GDPR-K consent.</li>
+            <li>You are responsible for reviewing and approving all Content before classroom use.</li>
+          </ul>
+
+          <h2>4. AI features — important disclosures</h2>
+          <h3>4.1 How it works</h3>
+          <ul>
+            <li><strong>Worksheet generation/revision:</strong> Uses <strong>Google Gemini API</strong> (when enabled). Your source material, constraints, and instructions are sent to Google to generate structured worksheet JSON.</li>
+            <li><strong>Ma'at in Creative:</strong> Uses <strong>NVIDIA API</strong> (Qwen model via NVIDIA NIM). Your prompt and any selected text are sent to NVIDIA.</li>
+            <li><strong>Offline fallback:</strong> When AI is not configured or fails, Sheshat uses a built-in template in your browser — no data leaves your device.</li>
+          </ul>
+
+          <h3>4.2 Your obligations</h3>
+          <ul>
+            <li><strong>Teacher review is mandatory.</strong> AI output can be inaccurate, biased, incomplete, or inappropriate. A qualified educator must verify accuracy, reading level, standards alignment, and appropriateness before student use.</li>
+            <li>Fit checks (time, reading level, question balance, standards) are algorithmic guides — not guarantees or professional judgments.</li>
+            <li>You own AI-generated output (to the extent copyrightable) and are responsible for it.</li>
+            <li>Do not use AI features to create harmful, deceptive, infringing, or illegal content.</li>
+          </ul>
+
+          <h3>4.3 Provider terms</h3>
+          <p>Your use of AI features is also subject to <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Google Gemini API Terms</a> and <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-use/" target="_blank" rel="noopener noreferrer">NVIDIA Terms of Use</a>. We are not liable for provider changes, outages, or policy updates.</p>
+
+          <h2>5. Acceptable use</h2>
+          <p>You agree not to:</p>
+          <ul>
+            <li>Access another user's account, Content, or data without authorization.</li>
+            <li>Probe, bypass, or circumvent security measures, rate limits, or access controls.</li>
+            <li>Scrape, crawl, or automate access in a way that burdens the Services.</li>
+            <li>Resell, sublicense, or white-label Sheshat without a written agreement.</li>
+            <li>Remove copyright, trademark, or proprietary notices.</li>
+            <li>Use the Services for illegal activities, infringement, fraud, harassment, or creating harmful content.</li>
+            <li>Interfere with other users' enjoyment of the Services.</li>
+          </ul>
+          <p>WebMCP browser tools act only on the visible worksheet in your browser. You are responsible for instructions you give to agents and for reviewing their changes.</p>
+
+          <h2>6. Creative exports and public links</h2>
+          <ul>
+            <li>Creative supports export to PNG, JPG, SVG, PDF, and reopenable project files.</li>
+            <li>Public view links are opt-in. Anyone with the link can view a read-only snapshot. Share links only with intended recipients.</li>
+            <li>You are responsible for ensuring exported Content respects third-party rights (fonts, images, logos, trademarks).</li>
+            <li>We may impose bandwidth, storage, or rate limits on public shares.</li>
+          </ul>
+
+          <h2>7. Our intellectual property</h2>
+          <p>The Sheshat name, logo, marks, website text, interface designs, software, APIs, and built-in templates are owned by Sheshat or its licensors and protected by copyright, trademark, and other laws. You may:</p>
+          <ul>
+            <li>Link to the Services and quote short passages with attribution.</li>
+            <li>Use the Services as intended for your classroom/work.</li>
+          </ul>
+          <p>You may not: copy the Services, create derivative works, use our marks to imply endorsement, or reverse-engineer the software (except where law permits).</p>
+
+          <h2>8. Subprocessors and service dependencies</h2>
+          <p>The Services rely on third-party providers. Their terms and policies apply to their processing:</p>
+          <ul>
+            <li><strong>Auth0 (Okta):</strong> Authentication, identity, account emails. <a href="https://auth0.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://auth0.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+            <li><strong>Vercel:</strong> Hosting, edge functions, serverless API routes. <a href="https://vercel.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+            <li><strong>Supabase:</strong> PostgreSQL database, file storage, realtime, auth integration. <a href="https://supabase.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+            <li><strong>Google:</strong> Gemini API, Google Fonts. <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+            <li><strong>NVIDIA:</strong> Ma'at API (Qwen via NIM). <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-use/" target="_blank" rel="noopener noreferrer">Terms</a> / <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+          </ul>
+          <p>We may change subprocessors with notice. Provider outages, changes, or terminations may affect Service availability.</p>
+
+          <h2>9. Availability, changes, and limits</h2>
+          <ul>
+            <li>We strive for high availability but do not guarantee uninterrupted, error-free, or secure access.</li>
+            <li>We may modify, suspend, or discontinue features, or impose usage limits, with reasonable notice.</li>
+            <li>Free features may become paid; we will notify affected users.</li>
+            <li>We are not liable for data loss — maintain your own backups of critical Content.</li>
+          </ul>
+
+          <h2>10. No warranty</h2>
+          <p><strong>THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT, TO THE MAXIMUM EXTENT PERMITTED BY LAW.</strong> We do not warrant that the Services will be uninterrupted, secure, error-free, or that AI output will be accurate, complete, or suitable for any purpose.</p>
+
+          <h2>11. Limitation of liability</h2>
+          <p><strong>TO THE MAXIMUM EXTENT PERMITTED BY LAW, SHESHAT AND ITS CONTRIBUTORS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, LOSS OF DATA, LOSS OF PROFITS, OR DAMAGES ARISING FROM: (A) YOUR USE OR INABILITY TO USE THE SERVICES; (B) AI-GENERATED CONTENT; (C) UNAUTHORIZED ACCESS TO OR ALTERATION OF YOUR CONTENT; (D) PROVIDER OUTAGES OR CHANGES; (E) ANY CONTENT OR CONDUCT OF THIRD PARTIES. OUR TOTAL AGGREGATE LIABILITY SHALL NOT EXCEED THE GREATER OF (I) FEES YOU PAID IN THE 12 MONTHS PRECEDING THE CLAIM, OR (II) $100 USD. SOME JURISDICTIONS DO NOT ALLOW CERTAIN LIMITATIONS; THEY APPLY TO THE EXTENT PERMITTED.</strong></p>
+
+          <h2>12. Indemnification</h2>
+          <p>You agree to indemnify, defend, and hold harmless Sheshat and its contributors from any claims, damages, losses, or expenses (including reasonable attorneys' fees) arising from: (a) your Content; (b) your use of the Services in violation of these Terms; (c) your violation of any third-party rights; (d) your failure to obtain required consents for student data.</p>
+
+          <h2>13. Data protection and privacy</h2>
+          <p>Your personal data is processed as described in our <a href="/privacy">Privacy Policy</a>. By using the Services, you consent to that processing, including international transfers to subprocessors in the US under SCCs and the EU-US Data Privacy Framework.</p>
+
+          <h2>14. Term and termination</h2>
+          <ul>
+            <li>These Terms remain in effect while you use the Services or have an account.</li>
+            <li>You may terminate by deleting your account (Settings → Delete Account) or emailing us.</li>
+            <li>We may suspend or terminate your access for material breach, with notice (except for security/legal emergencies).</li>
+            <li>On termination: your license ends, your Content is deleted per the retention schedule, and accrued rights survive.</li>
+          </ul>
+
+          <h2>15. Governing law and dispute resolution</h2>
+          <h3>15.1 EU/EEA/UK users</h3>
+          <p>These Terms are governed by the laws of the <strong>European Union</strong> (or, if applicable, the member state where you are habitually resident). Disputes shall be resolved in the courts of your habitual residence or, if you are a consumer, you may also invoke the EU Online Dispute Resolution platform (<a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>).</p>
+
+          <h3>15.2 US users</h3>
+          <p>These Terms are governed by the laws of the <strong>State of Delaware</strong>, USA, without regard to conflict-of-laws principles. Disputes shall be resolved in the federal or state courts located in <strong>New Castle County, Delaware</strong>. <strong>YOU WAIVE ANY RIGHT TO A JURY TRIAL AND ANY RIGHT TO PARTICIPATE IN A CLASS ACTION OR CLASS ARBITRATION.</strong></p>
+
+          <h3>15.3 Other jurisdictions</h3>
+          <p>For users elsewhere, these Terms are governed by the laws of <strong>Delaware, USA</strong>, and disputes shall be resolved in the courts of New Castle County, Delaware, to the extent permitted by mandatory local law.</p>
+
+          <h2>16. Changes to these Terms</h2>
+          <p>We may update these Terms. The "Last updated" date reflects the latest version. Material changes will be notified via in-app banner or email at least 30 days before taking effect. Continued use after the effective date constitutes acceptance.</p>
+
+          <h2>17. General provisions</h2>
+          <ul>
+            <li><strong>Severability:</strong> If any provision is unenforceable, the rest remains in effect.</li>
+            <li><strong>No waiver:</strong> Failure to enforce a right does not waive it.</li>
+            <li><strong>Assignment:</strong> You may not assign these Terms. We may assign to an affiliate or successor.</li>
+            <li><strong>Entire agreement:</strong> These Terms + Privacy Policy constitute the entire agreement.</li>
+            <li><strong>Force majeure:</strong> We are not liable for delays due to events beyond our control.</li>
+          </ul>
+
+          <h2>18. Contact</h2>
+          <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat terms question')}>{sheshatEmails.contact}</a></address>
+        </article>
+      </div>
+    </div>
+  )
+}
+
+function AboutPage() {
+  return (
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article">
+          <span className="legal-kicker">About</span>
+          <h1>Sheshat keeps worksheet creation close to the lesson.<span>.</span></h1>
+          <p className="legal-updated">Last updated 22 December 2026</p>
+          <p className="legal-intro">Sheshat combines a worksheet board, deterministic fit checks, inspectable WebMCP tools, and an included Creative suite for classroom material. Everything is designed so teachers can see the work, understand the constraints, and stay in control.</p>
+
+          <h2>Teacher-controlled input</h2>
+          <p>Teachers provide the source material, class constraints, and final judgment. Sheshat structures the work instead of replacing professional review.</p>
+
+          <h2>Fit before output</h2>
+          <p>Completion time, reading level, question balance, and standards coverage stay visible while the worksheet changes.</p>
+
+          <h2>One product surface</h2>
+          <p>Worksheets, agent tools, the interactive demo, and Creative suite are connected parts of the same product.</p>
+
+          <h2>Contact</h2>
+          <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat inquiry')}>{sheshatEmails.contact}</a></address>
+        </article>
+      </div>
+    </div>
+  )
+}
+
+function ChangelogPage() {
+  const changelogData = [
+    {
+      month: 'December 2026',
+      entries: [
+        {
+          date: 'DEC 22',
+          badge: '2 features · 3 fixes',
+          features: [
+            { title: 'Changelog redesigned to match Hoplite', desc: 'Date-grouped entries with feature/fix badges, filter bar, and "Show older updates" pagination.' },
+            { title: 'Privacy and Terms pages use Daedalus legal styling', desc: 'Body content uses hatched gutters and single-column readability while keeping Sheshat header/footer.' },
+          ],
+          fixes: [
+            { title: 'Terms page renders with Sheshat MarketingShell wrapper', desc: 'Fixed missing header/nav/footer on legal pages.' },
+            { title: 'About/Contact/Support/Blog pages use consistent legal styling', desc: 'All informational pages now share the Daedalus-inspired article layout.' },
+            { title: 'Cross-surface logout cookie path normalized to root', desc: 'Shared .sheshat.tech cookie now uses Path=/ for consistent sign-out.' },
+          ],
+        },
+        {
+          date: 'DEC 15',
+          badge: '4 features · 1 fix',
+          features: [
+            { title: 'Creative suite public share with clipboard fallback', desc: 'Public view links render snapshot pages; blocked clipboard shows selectable link modal.' },
+            { title: 'Signed-out cloud design prompt', desc: 'Clicking a cloud-only design while signed out shows "Sign in to open this cloud design" toast.' },
+            { title: 'Cross-surface sign-out via shared cookie', desc: 'App sign-out clears Creative tokens and vice versa through .sheshat.tech epoch cookie.' },
+            { title: 'Workspace error dedup and clear-on-retry', desc: 'Errors appear once and clear when the action is retried.' },
+          ],
+          fixes: [
+            { title: 'Swap question number parsing fixed', desc: '"Swap question 1 for..." now correctly targets question 1 via findSwapTarget.' },
+          ],
+        },
+        {
+          date: 'DEC 8',
+          badge: '3 features · 2 fixes',
+          features: [
+            { title: 'Offline AI fallback with honest messaging', desc: 'When Gemini key is invalid, worksheet generation uses built-in template and labels it clearly.' },
+            { title: 'Health endpoint reports true AI status', desc: '/api/health returns aiConfigured: false, aiAvailable: false, aiStatus: "invalid_key".' },
+            { title: 'Single-attempt AI failure (no retries on auth errors)', desc: 'Invalid API keys fail fast with 503 MODEL_AUTH_FAILED instead of retrying fallbacks.' },
+          ],
+          fixes: [
+            { title: 'Workspace board constraint copy corrected', desc: '"Waiting for a draft" replaces contradictory "0 questions" states.' },
+            { title: 'Activity log no longer persists transient lastError', desc: 'Server strips lastError before upsert to Supabase.' },
+          ],
+        },
+      ],
+    },
+    {
+      month: 'November 2026',
+      entries: [
+        {
+          date: 'NOV 28',
+          badge: '1 feature · 4 fixes',
+          features: [
+            { title: 'Auth0 custom domain auth.sheshat.tech active', desc: 'Tenant switched from sheshat.eu.auth0.com; SSO works across app/creative.' },
+          ],
+          fixes: [
+            { title: 'Auth0 logo URL updated to sheshat.tech', desc: 'Email templates now use https://sheshat.tech/sheshat-logo-transparent.webp.' },
+            { title: 'Vercel *.vercel.app → sheshat.tech 307 redirects', desc: 'All legacy preview/deployment URLs redirect to canonical domain.' },
+            { title: 'Subdomain split deployed (app/creative/auth/landing)', desc: 'DNS CNAMEs point to Vercel; HelioHost nameservers unchanged.' },
+            { title: 'Supabase Third-Party Auth: Auth0 + Custom OIDC', desc: 'Both sheshat.eu and https://auth.sheshat.tech/ issuers enabled.' },
+          ],
+        },
+      ],
+    },
+    {
+      month: 'October 2026',
+      entries: [
+        {
+          date: 'OCT 15',
+          badge: '2 features · 1 fix',
+          features: [
+            { title: 'Worksheet dashboard filters and display modes', desc: 'Grade/Subject/Status filters, Clear filters, Rectangle/Square/List modes, multi-column sorts.' },
+            { title: 'WebMCP tool registration on workspace', desc: 'Agent tools for inspect, mutate, print, verify worksheet state.' },
+          ],
+          fixes: [
+            { title: 'Creative share modal actions complete', desc: 'Download/Present/Public view/Record/Website/PowerPoint/Google Drive all wired.' },
+          ],
+        },
+      ],
+    },
+  ];
+
+  return (
     <>
       <Hero
         compact
-        title="Classroom material stays deliberately bounded."
-        primary={{ href: appUrl('/'), label: 'Open workspace' }}
-        secondary={{ href: '/webmcp', label: 'Read WebMCP model' }}
-        lead="Sheshat is designed so teachers can see what stays private, when generation is configured, and what never becomes enumerable."
+        title="What changed in Sheshat."
+        lead="Meaningful features and fixes, in plain English. Open an update for the details."
       />
       <Section className="marketing-section--white">
-        <div className="privacy-grid">
-          <article data-reveal>
-            <Database size={21} />
-            <h3>Private worksheets</h3>
-            <p>Worksheet drafts are not publicly listed or indexed. Teachers open the worksheets they know about and control what is shared.</p>
-          </article>
-          <article data-reveal>
-            <Server size={21} />
-            <h3>Controlled generation</h3>
-            <p>AI generation is enabled only through explicit deployment configuration. If it is unavailable, Sheshat names the fallback instead of pretending a model ran.</p>
-          </article>
-          <article data-reveal>
-            <ScanEye size={21} />
-            <h3>Image boundaries</h3>
-            <p>Uploaded classroom images are limited to supported formats under 10 MB, decoded in the browser, resized, and sent only through the configured generation path.</p>
-          </article>
-          <article data-reveal>
-            <LockKeyhole size={21} />
-            <h3>No public worksheet index</h3>
-            <p>The app deliberately avoids an unauthenticated endpoint that lists every worksheet. Classroom source material and answers must not be enumerable.</p>
-          </article>
-        </div>
-      </Section>
-      <Section className="marketing-section--split marketing-section--sage">
-        <div className="split-copy" data-reveal>
-          <h2>Generation is explicit, not ambient.</h2>
-          <p>When enabled, the request contains the reviewed source material and visible generation constraints. When the key, flag, quota, or valid structured output is absent, Sheshat labels the fallback or fails closed instead of pretending otherwise.</p>
-        </div>
-        <div className="data-path" data-reveal data-ui="true">
-          <div><span>Teacher source</span><small>notes or image bytes</small></div>
-          <i />
-          <div><span>Local API</span><small>validation, limits, server-only key</small></div>
-          <i />
-          <div><span>Configured model</span><small>structured JSON generation</small></div>
-        </div>
-      </Section>
-      <Section className="marketing-section--dark">
-        <div className="security-list" data-reveal>
-          <h2>Operational guardrails already in the app</h2>
-          <div>
-            <span><Check size={15} /> Approved API hosts and origins</span>
-            <span><Check size={15} /> JSON-only mutation bodies</span>
-            <span><Check size={15} /> Request size and duration limits</span>
-            <span><Check size={15} /> Typed JSON errors for malformed requests</span>
-            <span><Check size={15} /> Remote image URLs rejected</span>
-            <span><Check size={15} /> Malformed model output fails closed</span>
+        <div className="changelog-filter-bar" data-reveal>
+          <div className="changelog-filter-group">
+            <span className="changelog-filter-label">SHOW</span>
+            <button className="changelog-filter-btn is-active" type="button">All</button>
+            <button className="changelog-filter-btn" type="button">Features</button>
+            <button className="changelog-filter-btn" type="button">Fixes</button>
           </div>
+          <div className="changelog-filter-group">
+            <span className="changelog-filter-label">JUMP TO</span>
+            <select className="changelog-jump-select" defaultValue="all">
+              <option value="all">All months</option>
+              <option value="2026-12">December 2026</option>
+              <option value="2026-11">November 2026</option>
+              <option value="2026-10">October 2026</option>
+            </select>
+          </div>
+        </div>
+        <div className="changelog-entries">
+          {changelogData.map((monthGroup) => (
+            <div className="changelog-month" key={monthGroup.month} data-reveal>
+              <h2 className="changelog-month-title">{monthGroup.month}</h2>
+              {monthGroup.entries.map((entry) => (
+                <article className="changelog-entry" key={entry.date}>
+                  <header className="changelog-entry-header">
+                    <time className="changelog-date">{entry.date}</time>
+                    <span className="changelog-badge">{entry.badge}</span>
+                  </header>
+                  {entry.features.length > 0 && (
+                    <div className="changelog-section">
+                      <h3 className="changelog-section-title">FEATURES</h3>
+                      <ul className="changelog-list">
+                        {entry.features.map((item, i) => (
+                          <li key={i} className="changelog-item">
+                            <h4 className="changelog-item-title">{item.title}</h4>
+                            <p className="changelog-item-desc">{item.desc}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {entry.fixes.length > 0 && (
+                    <div className="changelog-section">
+                      <h3 className="changelog-section-title">FIXES</h3>
+                      <ul className="changelog-list">
+                        {entry.fixes.map((item, i) => (
+                          <li key={i} className="changelog-item">
+                            <h4 className="changelog-item-title">{item.title}</h4>
+                            <p className="changelog-item-desc">{item.desc}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="changelog-load-more" data-reveal>
+          <button className="changelog-load-btn" type="button">Show older updates</button>
+        </div>
+      </Section>
+      <Section className="marketing-section--closing marketing-section--small-close">
+        <div className="closing-word" data-reveal>
+          <img className="closing-mark" src="/sheshat-mark-transparent.webp" alt="" aria-hidden="true" />
+          <h2>Every release is a teacher-visible improvement.</h2>
+          <a className="button-arrow" href="https://github.com/Neonstudio28/Seshat-Final-V" target="_blank" rel="noreferrer">View repository <ArrowRight size={15} /></a>
         </div>
       </Section>
     </>
   )
 }
 
-type InfoPageKind = 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support'
+function ContactPage() {
+  return (
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article">
+          <span className="legal-kicker">Contact</span>
+          <h1>Contact Sheshat.<span>.</span></h1>
+          <p className="legal-updated">Last updated 22 December 2026</p>
+          <p className="legal-intro">Reach out about classroom pilots, product questions, worksheet workflows, or the included Creative suite.</p>
 
-const infoPages: Record<InfoPageKind, {
-  title: string
-  lead: string
-  cards: Array<{ title: string; body: string; href?: string; linkLabel?: string }>
-}> = {
-  about: {
-    title: 'Sheshat keeps worksheet creation close to the lesson.',
-    lead: 'Sheshat combines a worksheet board, deterministic fit checks, inspectable WebMCP tools, and an included Creative suite for classroom material.',
-    cards: [
-      { title: 'Teacher-controlled input', body: 'Teachers provide the source material, class constraints, and final judgment. Sheshat structures the work instead of replacing professional review.' },
-      { title: 'Fit before output', body: 'Completion time, reading level, question balance, and standards coverage stay visible while the worksheet changes.' },
-      { title: 'One product surface', body: 'Worksheets, agent tools, the interactive demo, and Creative suite are connected parts of the same product.' },
-    ],
-  },
-  terms: {
-    title: 'Simple terms for classroom use.',
-    lead: 'These terms describe the current operating boundaries of Sheshat. They are written to be readable rather than hidden behind product language.',
-    cards: [
-      { title: 'Teacher review is required', body: 'Sheshat assists with drafting and revision. A teacher or school reviewer remains responsible for accuracy, appropriateness, and final classroom use.' },
-      { title: 'Use permitted material', body: 'Only upload or paste source material you are allowed to use in your classroom or organization.' },
-      { title: 'Model access is explicit', body: 'AI generation runs only through explicit deployment configuration; classroom material is not sent to a model provider unless generation is enabled.' },
-      { title: 'Provided as-is', body: 'The current product is supplied without a warranty. Schools should evaluate it before relying on it in production classroom workflows.' },
-    ],
-  },
-  changelog: {
-    title: 'What changed in Sheshat.',
-    lead: 'A concise product changelog for the current worksheet workspace, demo, WebMCP surface, and Creative suite.',
-    cards: [
-      { title: 'Guided interactive demo', body: 'The demo now embeds the real seeded workspace with Make it fit, Swap a question, and Reset controls that mutate live board state.', href: '/demo', linkLabel: 'Try the demo' },
-      { title: 'Creative suite included', body: 'Creative now includes a Fabric.js studio, templates, multi-page editing, and document export paths.', href: '/creative', linkLabel: 'See Creative' },
-      { title: 'Workspace display modes', body: 'The teacher dashboard supports rectangle cards, square-grid cards, compact list mode, and grouped sorting controls.', href: appUrl('/'), linkLabel: 'Open workspace' },
-      { title: 'WebMCP tool surface', body: 'Registered browser tools expose visible worksheet state, stable question mutations, print output, and verification loops to compatible agents.', href: '/webmcp', linkLabel: 'Read WebMCP' },
-    ],
-  },
-  blog: {
-    title: 'Notes from the worksheet loop.',
-    lead: 'Short product notes explaining the decisions behind Sheshat’s real demo, inspectable agent tools, and included Creative suite.',
-    cards: [
-      { title: 'Why the demo is a real workspace', body: 'A credible worksheet product demo should expose live state, real constraints, and reversible actions rather than a video or static mockup.', href: '/demo', linkLabel: 'Open the demo' },
-      { title: 'WebMCP makes agent work inspectable', body: 'Browser tools need stable identifiers and visible state so a teacher can see what changed instead of trusting a hidden automation layer.', href: '/webmcp', linkLabel: 'Read the model' },
-      { title: 'Creative suite covers the artifacts around class', body: 'Worksheets often become slides, covers, posters, and printable classroom material, so Sheshat includes an editor for those outputs.', href: '/creative', linkLabel: 'Explore Creative' },
-    ],
-  },
-  contact: {
-    title: 'Contact Sheshat.',
-    lead: 'Reach out about classroom pilots, product questions, worksheet workflows, or the included Creative suite.',
-    cards: [
-      { title: 'Product questions', body: 'Ask about the worksheet board, fit checks, WebMCP tools, privacy model, or Creative suite scope.', href: mailto(sheshatEmails.contact, 'Sheshat inquiry'), linkLabel: `Email ${sheshatEmails.contact}` },
-      { title: 'Classroom pilots', body: 'Share the grade, subject, and worksheet workflow you want to test so the product can be evaluated against real classroom constraints.', href: mailto(sheshatEmails.sales, 'Sheshat classroom pilot'), linkLabel: `Email ${sheshatEmails.sales}` },
-      { title: 'Try before writing', body: 'The seeded demo uses the real workspace and can be reset at any time, so you can inspect the product loop first.', href: '/demo', linkLabel: 'Open demo' },
-    ],
-  },
-  support: {
-    title: 'Support for the worksheet loop.',
-    lead: 'Use these paths when something in the workspace, demo, WebMCP surface, or Creative suite needs attention.',
-    cards: [
-      { title: 'Workspace support', body: 'Send a worksheet workspace issue with the visible board state, browser, and the action you expected Sheshat to take.', href: mailto(sheshatEmails.support, 'Sheshat support'), linkLabel: `Email ${sheshatEmails.support}` },
-      { title: 'WebMCP troubleshooting', body: 'Check which tools are registered, what browser support is required, and how agent mutations stay visible.', href: '/webmcp', linkLabel: 'Read WebMCP' },
-      { title: 'Demo help', body: 'Reset the seeded workspace or open it full size when you want a clean deterministic starting board.', href: '/demo', linkLabel: 'Open demo' },
-      { title: 'Privacy questions', body: 'Review the privacy model and the exact boundary for configured generation.', href: '/privacy', linkLabel: 'Read privacy' },
-    ],
-  },
+          <h2>Product questions</h2>
+          <p>Ask about the worksheet board, fit checks, WebMCP tools, privacy model, or Creative suite scope.</p>
+          <p><a href={mailto(sheshatEmails.contact, 'Sheshat inquiry')} className="info-card__link">Email {sheshatEmails.contact} <ArrowRight size={14} /></a></p>
+
+          <h2>Classroom pilots</h2>
+          <p>Share the grade, subject, and worksheet workflow you want to test so the product can be evaluated against real classroom constraints.</p>
+          <p><a href={mailto(sheshatEmails.sales, 'Sheshat classroom pilot')} className="info-card__link">Email {sheshatEmails.sales} <ArrowRight size={14} /></a></p>
+
+          <h2>Try before writing</h2>
+          <p>The seeded demo uses the real workspace and can be reset at any time, so you can inspect the product loop first.</p>
+          <p><a href="/demo" className="info-card__link">Open demo <ArrowRight size={14} /></a></p>
+
+          <h2>Contact</h2>
+          <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat inquiry')}>{sheshatEmails.contact}</a></address>
+        </article>
+      </div>
+    </div>
+  )
 }
 
-function InfoPage({ kind }: { kind: InfoPageKind }) {
-  const content = infoPages[kind]
+function SupportPage() {
   return (
-    <>
-      <Hero
-        compact
-        title={content.title}
-        lead={content.lead}
-        primary={{ href: '/demo', label: 'Try the demo' }}
-        secondary={{ href: '/', label: 'Product overview' }}
-      />
-      <Section className="marketing-section--white">
-        <div className="info-grid">
-          {content.cards.map((card) => (
-            <article className="info-card" key={card.title} data-reveal>
-              <h3>{card.title}</h3>
-              <p>{card.body}</p>
-              {card.href ? <Link href={card.href} className="info-card__link">{card.linkLabel} <ArrowRight size={14} /></Link> : null}
-            </article>
-          ))}
-        </div>
-      </Section>
-    </>
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article">
+          <span className="legal-kicker">Support</span>
+          <h1>Support for the worksheet loop.<span>.</span></h1>
+          <p className="legal-updated">Last updated 22 December 2026</p>
+          <p className="legal-intro">Use these paths when something in the workspace, demo, WebMCP surface, or Creative suite needs attention.</p>
+
+          <h2>Workspace support</h2>
+          <p>Send a worksheet workspace issue with the visible board state, browser, and the action you expected Sheshat to take.</p>
+          <p><a href={mailto(sheshatEmails.support, 'Sheshat support')} className="info-card__link">Email {sheshatEmails.support} <ArrowRight size={14} /></a></p>
+
+          <h2>WebMCP troubleshooting</h2>
+          <p>Check which tools are registered, what browser support is required, and how agent mutations stay visible.</p>
+          <p><a href="/webmcp" className="info-card__link">Read WebMCP <ArrowRight size={14} /></a></p>
+
+          <h2>Demo help</h2>
+          <p>Reset the seeded workspace or open it full size when you want a clean deterministic starting board.</p>
+          <p><a href="/demo" className="info-card__link">Open demo <ArrowRight size={14} /></a></p>
+
+          <h2>Privacy questions</h2>
+          <p>Review the privacy model and the exact boundary for configured generation.</p>
+          <p><a href="/privacy" className="info-card__link">Read privacy <ArrowRight size={14} /></a></p>
+
+          <h2>Contact</h2>
+          <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.support, 'Sheshat support')}>{sheshatEmails.support}</a></address>
+        </article>
+      </div>
+    </div>
+  )
+}
+
+function UnavailablePage() {
+  const { searchParams } = new URL(window.location.href)
+  const country = searchParams.get('country') || 'your country'
+  const region = searchParams.get('region')
+  const countryNames: Record<string, string> = {
+    KP: 'North Korea', CU: 'Cuba', RU: 'Russia', IR: 'Iran',
+    IL: 'Israel', LB: 'Lebanon', SY: 'Syria', IQ: 'Iraq',
+    EG: 'Egypt', PS: 'Palestinian territories', JO: 'Jordan',
+  }
+  const countryName = countryNames[country] || country
+
+  return (
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article" style={{ textAlign: 'center', maxWidth: '520px', margin: '0 auto' }}>
+          <span className="legal-kicker" style={{ display: 'inline-block', marginBottom: '24px' }}>Notice</span>
+          <h1>Sheshat is not available in {countryName}.<span>.</span></h1>
+          <p className="legal-updated" style={{ marginTop: '16px', color: 'var(--lg-muted)' }}>
+            {region && `Region: ${region}`}
+          </p>
+          <p className="legal-intro" style={{ marginTop: '32px', fontSize: '20px', lineHeight: '1.6', color: 'var(--lg-fg)' }}>
+            We're sorry — Sheshat cannot be accessed from your location due to regulatory and licensing restrictions.
+          </p>
+          <div style={{ marginTop: '40px', padding: '24px', background: 'var(--lg-panel)', borderRadius: '12px', border: '1px solid var(--lg-line)', textAlign: 'left' }}>
+            <h2 style={{ marginBottom: '16px', fontSize: '18px' }}>What this means</h2>
+            <ul style={{ paddingLeft: '1.2em', lineHeight: '1.8', color: 'var(--lg-muted)' }}>
+              <li>You cannot create an account, sign in, or use the worksheet workspace.</li>
+              <li>You cannot access the Creative studio or any Sheshat features.</li>
+              <li>This applies to all Sheshat surfaces: sheshat.tech, app.sheshat.tech, creative.sheshat.tech.</li>
+            </ul>
+          </div>
+          <div style={{ marginTop: '32px', padding: '24px', background: 'var(--lg-panel)', borderRadius: '12px', border: '1px solid var(--lg-line)', textAlign: 'left' }}>
+            <h2 style={{ marginBottom: '16px', fontSize: '18px' }}>If you believe this is an error</h2>
+            <p style={{ color: 'var(--lg-muted)', marginBottom: '16px', lineHeight: '1.6' }}>
+              Our location detection uses your IP address via Vercel's edge network. If you are traveling, using a VPN, or believe your location was misidentified:
+            </p>
+            <ul style={{ paddingLeft: '1.2em', lineHeight: '1.8', color: 'var(--lg-muted)' }}>
+              <li>Disable any VPN/proxy and refresh the page.</li>
+              <li>Contact us at <a href={mailto(sheshatEmails.contact, 'Sheshat availability inquiry')} style={{ color: 'var(--lg-accent)', textDecoration: 'underline' }}>{sheshatEmails.contact}</a> with your IP address and approximate location.</li>
+            </ul>
+          </div>
+          <p style={{ marginTop: '40px', color: 'var(--lg-dim)', fontSize: '14px', fontFamily: 'var(--lg-mono)' }}>
+            Detected country code: <code style={{ fontFamily: 'var(--lg-mono)' }}>{country}</code>{region && ` · Region: ${region}`}
+          </p>
+          <h2 style={{ marginTop: '48px' }}>Contact</h2>
+          <address className="legal-address" style={{ marginTop: '8px', textAlign: 'center' }}>
+            Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat availability inquiry')}>{sheshatEmails.contact}</a>
+          </address>
+        </article>
+      </div>
+    </div>
+  )
+}
+
+function BlogPage() {
+  return (
+    <div className="legal-content">
+      <LegalGround />
+      <div className="legal-article-wrapper">
+        <article className="legal-article">
+          <span className="legal-kicker">Blog</span>
+          <h1>Notes from the worksheet loop.<span>.</span></h1>
+          <p className="legal-updated">Last updated 22 December 2026</p>
+          <p className="legal-intro">Short product notes explaining the decisions behind Sheshat's real demo, inspectable agent tools, and included Creative suite.</p>
+
+          <h2>Why the demo is a real workspace</h2>
+          <p>A credible worksheet product demo should expose live state, real constraints, and reversible actions rather than a video or static mockup.</p>
+          <p><a href="/demo" className="info-card__link">Open the demo <ArrowRight size={14} /></a></p>
+
+          <h2>WebMCP makes agent work inspectable</h2>
+          <p>Browser tools need stable identifiers and visible state so a teacher can see what changed instead of trusting a hidden automation layer.</p>
+          <p><a href="/webmcp" className="info-card__link">Read the model <ArrowRight size={14} /></a></p>
+
+          <h2>Creative suite covers the artifacts around class</h2>
+          <p>Worksheets often become slides, covers, posters, and printable classroom material, so Sheshat includes an editor for those outputs.</p>
+          <p><a href="/creative" className="info-card__link">Explore Creative <ArrowRight size={14} /></a></p>
+
+          <h2>Contact</h2>
+          <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.contact, 'Sheshat inquiry')}>{sheshatEmails.contact}</a></address>
+        </article>
+      </div>
+    </div>
   )
 }
 
 export function MarketingPage({ page }: { page: MarketingPageKind }) {
   let content: ReactNode
-  if (page === 'webmcp') content = <WebmcpPage />
+  if (page === 'unavailable') content = <UnavailablePage />
+  else if (page === 'privacy') content = <PrivacyPage />
+  else if (page === 'terms') content = <TermsPage />
+  else if (page === 'webmcp') content = <WebmcpPage />
   else if (page === 'creative') content = <CreativePage />
   else if (page === 'demo') content = <DemoPage />
-  else if (page === 'privacy') content = <PrivacyPage />
-  else if (page === 'about' || page === 'terms' || page === 'changelog' || page === 'blog' || page === 'contact' || page === 'support') content = <InfoPage kind={page} />
+  else if (page === 'about') content = <AboutPage />
+  else if (page === 'changelog') content = <ChangelogPage />
+  else if (page === 'blog') content = <BlogPage />
+  else if (page === 'contact') content = <ContactPage />
+  else if (page === 'support') content = <SupportPage />
   else content = <OverviewPage />
   return <MarketingShell page={page}>{content}</MarketingShell>
 }
