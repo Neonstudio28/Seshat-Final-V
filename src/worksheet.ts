@@ -612,9 +612,13 @@ export function assertQuestionContent(question: Question, inputInstruction = '')
   const prompt = question.prompt.trim()
   const normalizedPrompt = prompt.toLowerCase()
   const normalizedInstruction = inputInstruction.trim().toLowerCase()
+  // A short topic like "chlorophyll" is expected to appear in the prompt.
+  // Only reject prompts that echo a full command-style instruction verbatim.
+  const instructionIsCommand = normalizedInstruction.length >= 24 ||
+    /^(?:please\s+)?(?:swap|replace|change|create|generate|make|write)\b/i.test(normalizedInstruction)
   const invalidPrompt =
     !prompt ||
-    (normalizedInstruction.length > 0 && normalizedPrompt.includes(normalizedInstruction)) ||
+    (instructionIsCommand && normalizedInstruction.length > 0 && normalizedPrompt.includes(normalizedInstruction)) ||
     instructionLeakPattern(prompt)
   const invalidOptions =
     question.type === 'multiple-choice' &&
@@ -632,6 +636,35 @@ export function assertQuestionContent(question: Question, inputInstruction = '')
  * A small, inspectable generation seam for the demo. The reason is input to
  * this function; only the generated question returned here may be committed.
  */
+/**
+ * Resolve which question an instruction refers to. Explicit references such as
+ * "question 2", "the second question", or "last question" win over the
+ * fractions-first default used by the demo prompts.
+ */
+export function findSwapTarget(questions: Question[], instruction: string): Question | undefined {
+  if (!questions.length) return undefined
+  const text = instruction.trim()
+  const ordinals: Record<string, number> = {
+    first: 1,
+    second: 2,
+    third: 3,
+    fourth: 4,
+    fifth: 5,
+    sixth: 6,
+    seventh: 7,
+    eighth: 8,
+    ninth: 9,
+    tenth: 10,
+    last: questions.length,
+  }
+  const numeric = text.match(/\b(?:question|item|q)\s*#?\s*(\d{1,3})\b/i)
+  const word = text.match(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last)\s+(?:question|item)\b/i)
+    ?? text.match(/\b(?:question|item)\s+(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last)\b/i)
+  const requested = numeric ? Number(numeric[1]) : word ? ordinals[word[1].toLowerCase()] : 0
+  if (requested >= 1 && requested <= questions.length) return questions[requested - 1]
+  return questions.find((question) => /fraction|\/10|\/100|denominator/i.test(question.prompt)) ?? questions[0]
+}
+
 export function generateReplacementQuestion(question: Question, instruction: string): Question {
   const reason = instruction.trim()
   const wantsDecimals = /decimal|hundredth|place value|compare/i.test(reason)
@@ -683,14 +716,12 @@ export function generateReplacementQuestion(question: Question, instruction: str
   }
 
   const concept = reason
-    .replace(
-      /^(?:please\s+)?(?:swap|replace|change)(?:\s+(?:this|the)(?:\s+question)?)?\s+(?:for|with|into|to)\s+(?:a|an)?\s*(?:new\s+)?(?:question|item)?\s*(?:about|on|covering)?\s*/i,
-      '',
-    )
-    .replace(
-      /^(?:create|generate|make)\s+(?:a|an)?\s*(?:new\s+)?(?:question|item)?\s*(?:about|on|covering)?\s*/i,
-      '',
-    )
+    .replace(/^(?:please\s+)?(?:swap|replace|change)\b/i, '')
+    .replace(/^\s*(?:(?:out\s+)?(?:this|the|that)\s+)?(?:(?:first|second|third|fourth|fifth|sixth|last)\s+)?(?:question\b)?\s*(?:(?:number|no\.?|#)\s*)?\d*\s*/i, '')
+    .replace(/^\s*to\s+(?:be|ask)\s+about\s+/i, '')
+    .replace(/^\s*(?:(?:so\s+it(?:'s|\s+is)\s+)|(?:(?:in)?to|for|with)\s+)?(?:(?:a|an|one|some|something|anything)\s+)?(?:(?:new|different)\s+)?(?:(?:question|item|problem)\b\s*)?(?:(?:that\s+(?:asks|is)\s+)?(?:about|on|covering|asking\s+about)\b\s*)?/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+(?:question|item)$/i, '')
     .trim()
   if (!concept) {
     throw new Error('Name the concept the replacement question should assess.')

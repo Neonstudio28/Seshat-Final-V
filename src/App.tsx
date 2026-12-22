@@ -67,6 +67,7 @@ import {
   QUESTION_TYPE_LABELS,
   analyzeSourceMaterial,
   evaluateConstraints,
+  findSwapTarget,
   sourceGroundingLabel,
   toPercent,
   type ConstraintSnapshot,
@@ -705,7 +706,7 @@ function WorkspaceEditor() {
     if (pendingOperation) return
     const cleaned = instruction.trim()
     const target = /swap|replace|change/i.test(cleaned)
-      ? state.worksheet.questions.find((question) => /fraction|\/10|\/100|denominator/i.test(question.prompt)) ?? state.worksheet.questions[0]
+      ? findSwapTarget(state.worksheet.questions, cleaned)
       : undefined
     setAgentError('')
     workspaceActions.clearError()

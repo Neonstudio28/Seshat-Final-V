@@ -6,6 +6,7 @@ import {
   analyzeSourceMaterial,
   createDraftWorksheet,
   evaluateConstraints,
+  findSwapTarget,
   hasSourceEvidence,
   assertQuestionContent,
   generateReplacementQuestion,
@@ -1160,17 +1161,16 @@ export async function runAgentInstruction(
 
   let swapped: Question | null = null
   if (wantsSwap) {
-    const fractionQuestion = state.worksheet.questions.find((question) =>
-      /fraction|\/10|\/100|denominator/i.test(question.prompt),
-    )
-    const target = fractionQuestion ?? state.worksheet.questions[0]
-    swapped = await workspaceActions.swapQuestion(
-      target.id,
-      cleaned,
-      'agent',
-      undefined,
-      options.deterministic ? 'deterministic' : 'model-first',
-    )
+    const target = findSwapTarget(state.worksheet.questions, cleaned)
+    if (target) {
+      swapped = await workspaceActions.swapQuestion(
+        target.id,
+        cleaned,
+        'agent',
+        undefined,
+        options.deterministic ? 'deterministic' : 'model-first',
+      )
+    }
   }
 
   if (wantsQuestionSixShortened) {
