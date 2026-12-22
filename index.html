@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/sheshat-mark.png" />
+    <link rel="icon" type="image/png" href="/sheshat-favicon.png?v=1" />
     <link rel="apple-touch-icon" href="/sheshat-mark.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f3f1ea" />
@@ -10,7 +10,16 @@
       name="description"
       content="Sheshat is a live worksheet constraint-checker for teachers and agents, built with WebMCP."
     />
-    <title>Sheshat · Worksheet fit checker</title>
+    <title>Sheshat</title>
+    <script>
+      (() => {
+        const host = location.hostname.toLowerCase();
+        const path = location.pathname;
+        if (host === 'auth.sheshat.tech' || path === '/auth0/callback') document.title = 'Sheshat Auth';
+        else if (host === 'creative.sheshat.tech' || path.startsWith('/creative/app')) document.title = 'Sheshat Creative';
+        else if (host === 'app.sheshat.tech' || path === '/home' || path.startsWith('/workspace/')) document.title = 'Sheshat Worksheet';
+      })();
+    </script>
     <meta property="og:title" content="Sheshat · Worksheet fit checks for real classrooms" />
     <meta property="og:description" content="Teacher edits, agent actions, and four deterministic worksheet-fit checks on one shared board." />
     <meta property="og:type" content="website" />

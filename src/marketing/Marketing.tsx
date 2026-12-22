@@ -89,51 +89,51 @@ function Link({ href, children, onClick, ...rest }: LinkProps) {
 
 const pageMeta: Record<MarketingPageKind, { title: string; description: string }> = {
   overview: {
-    title: 'Sheshat · Worksheet fit checks for real classrooms',
+    title: 'Sheshat',
     description: 'Sheshat keeps source material, teacher edits, agent actions, and four live worksheet constraints on the same board.',
   },
   webmcp: {
-    title: 'WebMCP · Sheshat',
+    title: 'Sheshat',
     description: 'Registered browser tools let agents inspect, mutate, print, and verify the visible worksheet state.',
   },
   creative: {
-    title: 'Creative suite · Included with Sheshat',
+    title: 'Sheshat Creative',
     description: 'A creative suite for presentations, classroom visuals, documents, exports, and editable design assets.',
   },
   privacy: {
-    title: 'Privacy · Sheshat',
+    title: 'Sheshat',
     description: 'What Sheshat collects, how your worksheets and designs are stored, and the choices you have.',
   },
   about: {
-    title: 'About · Sheshat',
+    title: 'Sheshat',
     description: 'Sheshat is a teacher-controlled worksheet workspace with live fit checks, WebMCP tools, and an included Creative suite.',
   },
   terms: {
-    title: 'Terms · Sheshat',
+    title: 'Sheshat',
     description: 'The terms for using the Sheshat website, worksheet workspace, and Creative studio.',
   },
   changelog: {
-    title: 'Changelog · Sheshat',
+    title: 'Sheshat',
     description: 'Current product changes across the worksheet workspace, WebMCP tools, and Creative suite.',
   },
   blog: {
-    title: 'Blog · Sheshat',
+    title: 'Sheshat',
     description: 'Short product notes about the Sheshat worksheet loop, WebMCP, and Creative suite.',
   },
   contact: {
-    title: 'Contact · Sheshat',
+    title: 'Sheshat',
     description: 'Contact Sheshat about classroom pilots, product questions, and the worksheet workspace.',
   },
   support: {
-    title: 'Support · Sheshat',
+    title: 'Sheshat',
     description: 'Support paths for the Sheshat worksheet workspace, WebMCP tools, and Creative suite.',
   },
   unavailable: {
-    title: 'Service Unavailable · Sheshat',
+    title: 'Sheshat',
     description: 'Sheshat is currently unavailable in your country.',
   },
   pricing: {
-    title: 'Pricing · Sheshat',
+    title: 'Sheshat',
     description: 'Simple, transparent pricing for teachers and schools. Free tier, individual plans, and unlimited school licenses.',
   },
 }

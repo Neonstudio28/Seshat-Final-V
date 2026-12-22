@@ -1565,6 +1565,16 @@ function App() {
   )
 
   useEffect(() => {
+    if (window.location.hostname.toLowerCase() === 'auth.sheshat.tech' || isAuthCallbackPath) {
+      document.title = 'Sheshat Auth'
+    } else if (surface === 'creative') {
+      document.title = 'Sheshat Creative'
+    } else if (surface === 'app' || route.kind !== 'marketing') {
+      document.title = 'Sheshat Worksheet'
+    }
+  }, [route, surface, isAuthCallbackPath])
+
+  useEffect(() => {
     const handleRouteChange = () => setRoute(getRoute())
     window.addEventListener('popstate', handleRouteChange)
     return () => window.removeEventListener('popstate', handleRouteChange)

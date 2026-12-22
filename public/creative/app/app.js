@@ -1192,7 +1192,7 @@
       'dream-lab': 'Dream Lab — Creative',
       more: 'More — Creative'
     };
-    document.title = titles[view] || titles.home;
+    document.title = 'Sheshat Creative';
     let recent = [];
     let cardContent = '';
     if (isLibrary) {
@@ -2210,7 +2210,7 @@
       if (browsing === next) return;
       const switching = browsing !== undefined;
       browsing = next;
-      document.title = browsing ? 'Browse templates — Creative' : 'Creative suite — Design anything';
+      document.title = 'Sheshat Creative';
       tabs.classList.toggle('browsing', browsing);
       for (const button of tabs.querySelectorAll('button')) {
         const active = (button.dataset.action === 'show-templates') === browsing;
@@ -2407,7 +2407,7 @@
 
   function renderEditor() {
     cleanupHomeEffects();
-    document.title = `${state.project.title || 'Untitled design'} — Creative suite`;
+    document.title = 'Sheshat Creative';
     $('#app').innerHTML = `<div class="editor-shell">
       ${editorTopbar()}
       <div class="editor-body">
@@ -2668,7 +2668,7 @@
     };
     $('#designTitle').oninput = e => {
       state.project.title = e.target.value;
-      document.title = `${e.target.value || 'Untitled design'} — Creative suite`;
+      document.title = 'Sheshat Creative';
       scheduleSave();
     };
     const workspace = $('#workspace');
