@@ -141,6 +141,7 @@ const navigation: Array<{ href: string; label: string; page: MarketingPageKind }
   { href: '/', label: 'Product', page: 'overview' },
   { href: '/creative', label: 'Creative', page: 'creative' },
   { href: '/webmcp', label: 'WebMCP', page: 'webmcp' },
+  { href: '/pricing', label: 'Pricing', page: 'pricing' },
 ]
 
 const sheshatEmails = {
@@ -341,6 +342,7 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             <strong>Product</strong>
             <Link href="/">Sheshat Worksheets</Link>
             <Link href="/creative">Sheshat Creative</Link>
+            <Link href="/pricing">Pricing</Link>
             <Link href="/support">Support</Link>
           </nav>
           <nav aria-label="Company">
