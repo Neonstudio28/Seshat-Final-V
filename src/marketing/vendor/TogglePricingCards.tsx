@@ -111,19 +111,13 @@ export const TogglePricingCards = forwardRef<
 
           <button
             type="button"
-            aria-label="Yearly billing" aria-pressed={yearly}
+            role="switch"
+            aria-label="Yearly billing"
+            aria-checked={yearly}
             onClick={() => setYearly((prev) => !prev)}
-            className={cn(
-              "relative h-6 w-11 cursor-pointer rounded-full transition-colors",
-              yearly ? "bg-neutral-800" : "bg-neutral-200",
-            )}
+            className="sh-billing-toggle"
           >
-            <div
-              className={cn(
-                "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform",
-                yearly ? "translate-x-5.5" : "translate-x-0.5",
-              )}
-            />
+            <span className="sh-billing-thumb" aria-hidden="true" />
           </button>
 
           <span
