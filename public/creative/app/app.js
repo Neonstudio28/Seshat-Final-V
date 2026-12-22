@@ -116,6 +116,9 @@
 
   const designTypes = [
     { key: 'presentation', name: 'Presentation', size: '1920 × 1080 px', w: 1920, h: 1080, colors: ['#111827', '#8b3dff', '#00c4cc'] },
+    { key: 'video', name: 'Landscape Video', size: '1920 × 1080 px', w: 1920, h: 1080, colors: ['#111827', '#8b3dff', '#00c4cc'] },
+    { key: 'portrait-video', name: 'Portrait Video', size: '1080 × 1920 px', w: 1080, h: 1920, colors: ['#111827', '#8b3dff', '#00c4cc'] },
+    { key: 'square-video', name: 'Square Video', size: '1080 × 1080 px', w: 1080, h: 1080, colors: ['#111827', '#8b3dff', '#00c4cc'] },
     { key: 'instagram', name: 'Instagram Post', size: '1080 × 1080 px', w: 1080, h: 1080, colors: ['#ff7ab6', '#8b3dff', '#ffd166'] },
     { key: 'story', name: 'Instagram Story', size: '1080 × 1920 px', w: 1080, h: 1920, colors: ['#141625', '#f72585', '#4cc9f0'] },
     { key: 'poster', name: 'Poster', size: '1080 × 1350 px', w: 1080, h: 1350, colors: ['#ffedd5', '#ea580c', '#111827'] },
@@ -125,6 +128,10 @@
     { key: 'card', name: 'Business Card', size: '1050 × 600 px', w: 1050, h: 600, colors: ['#fafafa', '#111827', '#d4af37'] },
     { key: 'invitation', name: 'Invitation', size: '1080 × 1350 px', w: 1080, h: 1350, colors: ['#fff7ed', '#9a3412', '#fbbf24'] },
     { key: 'resume', name: 'Resume', size: '794 × 1123 px', w: 794, h: 1123, colors: ['#ffffff', '#334155', '#8b3dff'] },
+    { key: 'sheet', name: 'Sheet', size: 'Spreadsheet', w: 1440, h: 900, colors: ['#ffffff', '#16a34a', '#bbf7d0'] },
+    { key: 'website', name: 'Website', size: 'Responsive', w: 1440, h: 900, colors: ['#ffffff', '#2563eb', '#dbeafe'] },
+    { key: 'email', name: 'Email', size: 'Responsive', w: 600, h: 900, colors: ['#ffffff', '#7c3aed', '#ede9fe'] },
+    { key: 'code', name: 'Code', size: 'Web page', w: 1440, h: 900, colors: ['#ffffff', '#334155', '#dbeafe'] },
     { key: 'doc', name: 'Doc', size: '794 × 1123 px', w: 794, h: 1123, colors: ['#ffffff', '#2563eb', '#dbeafe'] },
     { key: 'whiteboard', name: 'Whiteboard', size: '1920 × 1080 px', w: 1920, h: 1080, colors: ['#ffffff', '#22c55e', '#f97316'] },
     { key: 'custom', name: 'Custom size', size: 'Custom', w: 1080, h: 1080, colors: ['#111827', '#f43f5e', '#fbbf24'] }
@@ -293,6 +300,45 @@
     return designTypes.find(t => t.key === key) || designTypes[0];
   }
 
+  function openCreateDesign() {
+    const categories = [
+      ['For you', ['presentation','instagram','video','card','doc','poster']],
+      ['Presentations', ['presentation']],
+      ['Social media', ['instagram','story','youtube']],
+      ['Videos', ['video','portrait-video','square-video']],
+      ['Printables', ['card','flyer','poster','invitation','resume']],
+      ['Docs', ['doc','resume']],
+      ['Whiteboards', ['whiteboard']],
+      ['Sheets', ['sheet']],
+      ['Websites', ['website','code']],
+      ['Email', ['email']]
+    ];
+    let category = 'For you';
+    showModal('Create a design', `<div class="create-design-dialog">
+      <nav id="createCategories"></nav><div><input id="createSearch" type="search" placeholder="What would you like to create?" aria-label="Search formats"><div id="createResults"></div></div>
+      </div>`, '');
+    const render = () => {
+      const query = $('#createSearch').value.trim().toLowerCase();
+      $('#createCategories').innerHTML = categories.map(([name]) => `<button data-category="${esc(name)}" class="${category === name ? 'active' : ''}">${esc(name)}</button>`).join('') +
+        '<button data-category="Custom size">Custom size</button><button data-category="Upload">Upload</button>';
+      const keys = categories.find(([name]) => name === category)?.[1] || [];
+      const synonyms = { presentation:'slides deck powerpoint', video:'movie landscape widescreen', doc:'document writing', sheet:'spreadsheet table excel', card:'business print', website:'web site landing page', email:'newsletter mail', code:'html web', whiteboard:'brainstorm board' };
+      const list = query ? designTypes.filter(t => (t.name + ' ' + (synonyms[t.key] || '')).toLowerCase().includes(query)) : keys.map(getType);
+      $('#createResults').innerHTML = list.length ? list.map(t => `<button data-format="${esc(t.key)}"><strong>${esc(t.name)}</strong><small>${esc(t.size)}</small></button>`).join('') : '<p>No matching formats. Try another search.</p>';
+    };
+    $('#createSearch').oninput = render;
+    $('#modalBackdrop').onclick = e => {
+      const cat = e.target.closest('[data-category]')?.dataset.category;
+      const format = e.target.closest('[data-format]')?.dataset.format;
+      if (cat === 'Custom size') { closeModal(); openCustomSizeModal(); }
+      else if (cat === 'Upload') { closeModal(); $('#projectImportInput').click(); }
+      else if (cat) { category = cat; $('#createSearch').value = ''; render(); }
+      else if (format) { closeModal(); createProject(format); }
+    };
+    render();
+    $('#createSearch').focus();
+  }
+
   function createProject(typeKey, templateId) {
     const type = getType(typeKey);
     const project = {
@@ -320,11 +366,12 @@
   const MEDIA_SERIAL_PROPS = [
     'id', 'name', 'locked', 'selectable', 'isBackground',
     'mediaKind', 'videoSrc', 'videoStart', 'videoMuted', 'videoLoop', 'videoVolume', 'credit',
-    'audioSrc', 'audioName'
+    'audioSrc', 'audioName', 'animation', 'animationSettings', 'timing', 'imageAdjust'
   ];
 
   function serializeCanvas() {
     if (!state.canvas) return null;
+    if (state.animationPreviewStop) state.animationPreviewStop();
     return JSON.stringify(state.canvas.toJSON(MEDIA_SERIAL_PROPS));
   }
 
@@ -775,6 +822,158 @@
     }
   }
 
+  const timeline = { open: false, playing: false, time: 0, frame: 0, zoom: 1, start: 0, media: new Map() };
+  function mediaObjects() {
+    return (state.canvas?.getObjects() || []).filter(o => o.videoSrc || o.audioSrc);
+  }
+  function mediaTiming(obj) {
+    const t = obj.timing || {};
+    const media = obj._video || obj._audio || timeline.media.get(obj);
+    const duration = Number.isFinite(media?.duration) ? media.duration : 10;
+    const start = Math.max(0, Math.min(t.start ?? obj.videoStart ?? 0, Math.max(0, duration - .05)));
+    const end = Math.max(start + .05, Math.min(t.end ?? duration, duration));
+    const speed = clamp(t.speed || 1, .25, 4);
+    return { start, end, speed, at: Math.max(0, t.at || 0), volume: clamp(t.volume ?? obj.videoVolume ?? 1, 0, 1), muted: !!t.muted, loop: !!t.loop, fadeIn: Math.max(0, t.fadeIn || 0), fadeOut: Math.max(0, t.fadeOut || 0), duration: (end - start) / speed };
+  }
+  function timelineDuration() {
+    return Math.max(10, ...mediaObjects().map(o => { const t = mediaTiming(o); return t.at + t.duration; }));
+  }
+  function timelineMedia(obj) {
+    if (obj.videoSrc) { attachVideoObject(obj); return obj._video; }
+    if (!timeline.media.has(obj)) {
+      const audio = obj._audio || (obj._audio = new Audio(obj.audioSrc));
+      timeline.media.set(obj, audio);
+    }
+    return timeline.media.get(obj);
+  }
+  function toggleTimeline(force) {
+    timeline.open = force ?? !timeline.open;
+    const panel = $('#mediaTimeline'), workspace = $('#workspace');
+    if (!panel || !workspace) return;
+    panel.hidden = !timeline.open;
+    workspace.classList.toggle('timeline-open', timeline.open);
+    if (!timeline.open) stopTimeline();
+    else renderTimeline();
+    requestAnimationFrame(fitCanvasToViewport);
+  }
+  function renderTimeline() {
+    const panel = $('#mediaTimeline');
+    if (!panel || !timeline.open || !state.canvas) return;
+    const objects = mediaObjects();
+    objects.forEach(o => {
+      const media = timelineMedia(o);
+      if (media && !media.dataset.timelineBound) {
+        media.dataset.timelineBound = '1';
+        media.addEventListener('loadedmetadata', () => { if (timeline.open && !timeline.playing) renderTimeline(); }, { once: true });
+      }
+    });
+    const duration = timelineDuration();
+    const selected = state.canvas.getActiveObject();
+    const obj = objects.includes(selected) ? selected : null;
+    const t = obj ? mediaTiming(obj) : null;
+    const width = Math.max(500, duration * 55 * timeline.zoom);
+    panel.innerHTML = `<div class="timeline-header">
+      <button data-time-action="play">${timeline.playing ? 'Pause' : 'Play'}</button>
+      <span id="timelineClock">${timeline.time.toFixed(2)} / ${duration.toFixed(2)} s</span>
+      <button data-time-action="split" ${obj ? '' : 'disabled'}>Split</button>
+      <button data-time-action="duplicate" ${obj ? '' : 'disabled'}>Duplicate</button>
+      <button data-time-action="delete" ${obj ? '' : 'disabled'}>Delete</button>
+      <label>Zoom <input type="range" id="timelineZoom" min=".5" max="3" step=".25" value="${timeline.zoom}"></label>
+      <button data-time-action="close">Close</button></div>
+      <div class="timeline-content"><div class="timeline-scroll"><div class="timeline-tracks" style="width:${width}px">
+      <div class="timeline-ruler" data-time-ruler>${Array.from({length: Math.ceil(duration) + 1}, (_, i) => `<span style="left:${i / duration * 100}%">${i}s</span>`).join('')}</div>
+      ${objects.map((o, i) => { const m = mediaTiming(o); return `<div class="timeline-track"><button data-time-index="${i}" class="${obj === o ? 'selected' : ''}" style="margin-left:${m.at / duration * 100}%;width:${Math.max(2, m.duration / duration * 100)}%">${o.videoSrc ? 'Video' : 'Audio'} · ${esc(o.credit || o.audioName || 'Clip')}</button></div>`; }).join('')}
+      <div class="timeline-playhead" style="left:${timeline.time / duration * 100}%"></div></div></div>
+      ${t ? `<div class="timeline-inspector">
+      ${[['at','Position',0,3600,.1],['start','Source start',0,t.end,.1],['end','Source end',t.start+.05,86400,.1],['speed','Speed',.25,4,.25],['volume','Volume',0,1,.05],['fadeIn','Fade in',0,t.duration,.1],['fadeOut','Fade out',0,t.duration,.1]].map(([key,label,min,max,step]) => `<label>${label}<input type="number" data-timing="${key}" min="${min}" max="${max}" step="${step}" value="${+t[key].toFixed(2)}"></label>`).join('')}
+      <label><input type="checkbox" data-timing="muted" ${t.muted ? 'checked' : ''}>Mute</label>
+      <label><input type="checkbox" data-timing="loop" ${t.loop ? 'checked' : ''}>Loop</label></div>` : '<small>Select a media track to edit its timing.</small>'}</div>`;
+    panel.onclick = e => {
+      const action = e.target.closest('[data-time-action]')?.dataset.timeAction;
+      const index = e.target.closest('[data-time-index]')?.dataset.timeIndex;
+      if (index != null) { state.canvas.setActiveObject(objects[+index]); state.canvas.requestRenderAll(); updateSelectionToolbar(); renderTimeline(); }
+      if (e.target.closest('[data-time-ruler]')) {
+        const r = e.target.closest('[data-time-ruler]').getBoundingClientRect();
+        seekTimeline(clamp((e.clientX-r.left)/r.width,0,1)*duration);
+      }
+      if (action === 'play') { timeline.playing ? stopTimeline() : playTimeline(); renderTimeline(); }
+      if (action === 'close') toggleTimeline(false);
+      if (action === 'delete' && obj) { stopTimeline(); deleteSelection(); renderTimeline(); }
+      if (action === 'duplicate' && obj) { stopTimeline(); duplicateSelection(); setTimeout(renderTimeline, 100); }
+      if (action === 'split' && obj) splitTimelineClip(obj);
+    };
+    $('#timelineZoom', panel).onchange = e => { timeline.zoom = +e.target.value; renderTimeline(); };
+    $$('[data-timing]', panel).forEach(input => input.onchange = () => {
+      if (!obj) return;
+      stopTimeline();
+      const key = input.dataset.timing;
+      const value = input.type === 'checkbox' ? input.checked : clamp(+input.value || 0, +input.min, +input.max);
+      obj.timing = { ...mediaTiming(obj), [key]: value };
+      captureHistory();
+      renderTimeline();
+    });
+  }
+  function seekTimeline(time) {
+    timeline.time = clamp(time, 0, timelineDuration());
+    const duration = timelineDuration();
+    const head = $('.timeline-playhead'), clock = $('#timelineClock');
+    if (head) head.style.left = timeline.time / duration * 100 + '%';
+    if (clock) clock.textContent = timeline.time.toFixed(2) + ' / ' + duration.toFixed(2) + ' s';
+    mediaObjects().forEach(obj => {
+      const t = mediaTiming(obj), media = timelineMedia(obj);
+      if (!media) return;
+      const elapsed = timeline.time - t.at;
+      const active = elapsed >= 0 && (elapsed < t.duration || t.loop);
+      if (!active) { media.pause(); return; }
+      const sourceTime = t.start + ((elapsed * t.speed) % (t.end - t.start));
+      if (Math.abs(media.currentTime - sourceTime) > .12 || !timeline.playing) {
+        try { media.currentTime = sourceTime; } catch (e) {}
+      }
+      media.playbackRate = t.speed;
+      const fade = Math.min(1, t.fadeIn ? elapsed / t.fadeIn : 1, t.fadeOut ? Math.max(0, t.duration-elapsed) / t.fadeOut : 1);
+      media.volume = clamp(t.volume * fade, 0, 1);
+      media.muted = t.muted;
+      media.loop = false;
+      if (timeline.playing && media.paused) media.play().catch(() => {});
+      else if (!timeline.playing) media.pause();
+    });
+    state.canvas?.requestRenderAll();
+  }
+  function playTimeline() {
+    if (timeline.time >= timelineDuration()) timeline.time = 0;
+    timeline.playing = true;
+    timeline.start = performance.now() - timeline.time * 1000;
+    const tick = now => {
+      if (!timeline.playing) return;
+      const time = (now - timeline.start) / 1000;
+      if (time >= timelineDuration()) { seekTimeline(timelineDuration()); stopTimeline(); renderTimeline(); return; }
+      seekTimeline(time);
+      timeline.frame = requestAnimationFrame(tick);
+    };
+    timeline.frame = requestAnimationFrame(tick);
+  }
+  function stopTimeline() {
+    timeline.playing = false;
+    cancelAnimationFrame(timeline.frame);
+    mediaObjects().forEach(pauseMediaObject);
+  }
+  function splitTimelineClip(obj) {
+    const t = mediaTiming(obj), offset = timeline.time - t.at;
+    if (offset <= .05 || offset >= t.duration - .05) { toast('Place the playhead inside the selected clip'); return; }
+    stopTimeline();
+    obj.clone(copy => {
+      const split = t.start + offset * t.speed;
+      copy.set({ timing: { ...t, start: split, at: timeline.time }, left: (obj.left || 0) + 12, top: (obj.top || 0) + 12 });
+      obj.timing = { ...t, end: split };
+      state.canvas.add(copy);
+      state.canvas.setActiveObject(copy);
+      state.canvas.requestRenderAll();
+      captureHistory();
+      updateSelectionToolbar();
+      renderTimeline();
+    }, MEDIA_SERIAL_PROPS);
+  }
+
   function toggleAudioPlayback(obj) {
     if (!obj || !obj.audioSrc) return;
     if (!obj._audio) obj._audio = new Audio(obj.audioSrc);
@@ -1197,21 +1396,21 @@
     let cardContent = '';
     if (isLibrary) {
       const meaningfulProjects = state.projects.filter(p => p._cloudNeedsHydration || p._cloudRevision || (p.pages || []).some(pg => {
-        try { const data = typeof (pg.data || pg.json) === 'string' ? JSON.parse(pg.data || pg.json) : (pg.data || pg.json); return data && Array.isArray(data.objects) && data.objects.length; } catch { return false; }
+        try { const data = typeof (pg.data || pg.json) === 'string' ? JSON.parse(pg.data || pg.json) : (pg.data || pg.json); return pg.specialized || (data && Array.isArray(data.objects) && data.objects.length); } catch { return false; }
       }));
       recent = meaningfulProjects.slice(0, 8);
       const quick = [
         ['card', 'Business Card', 'new-project'],
         ['presentation', 'Presentation', 'new-project'],
         ['instagram', 'Social media', 'new-project'],
-        ['youtube', 'Video', 'new-project'],
+        ['video', 'Video', 'new-project'],
         ['card', 'Print', 'new-project'],
         ['doc', 'Doc', 'new-project'],
         ['whiteboard', 'Whiteboard', 'new-project'],
-        ['doc', 'Sheet', 'new-project'],
-        ['custom', 'Code', 'custom-size'],
-        ['website', 'Website', 'custom-size'],
-        ['doc', 'Email', 'custom-size'],
+        ['sheet', 'Sheet', 'new-project'],
+        ['code', 'Code', 'new-project'],
+        ['website', 'Website', 'new-project'],
+        ['email', 'Email', 'new-project'],
         ['custom', 'Magic Layers', 'custom-size'],
         ['custom', 'Custom size', 'custom-size'],
         ['uploads', 'Upload', 'import-project'],
@@ -1262,7 +1461,7 @@
           <div id="railGlass" data-glass-host aria-hidden="true"></div>
           <div class="home-rail" data-glass-skip>
             <div id="railIndicator" aria-hidden="true"></div>
-            <button class="rail-create" data-action="new-project" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
+            <button class="rail-create" data-action="create-design" data-type="presentation" aria-label="Create a design">${icon('plus')}</button>
             <span class="rail-create-label">Create</span>
             <button class="home-rail-item ai" data-action="nav-maat">${maatMark()}<span>Ma'at</span></button>
             ${homeRailItem('home', 'Home', isLibrary, 'nav-home')}
@@ -2033,6 +2232,7 @@
       if (!btn) return;
       const action = btn.dataset.action;
       const id = btn.dataset.id;
+      if (action === 'create-design') { openCreateDesign(); return; }
       if (action === 'new-project') { createProject(btn.dataset.type || 'presentation'); return; }
       if (action === 'use-template') { createProject(btn.dataset.type || 'presentation', id); return; }
       if (action === 'open-project') { openEditor(id); return; }
@@ -2405,6 +2605,55 @@
     return `<button class="rail-btn ${state.activePanel === key && state.panelOpen ? 'active' : ''}" data-panel="${key}" title="${label}">${glyph}<span>${label}</span></button>`;
   }
 
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-workspace-tool]');
+    if (!button || state.screen !== 'editor') return;
+    if (button.dataset.workspaceTool === 'notes') openSlideNotes();
+    else if (button.dataset.workspaceTool === 'timer') openSlideTimer();
+    else toggleTimeline();
+  });
+
+  function openSlideNotes() {
+    const page = state.project.pages[state.currentPage];
+    showModal('Slide notes', `<div class="slide-notes">
+      <label>Page title<input id="slideTitle" value="${esc(page.title || '')}" placeholder="Page ${state.currentPage + 1}"></label>
+      <label>Notes<textarea id="slideNotes" maxlength="10000" rows="9">${esc(page.notes || '')}</textarea></label>
+      <small id="notesCount"></small>
+      <label>Text size<select id="notesSize">${[14,20,32,40].map(n => `<option ${n === (page.notesSize || 20) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>Speaking rate (words per minute)<input id="notesRate" type="number" min="40" max="400" value="${page.notesRate || 140}"></label>
+      <small id="notesEstimate"></small></div>`, '<button class="btn primary" id="notesDone">Done</button>');
+    const update = () => {
+      page.title = $('#slideTitle').value;
+      page.notes = $('#slideNotes').value;
+      page.notesSize = +$('#notesSize').value;
+      page.notesRate = clamp(+$('#notesRate').value || 140, 40, 400);
+      $('#slideNotes').style.fontSize = page.notesSize + 'px';
+      $('#notesCount').textContent = page.notes.length + ' / 10000 characters';
+      const words = page.notes.trim() ? page.notes.trim().split(/\s+/).length : 0;
+      $('#notesEstimate').textContent = words + ' words · ' + Math.ceil(words / page.notesRate * 60) + ' seconds';
+      scheduleSave();
+    };
+    ['slideTitle','slideNotes','notesSize','notesRate'].forEach(id => $('#' + id).oninput = update);
+    $('#notesDone').onclick = () => { update(); closeModal(); };
+    update();
+  }
+  function openSlideTimer() {
+    showModal('Presentation timer', '<div class="slide-notes"><strong id="timerDisplay">00:00</strong></div>', '<button class="btn primary" id="timerToggle">Start</button><button class="btn secondary" id="timerReset">Reset</button>');
+    let elapsed = 0, started = 0, interval;
+    const draw = () => {
+      if (!$('#timerDisplay')) { clearInterval(interval); return; }
+      const seconds = Math.floor((elapsed + (started ? Date.now() - started : 0)) / 1000);
+      $('#timerDisplay').textContent = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
+    };
+    $('#timerToggle').onclick = () => {
+      if (started) { elapsed += Date.now() - started; started = 0; clearInterval(interval); }
+      else { started = Date.now(); interval = setInterval(draw, 200); }
+      $('#timerToggle').textContent = started ? 'Pause' : 'Start';
+      draw();
+    };
+    $('#timerReset').onclick = () => { elapsed = 0; if (started) started = Date.now(); draw(); };
+  }
+
   function renderEditor() {
     cleanupHomeEffects();
     document.title = `${state.project.title || 'Untitled design'} — Creative suite`;
@@ -2441,7 +2690,8 @@
             <button data-tool="signature" title="Signature" class="tool-signature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c4-8 7-10 6-4 3-6 7-7 5-1 2-2 4-2 5 0M4 20h16" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg></button>
             <button data-tool="table" title="Tables">${icon('table')}</button>
           </div>
-          <div class="workspace-help"><span>${icon('draw')} Notes</span><span>${icon('clock')} Timer</span></div>
+          <section id="mediaTimeline" class="media-timeline" hidden aria-label="Media timeline"></section>
+          <div class="workspace-help"><button data-workspace-tool="timeline">${icon('videoPlay')} Timeline</button><button data-workspace-tool="notes">${icon('draw')} Notes</button><button data-workspace-tool="timer">${icon('clock')} Timer</button></div>
           <div class="page-strip">
             <div class="page-thumbs" id="pageThumbs"></div>
             <button class="page-add" data-action="add-page" title="Add page">${icon('plus')}</button>
@@ -2461,6 +2711,7 @@
     window.mountCreativeGlassNav?.();
     bindEditor();
     renderPanel();
+    if (['video','portrait-video','square-video'].includes(state.project.type)) toggleTimeline(true);
   }
 
   function initEditorCanvas() {
@@ -2785,6 +3036,7 @@
         <button class="menu-item mode-item ${state.editorMode==='viewing'?'active':''}" data-menu-action="mode-viewing"><strong>Viewing</strong><span>Read-only</span></button>`;
     } else if (kind === 'download') {
       menu.innerHTML = `
+        <button class="menu-item" data-menu-action="download-options">${icon('download')}Download options</button>
         <button class="menu-item" data-menu-action="download-png">${icon('image')}PNG image<span class="shortcut">Best quality</span></button>
         <button class="menu-item" data-menu-action="download-jpg">${icon('image')}JPG image</button>
         <button class="menu-item" data-menu-action="download-svg">${icon('elements')}SVG vector</button>
@@ -2870,6 +3122,7 @@
       toast(state.snapEnabled === false ? 'Snapping off' : 'Snapping on');
     }
     if (action === 'zoom-fit') { state.zoom = 1; fitCanvasToViewport(); }
+    if (action === 'download-options') openDownloadOptions();
     if (action === 'download-png') exportImage('png');
     if (action === 'download-jpg') exportImage('jpeg');
     if (action === 'download-svg') exportSvg();
@@ -3646,66 +3899,100 @@
     toast('Curve effect applied as editable grouped letters');
   }
 
-  function animatePanel() {
-    const tab = state.animationTab || 'text';
-    const suggested = ['Typewriter','Ascend','Shift','Merge','Block','Burst','Bounce','Roll','Skate','Spread','Clarify'];
-    const general = ['Rise','Pan','Fade','Pop','Wipe','Blur','Succession','Breathe','Baseline','Drift','Tectonic','Tumble','Neon','Scrapbook','Stomp'];
-    return `${subpanelHead('Animate')}<div class="position-tabs animate-tabs"><button class="${tab === 'page' ? 'active' : ''}" data-panel-action="animation-tab" data-kind="page">Page</button><button class="${tab === 'text' ? 'active' : ''}" data-panel-action="animation-tab" data-kind="text">Text</button></div>
-      <div class="panel-label">Presentation settings</div>
-      <div class="animate-setting-row"><span>Appear on click</span><button class="switch ${state.appearOnClick ? 'on' : ''}" data-panel-action="appear-click" aria-label="Appear on click"></button></div>
-      <div class="panel-label">Custom</div>
-      <button class="create-animation-card" data-panel-action="custom-animation"><span>✨</span><strong>Create an Animation</strong><small>Drag elements around the canvas to create your own animations.</small></button>
-      <div class="panel-label">Suggested</div>
-      <div class="animation-grid">${suggested.map(x => animationTile(x, 'text')).join('')}</div>
-      <div class="panel-label">General</div>
-      <div class="animation-grid">${general.map(x => animationTile(x, 'shape')).join('')}</div>`;
+  function animationTarget() {
+    return state.animationTab === 'page'
+      ? state.project.pages[state.currentPage]
+      : selectedObjects()[0];
   }
-  function animationTile(name, type) {
-    const cls = name.toLowerCase().replace(/\s+/g, '-');
-    const glyph = type === 'text' ? `<b>A</b><b>B</b><b>C</b>` : `<i></i><i></i>`;
-    return `<button class="animation-tile anim-${cls}" data-panel-action="animation-preset" data-kind="${esc(name)}"><span>${glyph}</span><em>${esc(name)}</em></button>`;
+  function animationSettings() {
+    return animationTarget()?.animationSettings || { preset: 'None', duration: 0.8, direction: 'Left', onClick: false };
+  }
+  function animatePanel() {
+    const tab = state.animationTab === 'page' ? 'page' : 'element';
+    const settings = animationSettings();
+    const presets = ['Fade','Rise','Pan','Pop','Wipe','Roll','Typewriter'];
+    return `${subpanelHead('Animate')}<div class="position-tabs"><button class="${tab === 'page' ? 'active' : ''}" data-panel-action="animation-tab" data-kind="page">Page</button><button class="${tab === 'element' ? 'active' : ''}" data-panel-action="animation-tab" data-kind="element">Element</button></div>
+      <div class="panel-label">Animation</div>
+      <div class="animation-grid">${presets.map(name => `<button class="animation-tile ${settings.preset === name ? 'active' : ''}" data-panel-action="animation-preset" data-kind="${name}"><span><b>A</b><b>B</b><b>C</b></span><em>${name}</em></button>`).join('')}</div>
+      <button class="btn secondary wide" data-panel-action="animation-preset" data-kind="None">Remove animation</button>
+      <div class="panel-label">Duration (seconds)</div>
+      <input id="animationDuration" type="number" min="0.1" max="10" step="0.1" value="${settings.duration}">
+      <div class="panel-label">Direction</div>
+      <select id="animationDirection">${['Left','Right','Up','Down'].map(d => `<option ${settings.direction === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
+      ${tab === 'element' ? `<div class="animate-setting-row"><span>Appear on click</span><button class="switch ${settings.onClick ? 'on' : ''}" data-panel-action="appear-click" aria-label="Appear on click" aria-pressed="${!!settings.onClick}"></button></div>` : ''}
+      <button class="btn secondary wide" data-panel-action="animation-preview">Preview animation</button>`;
+  }
+  function setAnimationSettings(changes) {
+    const target = animationTarget();
+    if (!target) { toast('Select an element first'); return; }
+    target.animationSettings = { ...animationSettings(), ...changes };
+    if (state.animationTab === 'page') scheduleSave();
+    else captureHistory();
+  }
+  function animationFrame(obj, settings, progress) {
+    const t = 1 - Math.pow(1 - clamp(progress, 0, 1), 3);
+    const base = obj.__animationBase || (obj.__animationBase = {
+      left: obj.left, top: obj.top, opacity: obj.opacity ?? 1, angle: obj.angle || 0,
+      scaleX: obj.scaleX || 1, scaleY: obj.scaleY || 1, clipPath: obj.clipPath
+    });
+    const delta = 80 * (1 - t);
+    const dir = settings.direction || 'Left';
+    const attrs = { ...base };
+    if (settings.preset === 'None') return;
+    attrs.opacity = base.opacity * t;
+    if (['Rise','Pan'].includes(settings.preset)) {
+      attrs.left += dir === 'Left' ? -delta : dir === 'Right' ? delta : 0;
+      attrs.top += dir === 'Up' ? -delta : dir === 'Down' ? delta : 0;
+    }
+    if (settings.preset === 'Pop') { attrs.scaleX *= .55 + .45 * t; attrs.scaleY *= .55 + .45 * t; }
+    if (settings.preset === 'Roll') attrs.angle += 90 * (1 - t);
+    if (settings.preset === 'Typewriter' || settings.preset === 'Wipe') {
+      attrs.opacity = base.opacity;
+      attrs.clipPath = t >= 1 ? base.clipPath : new fabric.Rect({
+        left: 0, top: 0, originX: 'center', originY: 'center',
+        width: Math.max(.01, (obj.width || 1) * (settings.preset === 'Typewriter' ? Math.floor(t * Math.max(1, (obj.text || '').length)) / Math.max(1, (obj.text || '').length) : t)),
+        height: (obj.height || 1) * 2,
+        left: -(obj.width || 1) * (1 - t) / 2
+      });
+    }
+    obj.set(attrs);
+    obj.setCoords();
+  }
+  function restoreAnimationFrame(obj) {
+    if (!obj.__animationBase) return;
+    obj.set(obj.__animationBase);
+    delete obj.__animationBase;
+    obj.setCoords();
   }
   function applyAnimationPreset(kind) {
-    let obj = selectedObjects()[0];
-    if (!obj) { addTextPreset('plain'); obj = selectedObjects()[0]; }
-    if (!obj || !state.canvas) return;
-    obj.animation = kind;
-    const final = { left: obj.left, top: obj.top, opacity: obj.opacity == null ? 1 : obj.opacity, angle: obj.angle || 0, scaleX: obj.scaleX || 1, scaleY: obj.scaleY || 1 };
-    const lower = kind.toLowerCase();
-    const start = { left: final.left, top: final.top, opacity: final.opacity, angle: final.angle, scaleX: final.scaleX, scaleY: final.scaleY };
-    if (['rise','ascend'].includes(lower)) { start.top += 46; start.opacity = 0; }
-    if (['pan','skate'].includes(lower)) { start.left -= 64; start.opacity = 0; }
-    if (['shift','merge'].includes(lower)) { start.left += 42; start.opacity = 0; }
-    if (['pop','bounce','burst'].includes(lower)) { start.scaleX *= .55; start.scaleY *= .55; start.opacity = 0; }
-    if (['roll','tumble'].includes(lower)) { start.angle -= 22; start.left -= 35; start.opacity = 0; }
-    if (['drift','tectonic'].includes(lower)) { start.left -= 28; start.top += 18; start.opacity = 0; }
-    if (['fade','clarify','blur','baseline','breathe','wipe','succession','neon','scrapbook','stomp','block','spread','typewriter'].includes(lower)) start.opacity = 0;
-    obj.set(start);
-    obj.setCoords();
-    const duration = lower === 'typewriter' ? 700 : 520;
-    fabric.util.animate({
-      startValue: 0, endValue: 1, duration,
-      onChange: v => {
-        const ease = 1 - Math.pow(1 - v, 3);
-        obj.set({
-          left: start.left + (final.left - start.left) * ease,
-          top: start.top + (final.top - start.top) * ease,
-          opacity: start.opacity + (final.opacity - start.opacity) * ease,
-          angle: start.angle + (final.angle - start.angle) * ease,
-          scaleX: start.scaleX + (final.scaleX - start.scaleX) * ease,
-          scaleY: start.scaleY + (final.scaleY - start.scaleY) * ease
-        });
-        obj.setCoords();
-        state.canvas.renderAll();
-      },
-      onComplete: () => {
-        obj.set(final);
-        obj.setCoords();
-        state.canvas.renderAll();
-        captureHistory();
-      }
-    });
-    toast(`${kind} animation applied`);
+    setAnimationSettings({ preset: kind });
+    renderPanel();
+    if (kind !== 'None') previewSelectedAnimation();
+  }
+  function previewSelectedAnimation() {
+    const canvas = state.canvas;
+    const target = animationTarget();
+    const settings = animationSettings();
+    if (!canvas || !target || settings.preset === 'None') return;
+    const objects = state.animationTab === 'page' ? canvas.getObjects().filter(o => !o.isBackground) : [target];
+    if (state.animationPreviewStop) state.animationPreviewStop();
+    let frame;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      objects.forEach(restoreAnimationFrame);
+      canvas.requestRenderAll();
+      state.animationPreviewStop = null;
+    };
+    state.animationPreviewStop = stop;
+    const start = performance.now();
+    const tick = now => {
+      const t = clamp((now - start) / (settings.duration * 1000), 0, 1);
+      objects.forEach(o => animationFrame(o, settings, t));
+      canvas.renderAll();
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else stop();
+    };
+    frame = requestAnimationFrame(tick);
   }
 
   function bindPanel(panel) {
@@ -3834,7 +4121,8 @@
       if (a === 'toggle-shadow') toggleShadowSelection();
       if (a === 'text-effect') applyTextEffect(d.kind);
       if (a === 'animation-tab') { state.animationTab = d.kind; renderPanel(); }
-      if (a === 'appear-click') { state.appearOnClick = !state.appearOnClick; renderPanel(); }
+      if (a === 'appear-click') { setAnimationSettings({ onClick: !animationSettings().onClick }); renderPanel(); }
+      if (a === 'animation-preview') previewSelectedAnimation();
       if (a === 'custom-animation') toast('Drag the selected object while watching its motion preview');
       if (a === 'animation-preset') applyAnimationPreset(d.kind);
       if (a === 'remove-bg') removeBackgroundApproximation();
@@ -3887,6 +4175,14 @@
       const input = $('#' + id, panel);
       if (input) input.onchange = commitTransform;
     });
+    const duration = $('#animationDuration', panel);
+    if (duration) duration.onchange = () => {
+      const value = clamp(Number(duration.value) || .8, .1, 10);
+      duration.value = value;
+      setAnimationSettings({ duration: value });
+    };
+    const direction = $('#animationDirection', panel);
+    if (direction) direction.onchange = () => setAnimationSettings({ direction: direction.value });
     const customBg = $('#customBgColor', panel);
     if (customBg) customBg.oninput = e => setCanvasBackground([e.target.value], true);
     const opacity = $('#effectOpacity', panel);
@@ -4213,6 +4509,7 @@
 
   /* ---------- Selection toolbar ---------- */
   function updateSelectionAndPanel() {
+    if (timeline.open && !timeline.playing) renderTimeline();
     updateMaatContext();
     updateSelectionToolbar();
     if (state.activePanel === 'position' || state.activePanel === 'effects') renderPanel();
@@ -4249,6 +4546,7 @@
       <button class="tool-button" id="tbList" title="List">${icon('list')}</button>
       <button class="tool-button" id="tbAdvanced" title="Advanced settings">${icon('sliders')}</button>` : `${!isImage ? `<label class="tb-text-color shape-fill" title="Fill color"><span style="background:${fill}"></span><input id="tbFill" type="color" value="${fill}"></label>` : ''}
       <button class="tool-button" title="Stroke color"><input id="tbStroke" type="color" value="${stroke}"></button>`}
+      ${isImage && !obj.videoSrc ? `<button class="tool-button" id="tbImageEdit">Edit image</button><button class="tool-button" id="tbCrop">Crop</button><button class="tool-button" id="tbReplace">Replace</button><button class="tool-button" id="tbFlip">Flip</button>` : ''}
       <div class="toolbar-divider"></div>
       <button class="tool-button" id="tbOpacity" title="Transparency">${icon('opacity')}</button>
       <button class="tool-button" id="tbEffects" title="Effects"><span>Effects</span></button>
@@ -4294,6 +4592,153 @@
     state.canvas.renderAll();
     captureHistory();
     updateSelectionToolbar();
+  }
+
+  function replaceSelectedImage(obj) {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.onchange = () => {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => fabric.Image.fromURL(reader.result, image => {
+        const width = (obj.width || 1) * (obj.scaleX || 1);
+        const height = (obj.height || 1) * (obj.scaleY || 1);
+        obj.setElement(image.getElement());
+        obj.set({ width: image.width, height: image.height, cropX: 0, cropY: 0,
+          scaleX: width / image.width, scaleY: height / image.height, filters: [], imageAdjust: null });
+        obj.applyFilters();
+        obj.setCoords();
+        state.canvas.requestRenderAll();
+        captureHistory();
+      });
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
+  function openImageEditor(obj, mode) {
+    const source = obj.getOriginalElement ? obj.getOriginalElement() : obj.getElement();
+    const sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height;
+    if (!sw || !sh) { toast('Image is not ready'); return; }
+    const original = { x: obj.cropX || 0, y: obj.cropY || 0, w: obj.width || sw, h: obj.height || sh };
+    let crop = { ...original }, ratio = crop.w / crop.h, zoom = 1;
+    const adjust = { brightness: 0, contrast: 0, saturation: 0, ...(obj.imageAdjust || {}) };
+    showModal(mode === 'crop' ? 'Crop image' : 'Adjust image', `<div class="slide-notes">
+      <canvas id="imageEditPreview" width="480" height="300" style="width:100%;background:#222;touch-action:none;cursor:move"></canvas>
+      ${mode === 'crop' ? `<label>Aspect ratio<select id="cropAspect"><option value="original">Current</option><option value="1">Square</option><option value="1.7777778">Landscape</option><option value=".5625">Portrait</option><option value="1.3333333">4:3</option></select></label>
+      <label>Zoom<input id="cropZoom" type="range" min="1" max="5" step=".01" value="1"></label>
+      <label>Rotation (degrees)<input id="cropRotate" type="number" min="-360" max="360" value="${Math.round(obj.angle || 0)}"></label>` : ['brightness','contrast','saturation'].map(k => `<label>${k[0].toUpperCase()+k.slice(1)}<input type="range" min="-100" max="100" value="${Math.round(adjust[k]*100)}" data-adjust="${k}"></label>`).join('')}
+      </div>`, '<button class="btn secondary" id="imageReset">Reset</button><button class="btn secondary" id="imageCancel">Cancel</button><button class="btn primary" id="imageApply">Apply</button>');
+    const canvas = $('#imageEditPreview'), ctx = canvas.getContext('2d');
+    let box;
+    const draw = () => {
+      ctx.clearRect(0,0,480,300);
+      const scale = Math.min(480/sw,300/sh);
+      box = { x: (480-sw*scale)/2, y: (300-sh*scale)/2, scale };
+      ctx.filter = 'brightness('+(1+adjust.brightness)+') contrast('+(1+adjust.contrast)+') saturate('+(1+adjust.saturation)+')';
+      ctx.drawImage(source,box.x,box.y,sw*scale,sh*scale);
+      ctx.filter = 'none';
+      if (mode !== 'crop') return;
+      const x=box.x+crop.x*scale, y=box.y+crop.y*scale, w=crop.w*scale, h=crop.h*scale;
+      ctx.fillStyle='#0008'; ctx.fillRect(box.x,box.y,sw*scale,sh*scale);
+      ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+      ctx.filter = 'brightness('+(1+adjust.brightness)+') contrast('+(1+adjust.contrast)+') saturate('+(1+adjust.saturation)+')';
+      ctx.drawImage(source,box.x,box.y,sw*scale,sh*scale); ctx.restore();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.strokeRect(x,y,w,h);
+      ctx.fillStyle='#fff'; [[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(([a,b]) => ctx.fillRect(a-3,b-3,6,6));
+    };
+    const resize = () => {
+      const width = Math.min(sw, sh*ratio) / zoom;
+      const height = width / ratio;
+      crop = { x: clamp(crop.x+(crop.w-width)/2,0,sw-width), y: clamp(crop.y+(crop.h-height)/2,0,sh-height), w: width, h: height };
+      draw();
+    };
+    let drag = null;
+    canvas.onpointerdown = e => { drag = { x:e.clientX, y:e.clientY, cx:crop.x, cy:crop.y }; canvas.setPointerCapture(e.pointerId); };
+    canvas.onpointermove = e => {
+      if (!drag || mode !== 'crop') return;
+      const scale = box.scale * canvas.getBoundingClientRect().width / canvas.width;
+      crop.x = clamp(drag.cx+(e.clientX-drag.x)/scale,0,sw-crop.w);
+      crop.y = clamp(drag.cy+(e.clientY-drag.y)/scale,0,sh-crop.h); draw();
+    };
+    canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+    if ($('#cropAspect')) $('#cropAspect').onchange = e => { ratio = e.target.value === 'original' ? original.w/original.h : +e.target.value; resize(); };
+    if ($('#cropZoom')) $('#cropZoom').oninput = e => { zoom = +e.target.value; resize(); };
+    $$('[data-adjust]').forEach(input => input.oninput = () => { adjust[input.dataset.adjust] = +input.value/100; draw(); });
+    $('#imageReset').onclick = () => {
+      if (mode === 'crop') {
+        crop = { x:0,y:0,w:sw,h:sh }; ratio=sw/sh; zoom=1;
+        $('#cropAspect').value='original'; $('#cropZoom').value=1; $('#cropRotate').value=0;
+      } else { Object.keys(adjust).forEach(k => adjust[k]=0); $$('[data-adjust]').forEach(i => i.value=0); }
+      draw();
+    };
+    $('#imageCancel').onclick = closeModal;
+    $('#imageApply').onclick = () => {
+      if (mode === 'crop') {
+        const center = obj.getCenterPoint(), sx = obj.scaleX || 1, sy = obj.scaleY || 1;
+        obj.set({ cropX: Math.round(crop.x), cropY: Math.round(crop.y), width: Math.round(crop.w), height: Math.round(crop.h), angle: clamp(+$('#cropRotate').value || 0,-360,360) });
+        obj.setPositionByOrigin(center, 'center', 'center');
+        obj.set({scaleX:sx,scaleY:sy});
+      } else {
+        obj.imageAdjust = { ...adjust };
+        obj.filters = [
+          new fabric.Image.filters.Brightness({ brightness: adjust.brightness }),
+          new fabric.Image.filters.Contrast({ contrast: adjust.contrast }),
+          new fabric.Image.filters.Saturation({ saturation: adjust.saturation })
+        ];
+        obj.applyFilters();
+      }
+      obj.setCoords(); state.canvas.requestRenderAll(); captureHistory(); closeModal();
+    };
+    draw();
+  }
+
+  function openTransparency(anchor) {
+    const existing = $('.transparency-popover');
+    if (existing) { existing.closePopover(); return; }
+    const objects = selectedObjects();
+    if (!objects.length) return;
+    const initial = objects.map(o => o.opacity == null ? 1 : o.opacity);
+    const value = Math.round(initial[0] * 100);
+    const pop = document.createElement('div');
+    pop.className = 'transparency-popover';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Transparency');
+    pop.innerHTML = `<strong>Transparency</strong><div class="transparency-inputs"><input aria-label="Transparency" type="range" min="0" max="100" value="${value}"><label><input aria-label="Transparency percentage" type="number" min="0" max="100" value="${value}">%</label></div>`;
+    document.body.appendChild(pop);
+    const rect = anchor.getBoundingClientRect();
+    pop.style.left = Math.max(8, Math.min(rect.left, innerWidth - 268)) + 'px';
+    pop.style.top = Math.max(8, Math.min(rect.bottom + 8, innerHeight - 105)) + 'px';
+    const range = $('input[type=range]', pop), number = $('input[type=number]', pop);
+    let changed = false;
+    const apply = raw => {
+      const n = clamp(Math.round(Number(raw) || 0), 0, 100);
+      range.value = number.value = n;
+      objects.forEach(o => o.set('opacity', n / 100));
+      state.canvas.requestRenderAll();
+      changed = true;
+    };
+    range.oninput = () => apply(range.value);
+    number.oninput = () => { if (number.value !== '') apply(number.value); };
+    number.onblur = () => apply(number.value);
+    const close = cancel => {
+      if (cancel) objects.forEach((o, i) => o.set('opacity', initial[i]));
+      pop.remove();
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', keys, true);
+      state.canvas?.requestRenderAll();
+      if (changed && !cancel) captureHistory();
+      if (cancel && anchor.isConnected) anchor.focus();
+    };
+    const outside = e => { if (!pop.contains(e.target) && !anchor.contains(e.target)) close(false); };
+    const keys = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+      if (e.key === 'Enter' && e.target === number) { e.preventDefault(); close(false); anchor.focus(); }
+    };
+    pop.closePopover = () => close(false);
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', keys, true);
+    range.focus();
   }
 
   function openColorPicker(anchor, obj, mode) {
@@ -4460,11 +4905,11 @@
     }
     on('#tbFill', 'onclick', e => { e.preventDefault(); openColorPicker(e.currentTarget.parentElement || e.currentTarget, obj, 'fill'); });
     on('#tbStroke', 'onclick', e => { e.preventDefault(); openColorPicker(e.currentTarget, obj, 'stroke'); });
-    on('#tbOpacity', 'onclick', () => {
-      const current = obj.opacity == null ? 1 : obj.opacity;
-      const next = current > .35 ? Math.max(.2, current - .25) : 1;
-      mutateSelection(o => o.set('opacity', next));
-    });
+    on('#tbImageEdit', 'onclick', () => openImageEditor(obj, 'adjust'));
+    on('#tbCrop', 'onclick', () => openImageEditor(obj, 'crop'));
+    on('#tbReplace', 'onclick', () => replaceSelectedImage(obj));
+    on('#tbFlip', 'onclick', () => mutateSelection(o => o.set('flipX', !o.flipX)));
+    on('#tbOpacity', 'onclick', e => openTransparency(e.currentTarget));
     on('#tbEffects', 'onclick', () => { state.activePanel = 'effects'; state.panelOpen = true; renderPanel(); });
     on('#tbPosition', 'onclick', () => { state.activePanel = 'position'; state.panelOpen = true; renderPanel(); });
     on('#tbAlign', 'onclick', () => { state.activePanel = 'position'; state.panelOpen = true; renderPanel(); });
@@ -4579,6 +5024,7 @@
   function updatePageThumbs() {
     const wrap = $('#pageThumbs');
     if (!wrap || !state.project) return;
+    window.SheshatSpecialized?.mount(state, scheduleSave);
     if (state.canvas) state.project.pages[state.currentPage].thumb = currentThumb();
     const count = $('#zoomPageCount');
     if (count) count.textContent = `${state.currentPage + 1} / ${state.project.pages.length}`;
@@ -4746,21 +5192,167 @@
     return (state.project.title || 'sheshat-design').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sheshat-design';
   }
 
-  function exportImage(format) {
+  function openDownloadOptions() {
+    showModal('Download design', `<div class="slide-notes">
+      <label>File type<select id="downloadType">
+        <option value="png">PNG image</option><option value="jpeg">JPG image</option>
+        <option value="svg">SVG vector</option><option value="pdf">PDF via print</option>
+        <option value="pptx">PowerPoint presentation</option><option value="webm">WebM video</option>
+        <option value="project">Sheshat project</option>
+      </select></label>
+      <label>File name<input id="downloadName" value="${esc(safeName())}"></label>
+      <label id="scaleOption">Image scale<select id="downloadScale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
+      <label id="pageOption" hidden>Pages<select id="downloadPages"><option value="all">All pages</option><option value="current">Current page</option></select></label>
+      <small id="downloadHelp"></small><progress id="downloadProgress" max="100" value="0" hidden></progress>
+      </div>`, '<button class="btn secondary" id="downloadCancel">Cancel</button><button class="btn primary" id="downloadGo">Download</button>');
+    const type = $('#downloadType');
+    const sync = () => {
+      $('#scaleOption').hidden = !['png','jpeg'].includes(type.value);
+      $('#pageOption').hidden = type.value !== 'pptx';
+      $('#downloadHelp').textContent = ({ png: 'Exports the current page.', jpeg: 'Exports the current page with a solid background.', svg: 'Exports the current page as vectors where supported.', pdf: 'Opens the browser print dialog for all pages.', pptx: 'Text, basic shapes and images remain editable. Other objects are rendered as images.', webm: 'Records the current scene in real time using your browser’s supported WebM codec.', project: 'Portable editable project with all pages.' })[type.value];
+    };
+    type.onchange = sync;
+    sync();
+    let cancel = null;
+    $('#downloadCancel').onclick = () => { if (cancel) cancel(); closeModal(); };
+    $('#downloadGo').onclick = async () => {
+      const name = $('#downloadName').value.trim().replace(/[^a-zA-Z0-9_-]+/g, '-') || safeName();
+      const scale = +$('#downloadScale').value;
+      const button = $('#downloadGo');
+      button.disabled = true;
+      try {
+        if (type.value === 'pptx') await exportPowerPoint(name, $('#downloadPages').value);
+        else if (type.value === 'webm') {
+          $('#downloadProgress').hidden = false;
+          await exportTimelineVideo(name, stop => { cancel = stop; });
+        } else if (['png','jpeg'].includes(type.value)) exportImage(type.value, name, scale);
+        else if (type.value === 'svg') exportSvg(name);
+        else if (type.value === 'pdf') exportPdfViaPrint();
+        else exportProjectFile();
+        closeModal();
+      } catch (error) {
+        console.error(error);
+        if ($('#downloadHelp')) $('#downloadHelp').textContent = error.message || 'Export failed';
+      } finally { if (button.isConnected) button.disabled = false; }
+    };
+  }
+
+  async function exportPowerPoint(name = safeName(), pages = 'all') {
+    if (!window.PptxGenJS) throw new Error('PowerPoint export is unavailable');
+    saveCurrentPageJson();
+    const ppt = new window.PptxGenJS();
+    const w = 13.333, h = w * state.project.height / state.project.width;
+    ppt.defineLayout({ name: 'SHESHAT', width: w, height: h });
+    ppt.layout = 'SHESHAT';
+    const sx = w / state.project.width, sy = h / state.project.height;
+    const list = pages === 'current' ? [state.project.pages[state.currentPage]] : state.project.pages;
+    for (const page of list) {
+      const fc = new fabric.StaticCanvas(null, { width: state.project.width, height: state.project.height });
+      try {
+        await new Promise(resolve => fc.loadFromJSON(page.json || { objects: [], background: '#ffffff' }, resolve));
+        fc.renderAll();
+        const slide = ppt.addSlide();
+        if (typeof fc.backgroundColor === 'string' && /^#[0-9a-f]{6}$/i.test(fc.backgroundColor)) slide.background = { color: fc.backgroundColor.slice(1) };
+        const color = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c.slice(1) : null;
+        for (const o of fc.getObjects()) {
+          if (o.audioSrc) continue;
+          const bounds = o.getBoundingRect(true, true);
+          const box = { x: bounds.left*sx, y: bounds.top*sy, w: Math.max(.01,bounds.width*sx), h: Math.max(.01,bounds.height*sy) };
+          const rotated = Math.abs(o.angle || 0) > .01;
+          if (['textbox','text','i-text'].includes(o.type) && !rotated && color(o.fill)) {
+            slide.addText(o.text || '', { ...box, fontFace: o.fontFamily, fontSize: (o.fontSize || 34) * sy * 72 * (o.scaleY || 1), color: color(o.fill), bold: +o.fontWeight >= 700, italic: o.fontStyle === 'italic', underline: !!o.underline, align: o.textAlign || 'left', margin: 0, breakLine: false });
+          } else if (['rect','circle','ellipse'].includes(o.type) && !rotated && color(o.fill)) {
+            slide.addShape(o.type === 'rect' ? ppt.ShapeType.rect : ppt.ShapeType.ellipse, { ...box, fill: { color: color(o.fill), transparency: Math.round((1-(o.opacity ?? 1))*100) }, line: { color: color(o.stroke) || color(o.fill), width: (o.strokeWidth || 0) * sy * 72 } });
+          } else {
+            const data = o.toDataURL({ format: 'png', multiplier: 1 });
+            slide.addImage({ ...box, data });
+          }
+        }
+        if (page.notes) slide.addNotes(page.notes);
+      } finally { fc.dispose(); }
+    }
+    await ppt.writeFile({ fileName: name + '.pptx' });
+  }
+
+  const exportAudioNodes = new WeakMap();
+  async function exportTimelineVideo(name, registerCancel) {
+    if (!window.MediaRecorder || !state.canvas?.lowerCanvasEl?.captureStream) throw new Error('Video recording is unavailable in this browser');
+    const mime = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    if (!mime) throw new Error('This browser does not support WebM recording');
+    stopTimeline();
+    const previous = timeline.time;
+    const stream = state.canvas.lowerCanvasEl.captureStream(30);
+    let context, dest;
+    const objects = mediaObjects();
+    if (objects.length) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) { stream.getTracks().forEach(t => t.stop()); throw new Error('Audio mixing is unavailable'); }
+      context = window.__sheshatAudioContext || (window.__sheshatAudioContext = new AudioCtx());
+      await context.resume();
+      dest = context.createMediaStreamDestination();
+      objects.forEach(o => {
+        const media = timelineMedia(o);
+        if (!media) return;
+        let node = exportAudioNodes.get(media);
+        if (!node) {
+          node = context.createMediaElementSource(media);
+          node.connect(context.destination);
+          exportAudioNodes.set(media, node);
+        }
+        node.connect(dest);
+      });
+      dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    }
+    return new Promise((resolve, reject) => {
+      const recorder = new MediaRecorder(stream, { mimeType: mime });
+      const chunks = [];
+      let cancelled = false, poll;
+      const cleanup = () => {
+        clearInterval(poll);
+        stopTimeline();
+        seekTimeline(previous);
+        stream.getTracks().forEach(t => t.stop());
+        if (dest) objects.forEach(o => { const node = exportAudioNodes.get(timelineMedia(o)); try { node?.disconnect(dest); } catch {} });
+        if (timeline.open) renderTimeline();
+      };
+      registerCancel(() => { cancelled = true; if (recorder.state !== 'inactive') recorder.stop(); });
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onerror = () => { cleanup(); reject(new Error('Video recording failed')); };
+      recorder.onstop = () => {
+        cleanup();
+        if (cancelled) { reject(new Error('Export cancelled')); return; }
+        const url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+        download(name + '.webm', url);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        resolve();
+      };
+      timeline.time = 0;
+      seekTimeline(0);
+      recorder.start();
+      playTimeline();
+      poll = setInterval(() => {
+        const progress = $('#downloadProgress');
+        if (progress) progress.value = Math.min(100, timeline.time / timelineDuration() * 100);
+        if (!timeline.playing && recorder.state !== 'inactive') recorder.stop();
+      }, 100);
+    });
+  }
+
+  function exportImage(format, name = safeName(), scale = 2) {
     if (!state.canvas) return;
     state.canvas.discardActiveObject();
     state.canvas.renderAll();
-    const data = state.canvas.toDataURL({ format, quality: format === 'jpeg' ? .92 : 1, multiplier: 2 });
-    download(`${safeName()}.${format === 'jpeg' ? 'jpg' : 'png'}`, data);
+    const data = state.canvas.toDataURL({ format, quality: format === 'jpeg' ? .92 : 1, multiplier: scale });
+    download(`${name}.${format === 'jpeg' ? 'jpg' : 'png'}`, data);
     toast(format === 'jpeg' ? 'JPG downloaded' : 'PNG downloaded');
   }
 
-  function exportSvg() {
+  function exportSvg(name = safeName()) {
     if (!state.canvas) return;
     const svg = state.canvas.toSVG();
     const blob = new Blob([svg], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
-    download(`${safeName()}.svg`, url);
+    download(`${name}.svg`, url);
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     toast('SVG downloaded');
   }
@@ -4890,7 +5482,7 @@
     };
     $$('#modalBackdrop [data-share-action]').forEach(btn => btn.onclick = () => {
       const a = btn.dataset.shareAction;
-      if (a === 'download') exportImage('png');
+      if (a === 'download') openDownloadOptions();
       if (a === 'present' || a === 'record') { closeModal(); startPresentation(); if (a === 'record') toast('Presentation started; use your system screen recorder'); }
       if (a === 'public') {
         if (signedIn) copyPublicLink();
@@ -4898,7 +5490,7 @@
         else toast('Sign in to create a public link');
       }
       if (a === 'website') exportSvg();
-      if (a === 'powerpoint') exportPdfViaPrint();
+      if (a === 'powerpoint') exportPowerPoint();
       if (a === 'drive') exportProjectFile();
       if (a === 'all') toast('All export choices are shown in this panel');
     });
@@ -4908,58 +5500,100 @@
   }
 
   /* ---------- Presentation ---------- */
+  let presentationCanvas = null;
+  let presentationFrame = 0;
+  let presentationLoad = 0;
+  let presentationClick = 0;
+  function closePresentation() {
+    presentationLoad++;
+    cancelAnimationFrame(presentationFrame);
+    if (presentationCanvas) { presentationCanvas.dispose(); presentationCanvas = null; }
+    $('#presentMode')?.remove();
+    document.removeEventListener('keydown', presentationKeys);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
   function startPresentation() {
-    if (!state.project) return;
+    if (!state.project || $('#presentMode')) return;
     saveProject(true);
     state.presentationPage = state.currentPage;
     const overlay = document.createElement('div');
     overlay.className = 'present-mode';
     overlay.id = 'presentMode';
-    overlay.innerHTML = `<img id="presentImage" alt="Presentation page" style="max-width:92vw;max-height:82vh;background:white">
-      <div class="present-controls"><button data-present="prev">${icon('back')}</button><span id="presentCount">1 / 1</span><button data-present="next" style="transform:rotate(180deg)">${icon('back')}</button><button data-present="close">${icon('close')}</button></div>`;
+    overlay.innerHTML = `<div id="presentStage"><canvas id="presentCanvas"></canvas></div>
+      <div class="present-controls"><button data-present="prev" aria-label="Previous page">${icon('back')}</button><span id="presentCount"></span><button data-present="next" aria-label="Next step" style="transform:rotate(180deg)">${icon('back')}</button><button data-present="fullscreen">Fullscreen</button><button data-present="close" aria-label="Close presentation">${icon('close')}</button></div>`;
     document.body.appendChild(overlay);
     overlay.onclick = e => {
-      const b = e.target.closest('[data-present]');
-      if (!b) return;
-      if (b.dataset.present === 'close') overlay.remove();
-      if (b.dataset.present === 'prev') showPresentationPage(state.presentationPage - 1);
-      if (b.dataset.present === 'next') showPresentationPage(state.presentationPage + 1);
+      const action = e.target.closest('[data-present]')?.dataset.present;
+      if (action === 'close') closePresentation();
+      else if (action === 'prev') showPresentationPage(state.presentationPage - 1);
+      else if (action === 'next' || e.target.closest('#presentStage')) advancePresentation();
+      else if (action === 'fullscreen') overlay.requestFullscreen?.().catch(() => {});
     };
     document.addEventListener('keydown', presentationKeys);
     showPresentationPage(state.presentationPage);
   }
-
   function presentationKeys(e) {
-    const overlay = $('#presentMode');
-    if (!overlay) return;
-    if (e.key === 'Escape') { overlay.remove(); document.removeEventListener('keydown', presentationKeys); }
-    if (e.key === 'ArrowRight') showPresentationPage(state.presentationPage + 1);
-    if (e.key === 'ArrowLeft') showPresentationPage(state.presentationPage - 1);
+    if (e.key === 'Escape') { e.stopPropagation(); closePresentation(); }
+    else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); advancePresentation(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showPresentationPage(state.presentationPage - 1); }
   }
-
+  function advancePresentation() {
+    if (!presentationCanvas) return;
+    const waiting = presentationCanvas.getObjects().filter(o => o.animationSettings?.onClick && o.animationSettings.preset !== 'None');
+    if (presentationClick < waiting.length) {
+      presentationClick++;
+      playPresentationFrame();
+    } else showPresentationPage(state.presentationPage + 1);
+  }
   function showPresentationPage(index) {
-    if (!state.project) return;
-    state.presentationPage = clamp(index, 0, state.project.pages.length - 1);
-    const page = state.project.pages[state.presentationPage];
-    const img = $('#presentImage');
+    if (!state.project || index < 0 || index >= state.project.pages.length) return;
+    state.presentationPage = index;
+    presentationClick = 0;
+    const page = state.project.pages[index];
     const count = $('#presentCount');
-    if (!img || !count) return;
-    count.textContent = `${state.presentationPage + 1} / ${state.project.pages.length}`;
-    if (state.presentationPage === state.currentPage) {
-      img.src = state.canvas.toDataURL({ format: 'png', multiplier: 1 });
-    } else if (page.thumb) {
-      img.src = page.thumb;
-    } else if (page.json) {
-      const temp = document.createElement('canvas');
-      const fc = new fabric.Canvas(temp, { width: state.project.width, height: state.project.height });
-      fc.loadFromJSON(page.json, () => {
-        fc.renderAll();
-        img.src = fc.toDataURL({ format: 'png', multiplier: 1 });
-        fc.dispose();
-      });
-    } else {
-      img.src = '';
+    if (count) count.textContent = (index + 1) + ' / ' + state.project.pages.length;
+    const load = ++presentationLoad;
+    cancelAnimationFrame(presentationFrame);
+    if (presentationCanvas) { presentationCanvas.dispose(); presentationCanvas = null; }
+    const stage = $('#presentStage');
+    if (!stage) return;
+    stage.innerHTML = '<canvas></canvas>';
+    const fc = new fabric.StaticCanvas($('canvas', stage), { width: state.project.width, height: state.project.height });
+    const json = page.json || { version: fabric.version, objects: [], background: '#ffffff' };
+    fc.loadFromJSON(json, () => {
+      if (load !== presentationLoad || !$('#presentStage')) { fc.dispose(); return; }
+      presentationCanvas = fc;
+      playPresentationFrame();
+    });
+    const settings = page.animationSettings;
+    if (settings && settings.preset !== 'None' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stage.animate([{ opacity: 0, transform: settings.preset === 'Pop' ? 'scale(.9)' : 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: settings.duration * 1000, easing: 'ease-out' });
     }
+  }
+  function playPresentationFrame() {
+    const fc = presentationCanvas;
+    if (!fc) return;
+    cancelAnimationFrame(presentationFrame);
+    const objects = fc.getObjects();
+    const clickObjects = objects.filter(o => o.animationSettings?.onClick && o.animationSettings.preset !== 'None');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = performance.now();
+    const tick = now => {
+      if (fc !== presentationCanvas) return;
+      let running = false;
+      objects.forEach(o => {
+        const settings = o.animationSettings;
+        if (!settings || settings.preset === 'None') return;
+        const clickIndex = clickObjects.indexOf(o);
+        const waiting = clickIndex >= presentationClick && clickIndex >= 0;
+        const progress = waiting ? 0 : reduced ? 1 : clamp((now - start) / (settings.duration * 1000), 0, 1);
+        animationFrame(o, settings, progress);
+        if (!waiting && progress < 1) running = true;
+      });
+      fc.renderAll();
+      if (running) presentationFrame = requestAnimationFrame(tick);
+    };
+    presentationFrame = requestAnimationFrame(tick);
   }
 
   /* ---------- Keyboard shortcuts ---------- */
