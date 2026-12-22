@@ -57,3 +57,11 @@
   .sh-school-section, .sh-compare-section, .sh-pricing-faq { margin-top: 48px; }
   .sh-compare { min-width: 520px; }
 }
+
+.sh-pricing-notice { width: min(470px, calc(100% - 36px)); padding: 28px; border: 2px solid #b49a5e; border-radius: 14px; background: #fbfaf6; color: #17352f; box-shadow: 0 20px 70px rgb(15 39 34 / .24); }
+.sh-pricing-notice::backdrop { background: rgb(15 39 34 / .58); }
+.sh-notice-label { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; color: #52645d; }
+.sh-notice-label span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e9dfc8; color: #624914; font-weight: 800; }
+.sh-pricing-notice h2 { margin: 18px 0 10px; font-size: clamp(24px, 4vw, 32px); font-weight: 800; letter-spacing: -.035em; }
+.sh-pricing-notice p { margin: 0; font-size: 16px; line-height: 1.55; color: #384b44; }
+.sh-pricing-notice button { display: block; margin-top: 22px; padding: 11px 22px; border: 0; border-radius: 7px; background: #17352f; color: #fffdf7; font: inherit; font-weight: 700; cursor: pointer; }
