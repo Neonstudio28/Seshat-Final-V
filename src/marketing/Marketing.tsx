@@ -1,3 +1,4 @@
+import PricingPage from './PricingPage'
 import {
   useEffect,
   useLayoutEffect,
