@@ -23,6 +23,7 @@ const initialAuthState: SheshatAuthState = {
 
 let auth0Client: SupabaseClient = null
 let initializePromise: Promise<SheshatAuthState> | null = null
+let auth0SessionWatcherAttached = false
 let authState = { ...initialAuthState }
 const authListeners = new Set<(state: SheshatAuthState) => void>()
 
@@ -87,6 +88,18 @@ async function loadAuth0Bundle() {
     () => Boolean((window as any).SheshatAuth0),
     'The Auth0 Sheshat integration could not be loaded.',
   )
+  attachAuth0SessionWatcher()
+}
+
+function attachAuth0SessionWatcher() {
+  if (auth0SessionWatcherAttached) return
+  const helper = (window as any).SheshatAuth0
+  if (!helper?.subscribe) return
+  auth0SessionWatcherAttached = true
+  helper.subscribe(() => {
+    // Auth0 tokens were cleared because another Sheshat surface or tab signed out.
+    if (authState.status === 'signed-in') void restoreSession()
+  })
 }
 
 function auth0Configured() {

@@ -31,6 +31,7 @@
   const deletedProjects = new Set();
   let statusDetail = '';
   let accountOpen = false;
+  let auth0SessionBound = false;
   const uploadQueues = new Map();
   const uploadTimers = new Map();
   const uploadedPaths = new Set();
@@ -239,6 +240,73 @@
 
   function shareUrl(token) {
     return `${location.origin}${location.pathname}${location.search}#/share/${token}`;
+  }
+
+  async function copyText(value) {
+    const text = String(value == null ? '' : value);
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (error) {
+        console.warn('Clipboard write failed; trying fallback copy.', error);
+      }
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (error) {
+      console.warn('Fallback copy failed.', error);
+    } finally {
+      area.remove();
+    }
+    return copied;
+  }
+
+  function showCopyFallback(url, title) {
+    const safeUrl = escapeHtml(url);
+    if (S && S.showModal) {
+      S.showModal(title || 'Copy link', `
+        <p class="share-summary">Your browser blocked automatic copying. Select and copy this link:</p>
+        <input class="share-link-field" readonly value="${safeUrl}" aria-label="Link to copy">`, '');
+      const input = document.querySelector('.share-link-field');
+      if (input) { input.focus(); input.select(); }
+      return;
+    }
+    window.prompt(title || 'Copy link', url);
+  }
+
+  async function refreshAuth0User() {
+    const nextUser = await getAuth0UserSafely();
+    if (nextUser) {
+      user = nextUser;
+      updateAccountUi();
+      return;
+    }
+    if (!user) return;
+    user = null;
+    client = makeClient();
+    setStatus('offline');
+    updateAccountUi();
+    if (S && statusDetail === '') S.toast('Signed out of Sheshat Cloud.');
+  }
+
+  function bindAuth0Session() {
+    if (auth0SessionBound || !window.SheshatAuth0 || typeof window.SheshatAuth0.subscribe !== 'function') return;
+    auth0SessionBound = true;
+    window.SheshatAuth0.subscribe(() => {
+      // Tokens were cleared here or on another Sheshat surface (app.sheshat.tech).
+      if (user) refreshAuth0User().catch(error => console.warn('Auth0 session refresh failed', error));
+    });
   }
 
   function openAccount() {
@@ -877,11 +945,18 @@
   api.getShareLink = project => createPublicShare(project);
 
   api.isSignedIn = () => !!user;
+  api.openAccount = openAccount;
+  api.copyText = copyText;
+  api.showCopyFallback = showCopyFallback;
 
   api.copyShareLink = async project => {
     const url = await createPublicShare(project);
-    if (navigator.clipboard) await navigator.clipboard.writeText(url);
-    if (S) S.toast('Public view link copied');
+    const copied = await copyText(url);
+    if (copied) {
+      if (S) S.toast('Public view link copied');
+    } else {
+      showCopyFallback(url, 'Public view link');
+    }
     return url;
   };
 
@@ -1008,6 +1083,7 @@
     }
 
     client = supabase;
+    bindAuth0Session();
     await activateAuth0();
     if (user) {
       subscribeRealtime();

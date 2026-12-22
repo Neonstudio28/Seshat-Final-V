@@ -30,6 +30,12 @@ import { subscribeSheshatAuth } from './sheshatCloud'
 const SUPPORTED_INLINE_IMAGE = /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=\s]+$/i
 const MAX_INLINE_IMAGE_LENGTH = 14_000_000
 const EMPTY_TIMESTAMP = new Date(0).toISOString()
+// Provider configuration failures keep the workspace usable with the offline template.
+const OFFLINE_FALLBACK_CODES = new Set([
+  'MODEL_NOT_CONFIGURED',
+  'MODEL_AUTH_FAILED',
+  'MODEL_NOT_AVAILABLE',
+])
 
 export const RECORDING_TOOL_CALL_EVENT = 'classwork:recording-tool-call'
 
@@ -443,7 +449,8 @@ export const workspaceActions = {
     if (signal?.aborted || !remote || requestSession !== session) return false
     activeWorksheetId = id
     newWorksheetId = ''
-    state = remote
+    // Errors are transient UI feedback; never resurface a stale one on reopen.
+    state = { ...remote, lastError: '' }
     stateRevision++
     listeners.forEach(listener => listener())
     return true
@@ -803,8 +810,8 @@ export const workspaceActions = {
       } catch (error) {
         ensureGenerationIsCurrent(operation)
         const modelError = error as Error & { code?: string }
-        if (modelError.code === 'MODEL_NOT_CONFIGURED') {
-          generationMode = 'offline demo template'
+        if (modelError.code && OFFLINE_FALLBACK_CODES.has(modelError.code)) {
+          generationMode = 'the built-in offline template'
           worksheet = createDraftWorksheet(profile, source, nextConstraints.standards)
         } else {
           throw new Error(modelError.message || 'AI generation failed. Please try again.')
@@ -834,8 +841,8 @@ export const workspaceActions = {
             generationMode === 'AI generation'
               ? 'Generated source-grounded draft with AI'
               : grounded
-                ? 'Generated source-grounded offline fallback'
-                : 'Generated topic-guided offline fallback',
+                ? 'Generated source-grounded draft with the offline template'
+                : 'Generated topic-guided draft with the offline template',
             `${sourceAnalysis.focus.join(', ')} · ${needsAttention} ${needsAttention === 1 ? 'check needs' : 'checks need'} attention`,
           ),
         ),
@@ -955,11 +962,11 @@ export const workspaceActions = {
           }, modelTimeoutMs)
           ensureGenerationIsCurrent(operation)
           replacement = assertQuestionContent(generated.question, cleanedReason)
-          } catch (error) {
+        } catch (error) {
           ensureGenerationIsCurrent(operation)
           const modelError = error as Error & { code?: string }
-          if (modelError.code === 'MODEL_NOT_CONFIGURED') {
-            generationMode = 'offline demo template'
+          if (modelError.code && OFFLINE_FALLBACK_CODES.has(modelError.code)) {
+            generationMode = 'the built-in offline template'
             replacement = assertQuestionContent(
               generateReplacementQuestion(currentQuestion, cleanedReason),
               cleanedReason,
@@ -986,7 +993,7 @@ export const workspaceActions = {
             updatedAt: new Date().toISOString(),
           },
           lastError: '',
-          lastAgentMessage: `Swapped Question ${index + 1} with ${generationMode} for a ${wantsDecimals ? 'decimal' : 'source'}-focused ${QUESTION_TYPE_LABELS[replacement.type].toLowerCase()} item.`,
+          lastAgentMessage: `Swapped Question ${index + 1} using ${generationMode} for a ${wantsDecimals ? 'decimal' : 'source'}-focused ${QUESTION_TYPE_LABELS[replacement.type].toLowerCase()} item.`,
           activity: withActivity(
             current,
             activity(
@@ -1120,6 +1127,11 @@ export const workspaceActions = {
 
   setError(message: string) {
     commit((current) => ({ ...current, lastError: message }))
+  },
+
+  clearError() {
+    if (!state.lastError) return
+    commit((current) => ({ ...current, lastError: '' }))
   },
 
   reset() {

@@ -328,8 +328,8 @@ function ConstraintPanel({ snapshot, hasDraft, grade }: { snapshot: ConstraintSn
       <div className={`readiness ${hasDraft && snapshot.satisfiedCount === 4 ? 'readiness--ready' : ''}`}>
         <div className="readiness__mark">{hasDraft && snapshot.satisfiedCount === 4 ? <Check size={17} /> : <ListChecks size={17} />}</div>
         <div>
-          <strong>{hasDraft && snapshot.satisfiedCount === 4 ? 'Ready for class' : 'Draft in progress'}</strong>
-          <span>{hasDraft && snapshot.satisfiedCount === 4 ? 'All constraints are satisfied.' : 'Resolve every check to finish.'}</span>
+          <strong>{hasDraft && snapshot.satisfiedCount === 4 ? 'Ready for class' : hasDraft ? 'Draft in progress' : 'Waiting for a draft'}</strong>
+          <span>{hasDraft && snapshot.satisfiedCount === 4 ? 'All constraints are satisfied.' : hasDraft ? 'Resolve every check to finish.' : 'Generate a draft to check it against your constraints.'}</span>
         </div>
       </div>
       {hasDraft && snapshot.satisfiedCount === 4 && (
@@ -556,7 +556,9 @@ function WorkspaceEditor() {
       : `Constraint checks updated. All four constraints are satisfied. ${metrics} This worksheet is ready for class.`
   }, [snapshot, state.hasDraft])
 
-  const visibleAgentError = agentError || state.lastError
+  // Generation errors are shown once beside the Generate button; drafts that
+  // already exist show revision errors in the agent console instead.
+  const visibleAgentError = agentError || (state.hasDraft ? state.lastError : '')
 
   useEffect(() => registerClassworkTools(), [])
 
@@ -684,6 +686,8 @@ function WorkspaceEditor() {
   const generateDraft = () => {
     if (pendingOperation) return
     setUploadError('')
+    setAgentError('')
+    workspaceActions.clearError()
     setPendingOperation({ kind: 'draft' })
     window.setTimeout(async () => {
       try {
@@ -704,6 +708,7 @@ function WorkspaceEditor() {
       ? state.worksheet.questions.find((question) => /fraction|\/10|\/100|denominator/i.test(question.prompt)) ?? state.worksheet.questions[0]
       : undefined
     setAgentError('')
+    workspaceActions.clearError()
     setPendingOperation(target ? { kind: 'swap', questionId: target.id } : { kind: 'agent' })
     window.setTimeout(async () => {
       try {
@@ -763,6 +768,13 @@ function WorkspaceEditor() {
     state.profile.topic.trim() &&
     state.source.content,
   )
+  const boardStatus = state.hasDraft
+    ? `${state.worksheet.questions.length} ${state.worksheet.questions.length === 1 ? 'question' : 'questions'} · editing live`
+    : !state.source
+      ? 'Add a source to begin'
+      : sourceReady
+        ? 'Source ready · generate a draft'
+        : 'Add a subject and topic to generate'
 
   const updateStandards = (value: string) => {
     const standards = Array.from(new Set(
@@ -1009,7 +1021,7 @@ function WorkspaceEditor() {
 
           <section id="worksheet-board" className="worksheet-board glass-base" aria-label="Editable worksheet board">
             <div className="board-toolbar">
-              <div><p className="eyebrow">Shared worksheet board</p><span>{state.hasDraft ? `${state.worksheet.questions.length} questions · editing live` : 'Add a source to begin'}</span></div>
+              <div><p className="eyebrow">Shared worksheet board</p><span>{boardStatus}</span></div>
               {state.hasDraft && <button type="button" className="button button--quiet" onClick={() => workspaceActions.addQuestion()}><Plus size={15} /> Add question</button>}
             </div>
 
@@ -1037,8 +1049,28 @@ function WorkspaceEditor() {
             ) : (
               <div className="board-empty">
                 <div className="board-empty__illustration" aria-hidden="true"><span /><span /><span /></div>
-                <div><h1>Build from what students already saw.</h1><p>Add a classroom photo or paste lesson notes. Sheshat will draft inside the time, reading, question-mix, and standards constraints you set.</p></div>
-                <button type="button" className="button button--secondary" onClick={() => fileInput.current?.click()}><Camera size={16} /> Add source material</button>
+                {state.source ? (
+                  <>
+                    <div>
+                      <h1>{sourceReady ? 'Your source is ready.' : 'Finish setting up your source.'}</h1>
+                      <p>
+                        {sourceReady
+                          ? 'Generate a draft to turn this class material into six questions, checked against your time, reading, question-mix, and standards constraints.'
+                          : 'Add a subject and topic in Class fit, then generate a draft checked against your constraints.'}
+                      </p>
+                    </div>
+                    {sourceReady && (
+                      <button type="button" className="button button--secondary" onClick={generateDraft} disabled={Boolean(pendingOperation)}>
+                        <WandSparkles size={16} /> Generate draft
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div><h1>Build from what students already saw.</h1><p>Add a classroom photo or paste lesson notes. Sheshat will draft inside the time, reading, question-mix, and standards constraints you set.</p></div>
+                    <button type="button" className="button button--secondary" onClick={() => fileInput.current?.click()}><Camera size={16} /> Add source material</button>
+                  </>
+                )}
               </div>
             )}
 
@@ -1133,6 +1165,7 @@ function worksheetDashboardStatus(record: WorksheetRecord): DashboardStatus {
 function WorksheetCard({ record }: { record: WorksheetRecord }) {
   const snapshot = evaluateConstraints(record.workspace.worksheet, record.workspace.constraints)
   const hasDraft = record.workspace.hasDraft && record.workspace.worksheet.questions.length > 0
+  const hasSource = Boolean(record.workspace.source)
   const satisfied = hasDraft ? snapshot.satisfiedCount : 0
   const questionCount = record.workspace.worksheet.questions.length
   const coverageTotal = snapshot.coverage.total
@@ -1155,7 +1188,7 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
           <p><span>Subject</span> · {record.workspace.profile.subject.trim() || 'General'}</p>
         </div>
         <div className="worksheet-card__metrics" aria-label="Worksheet metrics">
-          <span>{questionCount} {questionCount === 1 ? 'question' : 'questions'}</span>
+          <span>{hasDraft ? `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}` : hasSource ? 'Source saved' : 'No source yet'}</span>
           <span>{hasDraft ? `${snapshot.time.estimate.toFixed(1)} min` : 'No timing yet'}</span>
           <span>{coverageTotal ? `${snapshot.coverage.hit.length}/${coverageTotal} standards` : 'No standards'}</span>
         </div>
@@ -1163,7 +1196,7 @@ function WorksheetCard({ record }: { record: WorksheetRecord }) {
           <span>{editedLabel(record.workspace.modifiedAt)}</span>
           <span className="worksheet-card__status">
             <StatusMark status={status} progress={satisfied / 4} size={15} strokeWidth={2.2} color="#b45309" doneColor="#15803d" strike={false} />
-            <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : 'Draft not started'}</strong>
+            <strong className={satisfied === 4 ? 'is-ready' : ''}>{hasDraft ? satisfied === 4 ? '4 of 4 checks satisfied' : `${satisfied} of 4 · needs attention` : hasSource ? 'Draft not generated' : 'Draft not started'}</strong>
           </span>
         </div>
       </div>

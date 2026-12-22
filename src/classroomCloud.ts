@@ -152,6 +152,9 @@ async function transformInbound(value: unknown, replacements: Record<string, str
 
 async function prepareDocument(workspace: WorkspaceState, worksheetId: string, userId: string) {
   const documentBody = clone(workspace) as WorkspaceState & { _cloudAssets?: Record<string, AssetInfo>; cloudFormat?: number }
+  // Generation/validation errors are transient interface feedback; they are
+  // never part of the saved worksheet document.
+  documentBody.lastError = ''
   const assets: Record<string, AssetInfo> = {}
   await transformOutbound(documentBody, worksheetId, userId, assets)
   documentBody._cloudAssets = assets

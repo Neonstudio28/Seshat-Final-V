@@ -6,9 +6,16 @@
   const AUTH0_CLIENT_ID = 'Zu1mt9Esj0A1pjQaN9FGfaHdTP58wK04';
   const OWNER_CLAIMS = ['sheshat_user_id', 'https://seshatwebmcp.vercel.app/user_id'];
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  // Classroom (app.sheshat.tech) and Creative (creative.sheshat.tech) keep their
+  // own Auth0 token caches, so signing out of one must invalidate the other.
+  const LOGOUT_EPOCH_COOKIE = 'sheshat_auth_logout';
+  const LOGOUT_EPOCH_STORAGE = 'sheshat.authLogoutSeen';
+  const LOGOUT_EPOCH_MAX_AGE = 60 * 60 * 24 * 365;
 
   let client = null;
   let clientPromise = null;
+  let hasSession = false;
+  let sharedLogoutListening = false;
   const listeners = new Set();
 
   function configured() {
@@ -70,6 +77,96 @@
     });
   }
 
+  function usesSharedLogoutCookie() {
+    const host = window.location.hostname.toLowerCase();
+    return host === 'sheshat.tech' || host.endsWith('.sheshat.tech');
+  }
+
+  function readCookie(name) {
+    const prefix = `${name}=`;
+    const parts = document.cookie ? document.cookie.split(';') : [];
+    for (const part of parts) {
+      const trimmed = part.trim();
+      if (!trimmed.startsWith(prefix)) continue;
+      try { return decodeURIComponent(trimmed.slice(prefix.length)); } catch { return trimmed.slice(prefix.length); }
+    }
+    return '';
+  }
+
+  function readLogoutEpoch() {
+    const value = readCookie(LOGOUT_EPOCH_COOKIE);
+    return /^[a-z0-9-]{6,80}$/i.test(value) ? value : '';
+  }
+
+  function seenLogoutEpoch() {
+    try { return window.localStorage.getItem(LOGOUT_EPOCH_STORAGE) || ''; } catch { return ''; }
+  }
+
+  function markLogoutEpochSeen(epoch) {
+    if (!epoch) return;
+    try { window.localStorage.setItem(LOGOUT_EPOCH_STORAGE, epoch); } catch { /* storage unavailable */ }
+  }
+
+  function markLoggedOut() {
+    const epoch = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    const domain = usesSharedLogoutCookie() ? '; Domain=.sheshat.tech' : '';
+    document.cookie = `${LOGOUT_EPOCH_COOKIE}=${encodeURIComponent(epoch)}; Path=/; Max-Age=${LOGOUT_EPOCH_MAX_AGE}${domain}${secure}; SameSite=Lax`;
+    markLogoutEpochSeen(epoch);
+    hasSession = false;
+    return epoch;
+  }
+
+  async function clearLocalSessionOnly(auth0Client) {
+    try {
+      // `openUrl: false` clears this origin's cached Auth0 tokens without leaving the page.
+      await auth0Client.logout({
+        openUrl: false,
+        logoutParams: { returnTo: `${window.location.origin}${productPath()}` }
+      });
+    } catch (error) {
+      console.warn('Auth0 local session cleanup failed', error);
+    }
+  }
+
+  async function enforceSharedLogout() {
+    if (!configured()) return false;
+    const epoch = readLogoutEpoch();
+    if (!epoch || seenLogoutEpoch() === epoch) return false;
+    markLogoutEpochSeen(epoch);
+    let auth0Client;
+    try { auth0Client = await createClient(); } catch { return false; }
+    const hadSession = hasSession || await auth0Client.isAuthenticated().catch(() => false);
+    await clearLocalSessionOnly(auth0Client);
+    hasSession = false;
+    if (hadSession) notify();
+    return true;
+  }
+
+  async function handleSameOriginTokenCleared() {
+    if (!hasSession) return;
+    let auth0Client;
+    try { auth0Client = await createClient(); } catch { return; }
+    await clearLocalSessionOnly(auth0Client);
+    hasSession = false;
+    notify();
+  }
+
+  function ensureSharedLogoutListener() {
+    if (sharedLogoutListening || typeof document === 'undefined') return;
+    sharedLogoutListening = true;
+    const check = () => { void enforceSharedLogout(); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    window.addEventListener('focus', check);
+    window.addEventListener('storage', event => {
+      if (event.key === LOGOUT_EPOCH_STORAGE) check();
+      // Another tab on this origin removed the cached tokens on sign-out.
+      if (event.key && event.key.startsWith('@@auth0spajs@@') && event.newValue === null) {
+        void handleSameOriginTokenCleared();
+      }
+    });
+  }
+
   async function createClient() {
     if (!configured()) throw new Error('Auth0 is not configured for Sheshat yet.');
     if (!clientPromise) {
@@ -88,6 +185,9 @@
         if (params.has('code') && params.has('state')) {
           const result = await client.handleRedirectCallback();
           stripAuthRedirectParams();
+          // A completed redirect is a brand-new sign-in; accept it even if an
+          // older sign-out marker exists on the shared .sheshat.tech cookie.
+          markLogoutEpochSeen(readLogoutEpoch());
           const target = result && result.appState && result.appState.returnTo;
           if (target && typeof target === 'string' && target !== window.location.href) {
             try {
@@ -137,12 +237,27 @@
   async function getUser() {
     if (!configured()) return null;
     const auth0Client = await createClient();
-    if (!(await auth0Client.isAuthenticated())) return null;
+    const epoch = readLogoutEpoch();
+    if (epoch && seenLogoutEpoch() !== epoch) {
+      // Signed out on another Sheshat surface; drop this origin's cached tokens.
+      markLogoutEpochSeen(epoch);
+      await clearLocalSessionOnly(auth0Client);
+      hasSession = false;
+      return null;
+    }
+    if (!(await auth0Client.isAuthenticated())) {
+      hasSession = false;
+      return null;
+    }
     const claims = await auth0Client.getIdTokenClaims();
-    if (!claims) return null;
+    if (!claims) {
+      hasSession = false;
+      return null;
+    }
     const ownerId = ownerIdFromClaims(claims);
     if (!ownerId) throw new Error('This Auth0 account is missing the Sheshat owner claim. Sign out, then sign in again after the Auth0 Action is deployed.');
     const name = claims.name || claims.nickname || claims.email || 'Sheshat account';
+    hasSession = true;
     return {
       id: ownerId,
       email: claims.email || name,
@@ -176,11 +291,14 @@
       });
     },
     async logout() {
+      markLoggedOut();
       const auth0Client = await createClient();
-      notify();
       return auth0Client.logout({
         logoutParams: { returnTo: `${window.location.origin}${productPath()}` }
       });
+    },
+    async revalidate() {
+      return enforceSharedLogout();
     },
     subscribe(listener) {
       listeners.add(listener);
@@ -188,4 +306,6 @@
     },
     notify
   };
+
+  ensureSharedLogoutListener();
 })();

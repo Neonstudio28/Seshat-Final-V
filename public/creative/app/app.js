@@ -4802,16 +4802,56 @@
     toast('Preparing print-friendly PDF');
   }
 
+  async function copyTextValue(value) {
+    if (window.SheshatCloud && window.SheshatCloud.copyText) return window.SheshatCloud.copyText(value);
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch (error) {
+        console.warn('Clipboard write failed; trying fallback copy.', error);
+      }
+    }
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (error) {
+      console.warn('Fallback copy failed.', error);
+    } finally {
+      area.remove();
+    }
+    return copied;
+  }
+
+  function showCopyLinkFallback(url, title) {
+    if (window.SheshatCloud && window.SheshatCloud.showCopyFallback) {
+      window.SheshatCloud.showCopyFallback(url, title);
+      return;
+    }
+    showModal(title || 'Copy link', `<p class="share-summary">Your browser blocked automatic copying. Select and copy this link:</p><input class="share-link-field" readonly value="${esc(url)}" aria-label="Link to copy">`, '');
+    const input = $('#modalBackdrop .share-link-field');
+    if (input) { input.focus(); input.select(); }
+  }
+
   function openShareModal() {
     saveProject(true);
+    const cloud = window.SheshatCloud;
+    const signedIn = !!(cloud && cloud.isSignedIn && cloud.isSignedIn());
     const localUrl = location.href.split('#')[0] + '#project/' + state.project.id;
     showModal('Share design', `
-      <div class="share-access-label">People with access</div>
-      <div class="share-people-search">${icon('search')}<input placeholder="Add people" aria-label="Add people"></div>
-      <div class="share-owner-row"><span class="avatar">S</span><button class="share-add-person" aria-label="Add person">${icon('plus')}</button></div>
-      <div class="share-access-level"><span>${icon('lock')} Only you can access</span>${icon('chev')}</div>
-      <button class="share-copy-primary" id="copyShareLink">${icon('link')} Copy link</button>
-      <button class="personalize-link" id="personalizeLink">♛ Personalize your link</button>
+      <div class="share-access-label">${signedIn ? 'Public view link' : 'On this device'}</div>
+      <p class="share-summary">${signedIn
+        ? 'Anyone with the public view link can see a read-only snapshot of this design.'
+        : 'Sign in to create a cloud link anyone can open. Links copied while signed out open only in this browser.'}</p>
+      <button class="share-copy-primary" id="copyShareLink">${icon('link')} ${signedIn ? 'Copy public link' : 'Copy local link'}</button>
       <div class="share-action-grid">
         ${shareAction('download','Download','download')}
         ${shareAction('present','Present','present')}
@@ -4821,29 +4861,33 @@
         ${shareAction('powerpoint','Microsoft PowerPoint','present')}
         ${shareAction('drive','Google Drive','uploads')}
         ${shareAction('all','See all','more')}
-      </div>
-      <div class="panel-note share-local-note">Sign in to create a cloud link anyone can open. Without cloud sync, links open only in this browser.</div>`, '');
+      </div>`, '');
     $('#modalBackdrop').classList.add('share-backdrop');
-    $('#copyShareLink').onclick = () => {
-      if (window.SheshatCloud && window.SheshatCloud.copyShareLink) {
-        window.SheshatCloud.copyShareLink(state.project).catch(err => { console.error(err); toast(err.message || 'Could not create a public link'); });
+    const copyPublicLink = () => {
+      if (!cloud || !cloud.copyShareLink) {
+        toast('Cloud sharing is unavailable right now');
         return;
       }
-      navigator.clipboard && navigator.clipboard.writeText(localUrl);
-      toast('Link copied');
+      cloud.copyShareLink(state.project).catch(err => { console.error(err); toast(err.message || 'Could not create a public link'); });
     };
-    $('#personalizeLink').onclick = () => toast('Cloud links can be copied after signing in');
+    const copyLocalLink = () => {
+      copyTextValue(localUrl).then(copied => {
+        if (copied) toast('Local link copied — opens only in this browser');
+        else showCopyLinkFallback(localUrl);
+      });
+    };
+    $('#copyShareLink').onclick = () => {
+      if (signedIn) copyPublicLink();
+      else copyLocalLink();
+    };
     $$('#modalBackdrop [data-share-action]').forEach(btn => btn.onclick = () => {
       const a = btn.dataset.shareAction;
       if (a === 'download') exportImage('png');
       if (a === 'present' || a === 'record') { closeModal(); startPresentation(); if (a === 'record') toast('Presentation started; use your system screen recorder'); }
       if (a === 'public') {
-        if (window.SheshatCloud && window.SheshatCloud.copyShareLink) {
-          window.SheshatCloud.copyShareLink(state.project).catch(err => { console.error(err); toast(err.message || 'Could not create a public link'); });
-        } else {
-          navigator.clipboard && navigator.clipboard.writeText(localUrl);
-          toast('Link copied');
-        }
+        if (signedIn) copyPublicLink();
+        else if (cloud && cloud.openAccount) { closeModal(); toast('Sign in to create a public link'); cloud.openAccount(); }
+        else toast('Sign in to create a public link');
       }
       if (a === 'website') exportSvg();
       if (a === 'powerpoint') exportPdfViaPrint();

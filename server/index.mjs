@@ -201,6 +201,11 @@ const worksheetSchema = {
   required: ['title', 'subtitle', 'sourceEvidence', 'questions'],
 }
 
+function geminiBaseUrl() {
+  const configured = process.env.CLASSWORK_GEMINI_API_BASE?.trim()
+  return (configured || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '')
+}
+
 function generationConfiguration() {
   const enabled = process.env.CLASSWORK_AI_ENABLED === 'true'
   const apiKey = process.env.GEMINI_API_KEY?.trim()
@@ -269,6 +274,147 @@ function parseInlineImage(value) {
   return { mimeType: match[1].toLowerCase(), data }
 }
 
+function classifyGeminiFailure(status, payload) {
+  const upstreamMessage = typeof payload?.error?.message === 'string'
+    ? payload.error.message.trim().slice(0, 300)
+    : ''
+  const reasons = Array.isArray(payload?.error?.details)
+    ? payload.error.details.map((detail) => (typeof detail?.reason === 'string' ? detail.reason : '')).filter(Boolean)
+    : []
+  const signal = `${upstreamMessage} ${payload?.error?.status ?? ''} ${reasons.join(' ')}`.toLowerCase()
+  const error = new Error(upstreamMessage || `AI generation returned HTTP ${status}.`)
+  error.status = status
+  if (
+    status === 401 ||
+    status === 403 ||
+    /api key not valid|api_key_invalid|api key expired|invalid api key|api key is invalid|permission denied/.test(signal)
+  ) {
+    error.code = 'MODEL_AUTH_FAILED'
+    error.clientMessage = 'AI generation is not configured correctly on this server.'
+    error.retryable = false
+  } else if (
+    status === 404 ||
+    (status === 400 && /model.*not found|not found.*model|not supported for generatecontent/.test(signal))
+  ) {
+    error.code = 'MODEL_NOT_AVAILABLE'
+    error.clientMessage = 'The configured AI model is unavailable.'
+    error.modelMissing = true
+    error.retryable = false
+  } else if (status === 429) {
+    error.code = 'MODEL_RATE_LIMITED'
+    error.clientMessage = 'AI generation quota is temporarily unavailable.'
+    error.retryable = true
+  } else if (status >= 500) {
+    error.code = 'MODEL_REQUEST_FAILED'
+    error.clientMessage = 'AI generation is temporarily unavailable.'
+    error.retryable = true
+  } else {
+    error.code = 'MODEL_GENERATION_FAILED'
+    error.clientMessage = 'AI generation rejected the request.'
+    error.retryable = false
+  }
+  return error
+}
+
+const GEMINI_HEALTH_CACHE_MS = 60_000
+let geminiHealthCache = { key: '', expiresAt: 0, result: null }
+let geminiHealthProbe = { key: '', promise: null }
+
+async function probeGeminiConfiguration(configuration) {
+  if (!configuration.enabled) {
+    return {
+      status: 'disabled',
+      configured: false,
+      available: false,
+      message: 'AI generation is turned off on this server.',
+    }
+  }
+  if (!configuration.apiKey) {
+    return {
+      status: 'missing_key',
+      configured: false,
+      available: false,
+      message: 'The AI provider API key is not set on this server.',
+    }
+  }
+  const key = `${configuration.model}\u0000${configuration.apiKey}`
+  if (geminiHealthCache.key === key && geminiHealthCache.expiresAt > Date.now()) {
+    return geminiHealthCache.result
+  }
+  if (geminiHealthProbe.key === key && geminiHealthProbe.promise) {
+    return geminiHealthProbe.promise
+  }
+  const promise = (async () => {
+    let result
+    try {
+      const response = await fetch(
+        `${geminiBaseUrl()}/v1beta/models/${encodeURIComponent(configuration.model)}`,
+        {
+          headers: { 'x-goog-api-key': configuration.apiKey },
+          signal: AbortSignal.timeout(4_000),
+        },
+      )
+      if (response.ok) {
+        result = {
+          status: 'ready',
+          configured: true,
+          available: true,
+          message: 'AI provider key verified.',
+        }
+      } else {
+        const payload = await response.json().catch(() => ({}))
+        const failure = classifyGeminiFailure(response.status, payload)
+        if (failure.code === 'MODEL_AUTH_FAILED') {
+          result = {
+            status: 'invalid_key',
+            configured: false,
+            available: false,
+            message: 'The AI provider rejected the configured API key.',
+          }
+        } else if (failure.modelMissing) {
+          result = {
+            status: 'model_unavailable',
+            configured: false,
+            available: false,
+            message: 'The configured AI model is unavailable.',
+          }
+        } else if (failure.code === 'MODEL_RATE_LIMITED') {
+          result = {
+            status: 'rate_limited',
+            configured: true,
+            available: false,
+            message: 'The AI provider rate limit was reached.',
+          }
+        } else {
+          result = {
+            status: 'unverified',
+            configured: true,
+            available: false,
+            message: 'AI provider health could not be verified.',
+          }
+        }
+      }
+    } catch {
+      result = {
+        status: 'unverified',
+        configured: true,
+        available: false,
+        message: 'AI provider health could not be verified.',
+      }
+    }
+    geminiHealthCache = { key, expiresAt: Date.now() + GEMINI_HEALTH_CACHE_MS, result }
+    return result
+  })()
+  geminiHealthProbe = { key, promise }
+  try {
+    return await promise
+  } finally {
+    if (geminiHealthProbe.key === key && geminiHealthProbe.promise === promise) {
+      geminiHealthProbe = { key: '', promise: null }
+    }
+  }
+}
+
 async function geminiGenerateOnce({ apiKey, model, instructions, input, image, images, schema, maxOutputTokens, timeoutMs }) {
   const parts = []
   const allImages = Array.isArray(images) && images.length > 0 ? images : (image ? [image] : [])
@@ -277,7 +423,7 @@ async function geminiGenerateOnce({ apiKey, model, instructions, input, image, i
   }
   parts.push({ text: input })
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    `${geminiBaseUrl()}/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
       method: 'POST',
       headers: {
@@ -299,19 +445,7 @@ async function geminiGenerateOnce({ apiKey, model, instructions, input, image, i
   )
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) {
-    const error = new Error(payload?.error?.message || `AI generation returned HTTP ${response.status}.`)
-    error.status = response.status
-    error.code = response.status === 429
-      ? 'MODEL_RATE_LIMITED'
-      : response.status >= 500
-        ? 'MODEL_REQUEST_FAILED'
-        : 'MODEL_GENERATION_FAILED'
-    error.clientMessage = response.status === 429
-      ? 'AI generation quota is temporarily unavailable.'
-      : response.status >= 500
-        ? 'AI generation is temporarily unavailable.'
-        : 'AI generation rejected the request.'
-    throw error
+    throw classifyGeminiFailure(response.status, payload)
   }
   const text = payload?.candidates?.[0]?.content?.parts
     ?.map((part) => part?.text || '')
@@ -338,9 +472,22 @@ async function geminiGenerate({ apiKey, model, instructions, input, image, image
         return result
       } catch (error) {
         lastError = error
-        const isRetryable = error.status === 429 || error.status >= 500 ||
-          error.name === 'TimeoutError' || error.name === 'AbortError' ||
-          (error instanceof TypeError && error.message.includes('fetch'))
+        // A rejected API key fails identically for every model and retry.
+        if (error?.code === 'MODEL_AUTH_FAILED') throw error
+        // A missing model should move on to the next fallback model without retries.
+        if (error?.modelMissing) {
+          console.warn(`Gemini model ${tryModel} is unavailable: ${error.message}`)
+          break
+        }
+        const isRetryable = error?.retryable === true || (
+          error?.retryable === undefined && (
+            error.status === 429 ||
+            error.status >= 500 ||
+            error.name === 'TimeoutError' ||
+            error.name === 'AbortError' ||
+            (error instanceof TypeError && error.message.includes('fetch'))
+          )
+        )
         if (!isRetryable) throw error
         console.warn(`Gemini attempt ${attempt + 1} with ${tryModel} failed: ${error.message}`)
       }
@@ -543,7 +690,8 @@ async function handleGenerate(request, response) {
       : requestFailed
         ? 'MODEL_REQUEST_FAILED'
         : 'MODEL_GENERATION_FAILED'
-    sendJson(response, 502, {
+    const configurationFailure = code === 'MODEL_AUTH_FAILED' || code === 'MODEL_NOT_AVAILABLE'
+    sendJson(response, configurationFailure ? 503 : 502, {
       code,
       error: typeof error?.clientMessage === 'string' ? error.clientMessage : message,
     })
@@ -687,7 +835,8 @@ async function handleSwap(request, response) {
       : requestFailed
         ? 'MODEL_REQUEST_FAILED'
         : 'MODEL_GENERATION_FAILED'
-    sendJson(response, 502, {
+    const configurationFailure = code === 'MODEL_AUTH_FAILED' || code === 'MODEL_NOT_AVAILABLE'
+    sendJson(response, configurationFailure ? 503 : 502, {
       code,
       error: typeof error?.clientMessage === 'string' ? error.clientMessage : message,
     })
@@ -825,12 +974,16 @@ export async function handleRequest(request, response) {
       }
       if (normalizedApiPath === '/api/health') {
         const configuration = generationConfiguration()
+        const probe = await probeGeminiConfiguration(configuration)
         sendJson(response, 200, {
           ok: true,
           database: database ? 'sqlite' : 'browser',
           aiEnabled: configuration.enabled,
-          aiConfigured: configuration.configured,
-          model: configuration.configured ? configuration.model : null,
+          aiConfigured: probe.configured,
+          aiAvailable: probe.available,
+          aiStatus: probe.status,
+          aiMessage: probe.message,
+          model: probe.configured ? configuration.model : null,
         })
         return
       }
@@ -855,14 +1008,6 @@ if (process.env.VERCEL !== '1') {
     const address = server.address()
     const listeningPort = typeof address === 'object' && address ? address.port : port
     console.log(`Classwork server ready at http://127.0.0.1:${listeningPort}`)
-    // ── DIAG STEP 1: env-var presence at startup ──────────────────────────────
-    const _diagKey = process.env.GEMINI_API_KEY?.trim()
-    const _diagEnabled = process.env.CLASSWORK_AI_ENABLED
-    const _diagModel = process.env.GEMINI_MODEL?.trim()
-    console.log('[DIAG-1] CLASSWORK_AI_ENABLED =', _diagEnabled ?? '(not set)')
-    console.log('[DIAG-1] GEMINI_API_KEY present =', _diagKey ? 'YES (length ' + _diagKey.length + ')' : 'NO / EMPTY')
-    console.log('[DIAG-1] GEMINI_MODEL =', _diagModel ?? '(not set — will default to gemini-3.7-flash)')
-    // ──────────────────────────────────────────────────────────────────────────
   })
 
   server.requestTimeout = 120_000
