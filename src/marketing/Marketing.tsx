@@ -50,7 +50,7 @@ import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable' | 'pricing'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -131,17 +131,12 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
     title: 'Service Unavailable · Sheshat',
     description: 'Sheshat is currently unavailable in your country.',
   },
-  pricing: {
-    title: 'Pricing · Sheshat',
-    description: 'Simple, transparent pricing for teachers and schools. Free tier, individual plans, and unlimited school licenses.',
-  },
 }
 
 const navigation: Array<{ href: string; label: string; page: MarketingPageKind }> = [
   { href: '/', label: 'Product', page: 'overview' },
   { href: '/creative', label: 'Creative', page: 'creative' },
   { href: '/webmcp', label: 'WebMCP', page: 'webmcp' },
-  { href: '/pricing', label: 'Pricing', page: 'pricing' },
 ]
 
 const sheshatEmails = {
@@ -342,7 +337,6 @@ function MarketingShell({ page, children }: { page: MarketingPageKind; children:
             <strong>Product</strong>
             <Link href="/">Sheshat Worksheets</Link>
             <Link href="/creative">Sheshat Creative</Link>
-            <Link href="/pricing">Pricing</Link>
             <Link href="/support">Support</Link>
           </nav>
           <nav aria-label="Company">
@@ -1664,197 +1658,6 @@ function SupportPage() {
   )
 }
 
-function PricingPage() {
-  return (
-    <div className="legal-content">
-      <LegalGround />
-      <div className="legal-article-wrapper">
-        <article className="legal-article">
-          <span className="legal-kicker">Pricing</span>
-          <h1>Pricing.<span>.</span></h1>
-          <p className="legal-updated">Effective 22 December 2026</p>
-          <p className="legal-intro">Start free. Upgrade anytime. No hidden fees, no seat limits on school plans.</p>
-
-          <h2>Individual plans</h2>
-          <div className="pricing-grid">
-            <article className="pricing-card">
-              <header>
-                <h3 id="price-free">Free</h3>
-                <div className="price"><span className="amount">$0</span><span className="period">/month</span></div>
-              </header>
-              <ul className="features">
-                <li><strong>5</strong> agents running at once</li>
-                <li><strong>2 vCPU, 8 GiB</strong> sandboxes</li>
-                <li>Full worksheet workspace, Creative suite</li>
-                <li>Fit checks, WebMCP tools</li>
-                <li>Local-only storage</li>
-              </ul>
-              <footer>
-                <a href={appUrl('/')} className="button-text">Start free</a>
-              </footer>
-            </article>
-
-            <article className="pricing-card featured" aria-label="Most popular plan">
-              <div className="badge">Most popular</div>
-              <header>
-                <h3 id="price-plus">Plus</h3>
-                <div className="price"><span className="amount">$4</span><span className="period">/month</span></div>
-              </header>
-              <ul className="features">
-                <li><strong>Unlimited</strong> worksheets</li>
-                <li><strong>Cloud sync</strong> across devices</li>
-                <li>90-day version history</li>
-                <li>Priority support</li>
-              </ul>
-              <footer>
-                <a href={appUrl('/')} className="button-arrow">Upgrade to Plus <ArrowRight size={14} /></a>
-              </footer>
-            </article>
-
-            <article className="pricing-card">
-              <header>
-                <h3 id="price-pro">Pro</h3>
-                <div className="price"><span className="amount">$20</span><span className="period">/month</span></div>
-              </header>
-              <ul className="features">
-                <li><strong>AI generation</strong> when configured</li>
-                <li><strong>Advanced analytics</strong></li>
-                <li>Custom templates, API access</li>
-                <li>Unlimited version history</li>
-              </ul>
-              <footer>
-                <a href={appUrl('/')} className="button-text">Upgrade to Pro</a>
-              </footer>
-            </article>
-          </div>
-
-          <h2 id="compare">Compare every plan</h2>
-          <div className="compare-table">
-            <div className="compare-row compare-header">
-              <div className="compare-feature">Feature</div>
-              <div className="compare-plan"><a href="#price-free">Free</a></div>
-              <div className="compare-plan featured"><a href="#price-plus" aria-label="Plus - Most popular">Plus</a></div>
-              <div className="compare-plan"><a href="#price-pro">Pro</a></div>
-            </div>
-            <div className="compare-row">
-              <div className="compare-feature">Active worksheets</div>
-              <div className="compare-value">5</div>
-              <div className="compare-value featured">Unlimited</div>
-              <div className="compare-value">Unlimited</div>
-            </div>
-            <div className="compare-row">
-              <div className="compare-feature">Storage</div>
-              <div className="compare-value">Local only</div>
-              <div className="compare-value featured">Cloud sync</div>
-              <div className="compare-value featured">Cloud sync</div>
-            </div>
-            <div className="compare-row">
-              <div className="compare-feature">Version history</div>
-              <div className="compare-value">None</div>
-              <div className="compare-value">90 days</div>
-              <div className="compare-value featured">Unlimited</div>
-            </div>
-            <div className="compare-row">
-              <div className="compare-feature">AI generation</div>
-              <div className="compare-value">-</div>
-              <div className="compare-value">-</div>
-              <div className="compare-value featured">Enabled</div>
-            </div>
-            <div className="compare-row">
-              <div className="compare-feature">Support</div>
-              <div className="compare-value">Community</div>
-              <div className="compare-value featured">Priority</div>
-              <div className="compare-value featured">Priority + API</div>
-            </div>
-          </div>
-
-          <h2 id="schools">For schools &amp; districts</h2>
-          <p className="legal-intro">Unlimited seats. No per-student fees. One flat price for the entire organization.</p>
-
-          <div className="pricing-grid school-grid">
-            <article className="pricing-card">
-              <header>
-                <h3 id="price-school">School Unlimited</h3>
-                <div className="price"><span className="amount">$4,000</span><span className="period">/year</span></div>
-              </header>
-              <ul className="features">
-                <li><strong>150</strong> teacher seats (expandable)</li>
-                <li>Unlimited student access</li>
-                <li>SSO (SAML/OIDC) + SCIM provisioning</li>
-                <li>Dedicated support channel</li>
-                <li>Data residency options</li>
-              </ul>
-              <footer>
-                <a href={mailto(sheshatEmails.sales, 'School Unlimited inquiry')} className="button-arrow">Contact sales <ArrowRight size={14} /></a>
-              </footer>
-            </article>
-
-            <article className="pricing-card">
-              <header>
-                <h3 id="price-custom">Custom district</h3>
-                <div className="price"><span className="amount">Custom</span></div>
-              </header>
-              <ul className="features">
-                <li>Multi-school licensing</li>
-                <li>Custom SLA &amp; success manager</li>
-                <li>On-premise / private cloud</li>
-                <li>Custom LMS/SIS integrations</li>
-                <li>Professional development included</li>
-              </ul>
-              <footer>
-                <a href={mailto(sheshatEmails.sales, 'Custom district plan inquiry')} className="button-arrow">Contact sales <ArrowRight size={14} /></a>
-              </footer>
-            </article>
-          </div>
-
-          <h2>What's included in every plan</h2>
-          <div className="included-grid">
-            <article className="included-card">
-              <h3>Worksheet workspace</h3>
-              <p>Source materials, editable questions, live fit checks, revision history, WebMCP agent tools.</p>
-            </article>
-            <article className="included-card">
-              <h3>Creative suite</h3>
-              <p>Presentations, documents, posters, brand kits, exports (PDF, PNG, SVG).</p>
-            </article>
-            <article className="included-card">
-              <h3>Fit checks</h3>
-              <p>Completion time, reading level, question balance, standards coverage — all live.</p>
-            </article>
-            <article className="included-card">
-              <h3>Standards alignment</h3>
-              <p>NGSS, CCSS, state standards — live coverage tracking.</p>
-            </article>
-          </div>
-
-          <h2>Pricing, answered</h2>
-          <div className="faq-list">
-            <details>
-              <summary>Can I switch plans later?</summary>
-              <p>Upgrades take effect immediately; downgrades take effect at the end of the billing period.</p>
-            </details>
-            <details>
-              <summary>Is there a trial for paid plans?</summary>
-              <p>Plus and Pro include a 14-day trial. School plans include a 30-day pilot period.</p>
-            </details>
-            <details>
-              <summary>Are there volume discounts for schools?</summary>
-              <p>Yes. All school and district plans are eligible for volume discounts based on student population.</p>
-            </details>
-            <details>
-              <summary>What happens to my data if I cancel?</summary>
-              <p>You can export all worksheets and Creative projects before cancellation. Data is retained for 30 days, then deleted.</p>
-            </details>
-          </div>
-
-          <h2>Contact</h2>
-          <address className="legal-address">Sheshat<br /><a href={mailto(sheshatEmails.sales, 'Pricing inquiry')}>{sheshatEmails.sales}</a></address>
-        </article>
-      </div>
-    </div>
-  )
-}
-
 function UnavailablePage() {
   const { searchParams } = new URL(window.location.href)
   const country = searchParams.get('country') || 'your country'
@@ -1953,7 +1756,6 @@ export function MarketingPage({ page }: { page: MarketingPageKind }) {
   else if (page === 'blog') content = <BlogPage />
   else if (page === 'contact') content = <ContactPage />
   else if (page === 'support') content = <SupportPage />
-  else if (page === 'pricing') content = <PricingPage />
   else content = <OverviewPage />
   return <MarketingShell page={page}>{content}</MarketingShell>
 }
