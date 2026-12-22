@@ -145,9 +145,10 @@ export const TogglePricingCards = forwardRef<
             return (
               <article key={plan.name} data-slot="toggle-pricing-cards-plan"
                 className={cn("flex-1 rounded-xl border p-3 transition-all", plan.popular && "is-featured")}>
-                <div className={cn("sh-card-heading", !!plan.artwork && "has-artwork")} style={plan.artwork ? { backgroundImage: `linear-gradient(90deg, rgba(18, 43, 35, .8), rgba(18, 43, 35, .16)), url("${plan.artwork}")` } : undefined}>
-                  <div className="sh-card-name"><h3>{plan.name}</h3>{plan.popular && <span>Popular</span>}</div>
-                  <p className="sh-card-price"><strong>{plan.price < 0 ? "Custom" : "$" + price.toLocaleString("en-US", { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}</strong>{plan.price > 0 && <span> / {plan.unit ?? "mo"}</span>}</p>
+                {plan.artwork && <div className="sh-card-art"><img src={plan.artwork} alt="" decoding="async" /></div>}
+                <div className="sh-card-heading">
+                  <div className="sh-card-name"><h3>{plan.name}</h3>{plan.popular && <span>Recommended</span>}</div>
+                  {plan.price >= 0 && <p className="sh-card-price"><strong>{"$" + price.toLocaleString("en-US", { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}</strong>{plan.price > 0 && <span> / {plan.unit === "year" ? "year" : "month"}</span>}</p>}
                   <p className="sh-card-description">{yearly && plan.yearlyTotal !== undefined ? "$" + plan.yearlyTotal.toLocaleString("en-US", { minimumFractionDigits: plan.yearlyTotal % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " billed yearly" : plan.description}</p>
                 </div>
                 <ul className="sh-card-features">
