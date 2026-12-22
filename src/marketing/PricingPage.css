@@ -28,26 +28,37 @@
 }
 .sh-pricing-cards [data-slot="toggle-pricing-cards-plans"] { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; align-items: stretch; }
 .sh-pricing-cards.sh-school-cards [data-slot="toggle-pricing-cards-plans"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.sh-pricing-cards [data-slot="toggle-pricing-cards-plan"] { display: flex; flex-direction: column; padding: 12px; border: 1px solid #cbd4c8; border-radius: 14px; background: #fbfaf6; color: #17352f; box-shadow: 0 3px 12px rgb(23 53 47 / .035); overflow: hidden; }
+.sh-pricing-cards [data-slot="toggle-pricing-cards-plan"] {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  border: 1px solid #c8d1c5; border-radius: 12px; background: #fbfaf6;
+  color: #17352f; box-shadow: none; transition: border-color .2s ease;
+}
 .sh-pricing-cards [data-slot="toggle-pricing-cards-plan"].is-featured { border-color: #527260; }
-.sh-card-heading.has-artwork { min-height: 190px; background-size: cover; background-position: center; color: #fffdf7; }
-.sh-card-heading.has-artwork .sh-card-price span, .sh-card-heading.has-artwork .sh-card-description { color: #f1eee3; }
-.sh-card-heading { padding: 20px 18px; border-radius: 8px; background: #e5eae1; }
-.is-featured .sh-card-heading { background-color: #17352f; color: #fffdf7; }
-.sh-card-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sh-card-name h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; }
-.sh-card-name span { font-size: 11px; color: #efd18a; border: 1px solid #82744d; padding: 3px 7px; border-radius: 4px; }
-.sh-card-price { margin: 13px 0 0; line-height: 1.1; }
-.sh-card-price strong { font-size: 38px; font-weight: 500; letter-spacing: -.05em; }
+.sh-card-art { aspect-ratio: 1.9; overflow: hidden; background: #e5eae1; }
+.sh-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sh-school-cards .sh-card-art { aspect-ratio: 2.4; }
+.sh-card-heading { padding: 21px 22px 16px; }
+.sh-card-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sh-card-name h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: -.025em; }
+.sh-card-name span { color: #527260; font-size: 11px; font-weight: 600; letter-spacing: .01em; }
+.sh-card-price { display: flex; align-items: baseline; gap: 5px; margin: 13px 0 0; line-height: 1.1; }
+.sh-card-price strong { font-size: clamp(32px, 3.2vw, 42px); font-weight: 500; letter-spacing: -.055em; }
 .sh-card-price span, .sh-card-description { font-size: 14px; color: #42594e; }
-.is-featured .sh-card-price span, .is-featured .sh-card-description { color: #d4e1d7; }
-.sh-card-description { margin: 7px 0 0; }
-.sh-card-features { display: grid; gap: 11px; flex: 1; list-style: none; padding: 18px; margin: 0; }
-.sh-card-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.4; color: #294840; }
-.sh-card-features svg { flex: 0 0 16px; margin-top: 2px; color: #426f5d; }
-.sh-card-action { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 6px 4px; padding: 12px; border: 1px solid #aebcad; border-radius: 7px; color: #17352f; font-size: 14px; font-weight: 600; text-decoration: none; }
+.sh-card-description { margin: 7px 0 0; line-height: 1.4; }
+.sh-card-features {
+  display: grid; align-content: start; gap: 10px; flex: 1; list-style: none;
+  padding: 17px 0 20px; margin: 0 22px; border-top: 1px solid #d5dcd1;
+}
+.sh-card-features li { display: flex; align-items: flex-start; gap: 9px; font-size: 15px; line-height: 1.4; color: #294840; }
+.sh-card-features svg { flex: 0 0 16px; margin-top: 2px; color: #527260; }
+.sh-card-action {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 22px 22px; padding: 11px 13px; border: 1px solid #aebcad;
+  border-radius: 7px; color: #17352f; font-size: 14px; font-weight: 600; text-decoration: none;
+}
 .is-featured .sh-card-action { background: #17352f; color: #fffdf7; border-color: #17352f; }
 .sh-card-action:hover { background: #dce6d9; color: #17352f; }
+.is-featured .sh-card-action:hover { background: #294840; color: #fffdf7; }
 .sh-pricing button:focus-visible, .sh-pricing a:focus-visible, .sh-pricing summary:focus-visible { outline: 2px solid #87631e; outline-offset: 3px; }
 .sh-school-section, .sh-compare-section, .sh-pricing-faq { margin-top: 80px; }
 .sh-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-top: 1px solid #c5cec1; padding-top: 30px; margin-bottom: 24px; }
