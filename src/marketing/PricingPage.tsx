@@ -7,9 +7,9 @@ const images = import.meta.glob('./pricing-art/*.webp', { eager: true, query: '?
 const art = (name: string) => images['./pricing-art/' + name + '.webp']
 
 const individualPlans: PricingPlan[] = [
-  { name: 'Free', price: 0, yearlyPrice: 0, description: 'For getting started', artwork: art('free'), features: ['Worksheet workspace', 'Live fit checks', 'Creative design tools', 'Standard exports'], action: { label: 'Start free', href: appUrl('/') } },
-  { name: 'Educator', price: 4, yearlyPrice: 3.2, yearlyTotal: 38.4, description: 'For everyday teaching', artwork: art('educator'), popular: true, features: ['Everything in Free', 'Expanded worksheet library', 'Cloud workspace sync', 'More Creative templates'], action: { label: 'Enquire about Educator', href: 'mailto:sales@sheshat.tech?subject=Educator%20plan' } },
-  { name: 'Scholar', price: 20, yearlyPrice: 16, yearlyTotal: 192, description: 'For advanced creative work', artwork: art('scholar'), features: ['Everything in Educator', 'Advanced template tools', 'Expanded AI usage', 'Priority support'], action: { label: 'Enquire about Scholar', href: 'mailto:sales@sheshat.tech?subject=Scholar%20plan' } },
+  { name: 'Free', price: 0, yearlyPrice: 0, description: 'For getting started', artwork: art('free'), features: ['Worksheet workspace', 'Live fit checks', 'Everyday AI models', 'Creative design tools', 'Standard exports'], action: { label: 'Start free', href: appUrl('/') } },
+  { name: 'Educator', price: 4, yearlyPrice: 3.2, yearlyTotal: 38.4, description: 'For everyday teaching', artwork: art('educator'), popular: true, features: ['Everything in Free', 'Powerful open-source AI models', 'Expanded worksheet library', 'Cloud workspace sync', 'More Creative templates'], action: { label: 'Enquire about Educator', href: 'mailto:sales@sheshat.tech?subject=Educator%20plan' } },
+  { name: 'Scholar', price: 20, yearlyPrice: 16, yearlyTotal: 192, description: 'For advanced creative work', artwork: art('scholar'), features: ['Everything in Educator', 'Frontier AI models', 'Advanced template tools', 'Expanded AI usage', 'Priority support'], action: { label: 'Enquire about Scholar', href: 'mailto:sales@sheshat.tech?subject=Scholar%20plan' } },
 ]
 const schoolPlans: PricingPlan[] = [
   { name: 'School Unlimited', price: 4000, unit: 'year', description: 'One annual price per school', artwork: art('school'), features: ['Unlimited teacher and student seats', 'Shared school workspace', 'Centralized administration', 'Onboarding support'], action: { label: 'Enquire about schools', href: 'mailto:sales@sheshat.tech?subject=School%20Unlimited%20enquiry' } },
@@ -19,6 +19,7 @@ const comparison: Array<[string, string, string, string]> = [
   ['Worksheet workspace', 'Included', 'Included', 'Included'],
   ['Live fit checks', 'Included', 'Included', 'Included'],
   ['Creative tools', 'Included', 'Expanded', 'Advanced'],
+  ['AI model access', 'Everyday models', 'Powerful open-source models', 'Frontier models'],
   ['Workspace sync', 'Local', 'Cloud', 'Cloud'],
   ['Template library', 'Standard', 'Expanded', 'Advanced'],
   ['Support', 'Standard', 'Standard', 'Priority'],
