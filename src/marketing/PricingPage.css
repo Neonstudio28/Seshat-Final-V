@@ -1,70 +1,94 @@
-.sh-pricing {
-  color: #17352f;
-  background: #eeefe9;
-  font-family: "Host Grotesk", system-ui, sans-serif;
-  padding: 80px 32px 88px;
-}
+.sh-pricing { color: #17352f; background: #eeefe9; font-family: "Host Grotesk", system-ui, sans-serif; padding: 80px 32px 88px; }
 .sh-pricing-wrap { max-width: 1160px; margin: 0 auto; }
 .sh-pricing-kicker { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; letter-spacing: .035em; color: #42594e; }
 .sh-pricing-kicker i { width: 17px; height: 2px; background: #a88134; }
-.sh-pricing-kicker span { border: 1px solid #c6cfc4; border-radius: 4px; padding: 2px 6px; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
-.sh-pricing-hero h1 { margin: 22px 0 22px; color: #17352f; font-size: clamp(42px, 5.2vw, 72px); font-weight: 500; line-height: 1.01; letter-spacing: -.055em; }
-.sh-pricing-intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.sh-pricing-intro p, .sh-section-heading p { margin: 0; font-size: 17px; line-height: 1.5; color: #384b44; }
-.sh-billing-switch { display: inline-flex; flex-shrink: 0; padding: 3px; border: 1px solid #aab7aa; border-radius: 9px; background: #e5e8e0; }
-.sh-billing-switch button { padding: 8px 16px; border: 0; border-radius: 6px; font: inherit; font-size: 13px; color: #3c5045; background: transparent; cursor: pointer; }
-.sh-billing-switch button[aria-pressed="true"] { background: #17352f; color: #fffdf7; }
-.sh-plan-grid, .sh-school-grid { display: grid; gap: 16px; }
-.sh-plan-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 56px; }
-.sh-school-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sh-pricing-card { display: flex; flex-direction: column; gap: 0; padding: 8px 8px 16px; background: #fbfaf6; border: 1px solid #d2d9ce; border-radius: 14px; box-shadow: 0 3px 12px rgb(23 53 47 / .035); }
-.sh-plan-header { padding: 21px 18px 17px; border-radius: 8px; background: #e7ebe3; min-height: 142px; }
-.sh-plan-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sh-plan-name h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.25; }
-.sh-plan-name span { color: #5f4514; border: 1px solid #c9ae70; border-radius: 4px; padding: 3px 7px; font-size: 11px; font-weight: 600; }
-.sh-plan-price { display: flex; align-items: baseline; gap: 7px; margin-top: 15px; }
-.sh-plan-price strong { font-size: 36px; font-weight: 500; line-height: 1.08; letter-spacing: -.045em; }
-.sh-plan-price span, .sh-plan-header p { font-size: 13px; color: #42594e; }
-.sh-plan-header p { margin: 6px 0 0; line-height: 1.4; }
-.sh-pricing-card.is-featured .sh-plan-header { background: #17352f; color: #fffdf7; }
-.sh-pricing-card.is-featured .sh-plan-header p, .sh-pricing-card.is-featured .sh-plan-price span { color: #d4e1d7; }
-.sh-pricing-card.is-featured .sh-plan-name span { color: #efd18a; border-color: #82744d; }
-.sh-plan-features { list-style: none; padding: 17px 18px 20px; margin: 0; display: grid; gap: 11px; flex: 1; }
-.sh-plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.4; color: #294840; }
-.sh-plan-features svg { flex: 0 0 16px; margin-top: 2px; color: #426f5d; }
-.sh-plan-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 32px); margin: 0 16px; border: 1px solid #aebcad; border-radius: 7px; padding: 11px 13px; background: transparent; color: #17352f; font: 600 14px/1.3 "Host Grotesk", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
-.sh-pricing-card.is-featured .sh-plan-action { background: #17352f; color: #fffdf7; border-color: #17352f; }
-.sh-plan-action:hover { background: #e4e9df; color: #17352f; }
-.sh-pricing-card.is-featured .sh-plan-action:hover { background: #294840; }
+.sh-pricing-kicker span { border: 1px solid #c6cfc4; border-radius: 4px; padding: 2px 6px; font-size: 10px; text-transform: uppercase; }
+.sh-pricing-hero h1 { margin: 22px 0; color: #17352f; font-size: clamp(42px, 5.2vw, 72px); font-weight: 500; line-height: 1.01; letter-spacing: -.055em; }
+.sh-pricing-hero p, .sh-section-heading p { margin: 0; font-size: 17px; line-height: 1.5; color: #384b44; }
+.sh-pricing-cards.w-96 { width: 100%; }
+.sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] { justify-content: flex-start; margin: 28px 0 24px; gap: 12px; }
+.sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] > span { font-size: 14px; color: #42594e; }
+.sh-pricing-cards [data-slot="toggle-pricing-cards-switch"] > span:last-child > span { display: inline-block; margin-left: 7px; padding: 3px 7px; border-radius: 4px; background: #dce7d9; color: #244e38; font-size: 11px; }
+.sh-pricing-cards .sh-billing-toggle {
+  position: relative; display: block; flex: 0 0 44px; width: 44px; height: 24px;
+  padding: 0; border: 0; border-radius: 999px; background: #a7b4a6;
+  box-shadow: none; cursor: pointer; transition: background-color .2s ease;
+}
+.sh-pricing-cards .sh-billing-toggle[aria-checked="true"] { background: #17352f; }
+.sh-pricing-cards .sh-billing-thumb {
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+  border-radius: 50%; background: #fffdf7; box-shadow: 0 1px 3px rgb(23 53 47 / .2);
+  transform: translateX(0); transition: transform .2s ease;
+}
+.sh-pricing-cards .sh-billing-toggle[aria-checked="true"] .sh-billing-thumb { transform: translateX(20px); }
+.sh-pricing .sh-pricing-cards .sh-billing-toggle:focus:not(:focus-visible) { outline: none; }
+.sh-pricing .sh-pricing-cards .sh-billing-toggle:focus-visible { outline: 2px solid #87631e; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .sh-pricing-cards .sh-billing-toggle, .sh-pricing-cards .sh-billing-thumb { transition: none; }
+}
+.sh-pricing-cards [data-slot="toggle-pricing-cards-plans"] { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; align-items: stretch; }
+.sh-pricing-cards.sh-school-cards [data-slot="toggle-pricing-cards-plans"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.sh-pricing-cards [data-slot="toggle-pricing-cards-plan"] {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  border: 1px solid #c8d1c5; border-radius: 12px; background: #fbfaf6;
+  color: #17352f; box-shadow: none; transition: border-color .2s ease;
+}
+.sh-pricing-cards [data-slot="toggle-pricing-cards-plan"].is-featured { border-color: #527260; }
+.sh-card-art { aspect-ratio: 1.9; overflow: hidden; background: #e5eae1; }
+.sh-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sh-school-cards .sh-card-art { aspect-ratio: 2.4; }
+.sh-card-heading { padding: 21px 22px 16px; }
+.sh-card-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sh-card-name h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: -.025em; }
+.sh-card-name span { color: #527260; font-size: 11px; font-weight: 600; letter-spacing: .01em; }
+.sh-card-price { display: flex; align-items: baseline; gap: 5px; margin: 13px 0 0; line-height: 1.1; }
+.sh-card-price strong { font-size: clamp(32px, 3.2vw, 42px); font-weight: 500; letter-spacing: -.055em; }
+.sh-card-price span, .sh-card-description { font-size: 14px; color: #42594e; }
+.sh-card-description { margin: 7px 0 0; line-height: 1.4; }
+.sh-card-features {
+  display: grid; align-content: start; gap: 10px; flex: 1; list-style: none;
+  padding: 17px 0 20px; margin: 0 22px; border-top: 1px solid #d5dcd1;
+}
+.sh-card-features li { display: flex; align-items: flex-start; gap: 9px; font-size: 15px; line-height: 1.4; color: #294840; }
+.sh-card-features svg { flex: 0 0 16px; margin-top: 2px; color: #527260; }
+.sh-card-action {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: calc(100% - 44px); margin: 0 22px 22px; padding: 11px 13px; border: 1px solid #aebcad;
+  border-radius: 7px; color: #17352f; background: transparent; font: 600 14px/1.3 "Host Grotesk", system-ui, sans-serif; text-align: left; text-decoration: none; cursor: pointer;
+}
+.is-featured .sh-card-action { background: #17352f; color: #fffdf7; border-color: #17352f; }
+.sh-card-action:hover { background: #dce6d9; color: #17352f; }
+.is-featured .sh-card-action:hover { background: #294840; color: #fffdf7; }
+.sh-card-action:disabled { opacity: .55; cursor: not-allowed; }
+.sh-checkout-message { margin: 12px 0 0; color: #42594e; font-size: 14px; }
 .sh-pricing button:focus-visible, .sh-pricing a:focus-visible, .sh-pricing summary:focus-visible { outline: 2px solid #87631e; outline-offset: 3px; }
 .sh-school-section, .sh-compare-section, .sh-pricing-faq { margin-top: 80px; }
 .sh-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-top: 1px solid #c5cec1; padding-top: 30px; margin-bottom: 24px; }
 .sh-pricing h2 { margin: 0; font-size: clamp(28px, 3vw, 40px); font-weight: 500; letter-spacing: -.04em; line-height: 1.15; }
 .sh-section-heading h2 { margin-top: 10px; }
-.sh-school-grid .sh-plan-header { background: #e2e7dc; }
-.sh-school-grid .sh-pricing-card:first-child .sh-plan-header { background: #e9e1ce; }
 .sh-compare-section h2, .sh-pricing-faq h2 { margin-bottom: 22px; }
 .sh-compare-scroll { overflow-x: auto; }
 .sh-compare { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
 .sh-compare th, .sh-compare td { padding: 15px 16px; border-bottom: 1px solid #cbd3c7; }
 .sh-compare thead { background: #dfe5da; }
 .sh-compare th { font-weight: 600; }
-.sh-compare td { color: #384b44; }
+.sh-compare td, .sh-pricing-faq details p { color: #384b44; }
 .sh-pricing-faq details { border-top: 1px solid #cbd3c7; padding: 16px 0; }
 .sh-pricing-faq summary { cursor: pointer; font-size: 17px; font-weight: 500; }
-.sh-pricing-faq details p { margin: 10px 0 0; color: #384b44; line-height: 1.55; }
+.sh-pricing-faq details p { margin: 10px 0 0; line-height: 1.55; }
 .sh-demo-note { margin: 36px 0 0; color: #52645d; font-size: 13px; }
-.sh-plan-dialog { width: min(440px, calc(100% - 32px)); padding: 28px; border: 1px solid #c6cfc4; border-radius: 14px; color: #17352f; background: #fbfaf6; }
-.sh-plan-dialog::backdrop { background: rgb(15 39 34 / .45); }
-.sh-plan-dialog h2 { margin: 14px 0; }
-.sh-plan-dialog p { color: #384b44; line-height: 1.5; }
-.sh-plan-dialog .sh-plan-action { width: 100%; margin: 18px 0 0; background: #17352f; color: #fffdf7; }
-.sh-dialog-close { position: absolute; top: 12px; right: 14px; border: 0; background: transparent; color: #17352f; font-size: 24px; cursor: pointer; }
 @media (max-width: 760px) {
   .sh-pricing { padding: 72px 20px 56px; }
-  .sh-pricing-intro, .sh-section-heading { align-items: flex-start; flex-direction: column; }
-  .sh-plan-grid, .sh-school-grid { grid-template-columns: 1fr; }
-  .sh-plan-grid { margin-top: 32px; }
+  .sh-section-heading { align-items: flex-start; flex-direction: column; }
+  .sh-pricing-cards [data-slot="toggle-pricing-cards-plans"], .sh-pricing-cards.sh-school-cards [data-slot="toggle-pricing-cards-plans"] { grid-template-columns: 1fr; }
   .sh-school-section, .sh-compare-section, .sh-pricing-faq { margin-top: 48px; }
   .sh-compare { min-width: 520px; }
 }
+
+.sh-pricing-notice { width: min(470px, calc(100% - 36px)); padding: 28px; border: 2px solid #b49a5e; border-radius: 14px; background: #fbfaf6; color: #17352f; box-shadow: 0 20px 70px rgb(15 39 34 / .24); }
+.sh-pricing-notice::backdrop { background: rgb(15 39 34 / .58); }
+.sh-notice-label { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; color: #52645d; }
+.sh-notice-label span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e9dfc8; color: #624914; font-weight: 800; }
+.sh-pricing-notice h2 { margin: 18px 0 10px; font-size: clamp(24px, 4vw, 32px); font-weight: 800; letter-spacing: -.035em; }
+.sh-pricing-notice p { margin: 0; font-size: 16px; line-height: 1.55; color: #384b44; }
+.sh-pricing-notice button { display: block; margin-top: 22px; padding: 11px 22px; border: 0; border-radius: 7px; background: #17352f; color: #fffdf7; font: inherit; font-weight: 700; cursor: pointer; }

@@ -1538,6 +1538,7 @@ function getRoute(): AppRoute {
   if (path === '/workflow' || path === '/checks') return { kind: 'marketing', page: 'overview' }
   if (path === '/webmcp') return { kind: 'marketing', page: 'webmcp' }
   if (path === '/creative') return { kind: 'marketing', page: 'creative' }
+  if (path === '/pricing') return { kind: 'marketing', page: 'pricing' }
   if (path === '/unavailable') return { kind: 'marketing', page: 'unavailable' }
   if (path === '/privacy' || path === '/privacy.html') return { kind: 'marketing', page: 'privacy' }
   if (path === '/about') return { kind: 'marketing', page: 'about' }
@@ -1562,6 +1563,16 @@ function App() {
       ? (route.kind === 'marketing' && normalizedPath !== '/') || normalizedPath === '/home' || normalizedPath === '/workspace'
       : surface === 'landing' && (normalizedPath === '/home' || route.kind === 'workspace')
   )
+
+  useEffect(() => {
+    if (window.location.hostname.toLowerCase() === 'auth.sheshat.tech' || isAuthCallbackPath) {
+      document.title = 'Sheshat Auth'
+    } else if (surface === 'creative') {
+      document.title = 'Sheshat Creative'
+    } else if (surface === 'app' || route.kind !== 'marketing') {
+      document.title = 'Sheshat Worksheet'
+    }
+  }, [route, surface, isAuthCallbackPath])
 
   useEffect(() => {
     const handleRouteChange = () => setRoute(getRoute())

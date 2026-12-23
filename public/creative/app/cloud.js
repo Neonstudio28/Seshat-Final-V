@@ -1022,7 +1022,7 @@
   };
 
   function renderShareShell(content) {
-    document.title = 'Shared design — Sheshat';
+    document.title = 'Sheshat Creative';
     const modal = document.getElementById('modalBackdrop');
     if (modal) modal.remove();
     document.getElementById('app').innerHTML = `<main class="public-share-shell">${content}</main>`;
