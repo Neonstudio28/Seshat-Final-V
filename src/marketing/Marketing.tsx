@@ -51,7 +51,7 @@ import { animateMobileNavigation, mountMarketingMotion } from './marketingMotion
 import './Marketing.css'
 import './Hoplite.css'
 
-export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable'
+export type MarketingPageKind = 'overview' | 'webmcp' | 'creative' | 'pricing' | 'privacy' | 'about' | 'terms' | 'changelog' | 'blog' | 'contact' | 'support' | 'unavailable'
 
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string
@@ -141,6 +141,7 @@ const pageMeta: Record<MarketingPageKind, { title: string; description: string }
 const navigation: Array<{ href: string; label: string; page: MarketingPageKind }> = [
   { href: '/', label: 'Product', page: 'overview' },
   { href: '/creative', label: 'Creative', page: 'creative' },
+  { href: '/pricing', label: 'Pricing', page: 'pricing' },
   { href: '/webmcp', label: 'WebMCP', page: 'webmcp' },
 ]
 
@@ -1751,7 +1752,8 @@ function BlogPage() {
 
 export function MarketingPage({ page }: { page: MarketingPageKind }) {
   let content: ReactNode
-  if (page === 'unavailable') content = <UnavailablePage />
+  if (page === 'pricing') content = <PricingPage />
+  else if (page === 'unavailable') content = <UnavailablePage />
   else if (page === 'privacy') content = <PrivacyPage />
   else if (page === 'terms') content = <TermsPage />
   else if (page === 'webmcp') content = <WebmcpPage />

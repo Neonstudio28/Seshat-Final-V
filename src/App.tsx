@@ -1538,6 +1538,7 @@ function getRoute(): AppRoute {
   if (path === '/workflow' || path === '/checks') return { kind: 'marketing', page: 'overview' }
   if (path === '/webmcp') return { kind: 'marketing', page: 'webmcp' }
   if (path === '/creative') return { kind: 'marketing', page: 'creative' }
+  if (path === '/pricing') return { kind: 'marketing', page: 'pricing' }
   if (path === '/unavailable') return { kind: 'marketing', page: 'unavailable' }
   if (path === '/privacy' || path === '/privacy.html') return { kind: 'marketing', page: 'privacy' }
   if (path === '/about') return { kind: 'marketing', page: 'about' }
