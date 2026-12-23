@@ -1,4 +1,5 @@
 import { generateMaat } from './maat.mjs'
+import { createRazorpaySubscription, RazorpayError, razorpayCheckoutStatus, verifyRazorpaySubscription } from './razorpay.mjs'
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
@@ -947,7 +948,7 @@ export async function handleRequest(request, response) {
       ? rawPath
       : `/api${rawPath.startsWith('/') ? '' : '/'}${rawPath}`
     const isApiRequest = rawPath.startsWith('/api/') || (process.env.VERCEL === '1' && (
-      ['/api/maat', '/api/generate', '/api/swap', '/api/health'].includes(normalizedApiPath) ||
+      ['/api/maat', '/api/generate', '/api/swap', '/api/health', '/api/payments/status', '/api/payments/subscriptions', '/api/payments/verify'].includes(normalizedApiPath) ||
       /^\/api\/workspaces\/[a-f0-9-]{20,64}$/i.test(normalizedApiPath)
     ))
 
@@ -970,6 +971,31 @@ export async function handleRequest(request, response) {
       }
       if (normalizedApiPath === '/api/swap') {
         await handleSwap(request, response)
+        return
+      }
+      if (normalizedApiPath === '/api/payments/status') {
+        if (request.method !== 'GET') throw new HttpError(405, 'METHOD_NOT_ALLOWED', 'Use GET.')
+        sendJson(response, 200, { ready: razorpayCheckoutStatus(), currency: 'USD' })
+        return
+      }
+      if (normalizedApiPath === '/api/payments/subscriptions') {
+        if (request.method !== 'POST') throw new HttpError(405, 'METHOD_NOT_ALLOWED', 'Use POST.')
+        try {
+          sendJson(response, 201, await createRazorpaySubscription(await readJson(request)))
+        } catch (error) {
+          if (!(error instanceof RazorpayError)) throw error
+          sendJson(response, error.status, { code: error.code, error: error.message })
+        }
+        return
+      }
+      if (normalizedApiPath === '/api/payments/verify') {
+        if (request.method !== 'POST') throw new HttpError(405, 'METHOD_NOT_ALLOWED', 'Use POST.')
+        try {
+          sendJson(response, 200, verifyRazorpaySubscription(await readJson(request)))
+        } catch (error) {
+          if (!(error instanceof RazorpayError)) throw error
+          sendJson(response, error.status, { code: error.code, error: error.message })
+        }
         return
       }
       if (normalizedApiPath === '/api/health') {

@@ -26,13 +26,14 @@ export type PricingPlan = {
   unit?: string;
   artwork?: string;
   yearlyTotal?: number;
-  action?: { label: string; href: string };
+  action?: { label: string; href?: string; onClick?: () => void; disabled?: boolean };
 };
 
 export type TogglePricingCardsProps = Readonly<
   {
     defaultYearly?: boolean;
     hideToggle?: boolean;
+    onYearlyChange?: (yearly: boolean) => void;
 
     monthlyLabel?: string;
     yearlyLabel?: string;
@@ -54,6 +55,7 @@ export const TogglePricingCards = forwardRef<
 
       defaultYearly = false,
       hideToggle = false,
+      onYearlyChange,
 
       monthlyLabel = "Monthly",
       yearlyLabel = "Yearly",
@@ -114,7 +116,7 @@ export const TogglePricingCards = forwardRef<
             role="switch"
             aria-label="Yearly billing"
             aria-checked={yearly}
-            onClick={() => setYearly((prev) => !prev)}
+            onClick={() => setYearly((prev) => { const next = !prev; onYearlyChange?.(next); return next; })}
             className="sh-billing-toggle"
           >
             <span className="sh-billing-thumb" aria-hidden="true" />
@@ -154,7 +156,7 @@ export const TogglePricingCards = forwardRef<
                 <ul className="sh-card-features">
                   {plan.features.map(feature => <li key={feature}><Check size={16} aria-hidden="true" />{feature}</li>)}
                 </ul>
-                {plan.action && <a className="sh-card-action" href={plan.action.href}>{plan.action.label}<span aria-hidden="true">↗</span></a>}
+                {plan.action?.onClick ? <button className="sh-card-action" type="button" onClick={plan.action.onClick} disabled={plan.action.disabled}>{plan.action.label}<span aria-hidden="true">↗</span></button> : plan.action?.href && <a className="sh-card-action" href={plan.action.href}>{plan.action.label}<span aria-hidden="true">↗</span></a>}
               </article>
             );
           })}
